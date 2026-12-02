@@ -264,3 +264,75 @@ apply:
           "ip: _ip",
           "fwd: master"
         ]'
+
+  routeros:
+    version: all
+    merge: False
+    # RouterOS spreads interface state over several menus; each command is
+    # emitted as separate records (merge: False) tagged by endpoint-unique
+    # scratch fields and joined in _clean_routeros_data.
+    command:
+      - command: interface
+        normalize: '*/[
+          "name: ifname",
+          ".id: _id",
+          "type: type",
+          "mtu: _mtu?|",
+          "actual-mtu: _amtu?|",
+          "running: _running?|false",
+          "disabled: _disabled?|false",
+          "mac-address: macaddr?|",
+          "last-link-up-time: _lastup?|",
+          "last-link-down-time: _lastdown?|",
+          "comment: description?|",
+          "vrf: _vrf?|",
+          "link-downs: numChanges?|0",
+        ]'
+
+      - command: ip/address
+        normalize: '*/[
+          "address: _a4",
+          "interface: _if4?|",
+          "disabled: _dis4?|false",
+          "invalid: _inv4?|false",
+        ]'
+
+      - command: ipv6/address
+        normalize: '*/[
+          "address: _a6",
+          "interface: _if6?|",
+          "disabled: _dis6?|false",
+          "invalid: _inv6?|false",
+        ]'
+
+      - command: interface/vlan
+        normalize: '*/[
+          "name: _vlname",
+          "vlan-id: _vlid?|0",
+          "interface: _vlparent?|",
+        ]'
+
+      - command: interface/bridge/port
+        normalize: '*/[
+          "interface: _brport",
+          "bridge: _brname?|",
+          "disabled: _brdis?|false",
+        ]'
+
+      - command: interface/bonding
+        normalize: '*/[
+          "name: _bondname",
+          "slaves: _bondslaves?|",
+        ]'
+
+      - command: ip/vrf
+        normalize: '*/[
+          "name: _vrfname",
+          "interfaces: _vrfifs?|",
+          "disabled: _vrfdis?|false",
+        ]'
+
+      - command: system/clock
+        normalize: '[
+          "gmt-offset: _gmtoff?|",
+        ]'

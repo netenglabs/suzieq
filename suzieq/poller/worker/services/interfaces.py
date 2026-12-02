@@ -1,6 +1,6 @@
 import re
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from json import loads
 from typing import Dict
 
@@ -1085,3 +1085,148 @@ class InterfaceService(Service):
         if len(processed_data) > 1:
             processed_data.pop(0)
         return processed_data
+
+    # RouterOS interface type -> SuzieQ type vocabulary
+    _ROUTEROS_TYPES = {
+        'ether': 'ethernet', 'bridge': 'bridge', 'vlan': 'vlan',
+        'vrf': 'vrf', 'loopback': 'loopback', 'bond': 'bond',
+        'vxlan': 'vxlan', 'veth': 'veth',
+        'gre-tunnel': 'tunnel', 'eoip': 'tunnel', 'ipip-tunnel': 'tunnel',
+        'ipipv6-tunnel': 'tunnel', 'gre6-tunnel': 'tunnel',
+        'eoipv6': 'tunnel', 'sit': 'tunnel', '6to4': 'tunnel',
+        'wg': 'tunnel', 'pppoe-out': 'pppoe', 'pppoe-in': 'pppoe',
+        'wlan': 'wireless',
+    }
+
+    @staticmethod
+    def _routeros_epoch(tstr: str, gmtoff: str) -> int:
+        """Device-local 'YYYY-MM-DD HH:MM:SS' + gmt-offset '-07:00' -> ms.
+        Returns 0 if either is missing/unparseable."""
+        try:
+            local = datetime.strptime(tstr.strip(), '%Y-%m-%d %H:%M:%S') \
+                .replace(tzinfo=timezone.utc).timestamp()
+            sign = -1 if gmtoff.startswith('-') else 1
+            hrs, mins = gmtoff.lstrip('+-').split(':')[:2]
+            off = sign * (int(hrs) * 3600 + int(mins) * 60)
+        except (ValueError, AttributeError):
+            return 0
+        return int((local - off) * 1000)
+
+    @staticmethod
+    def _routeros_int(val, default=0):
+        try:
+            return int(val)
+        except (ValueError, TypeError):
+            return default
+
+    # pylint: disable=too-many-locals
+    def _clean_routeros_data(self, processed_data, _):
+        """Join the per-menu RouterOS records into interface records"""
+        ifs, ids = {}, {}
+        v4, v6, vlans, ports, bonds, vrfs = {}, {}, {}, {}, {}, {}
+        gmtoff = ''
+        # interface records come first (first command); '*XX' bridge ports
+        # are resolved against their .id
+        for rec in processed_data:
+            if 'ifname' in rec:
+                ifs[rec['ifname']] = rec
+                ids[rec['_id']] = rec['ifname']
+        for rec in processed_data:
+            if 'ifname' in rec:
+                continue
+            if '_a4' in rec:
+                if (rec['_dis4'] != 'true' and rec['_inv4'] != 'true'
+                        and rec['_if4']):
+                    v4.setdefault(rec['_if4'], []).append(rec['_a4'])
+            elif '_a6' in rec:
+                if (rec['_dis6'] != 'true' and rec['_inv6'] != 'true'
+                        and rec['_if6']):
+                    v6.setdefault(rec['_if6'], []).append(rec['_a6'])
+            elif '_vlname' in rec:
+                vlans[rec['_vlname']] = rec
+            elif '_brport' in rec:
+                # '*XX' = reference to an object not (or no longer) named:
+                # resolve through .id, drop the membership if unresolvable
+                port, brname = rec['_brport'], rec['_brname']
+                if port.startswith('*'):
+                    port = ids.get(port, '')
+                if brname.startswith('*'):
+                    brname = ids.get(brname, '')
+                if port and brname and rec['_brdis'] != 'true':
+                    ports[port] = brname
+            elif '_bondname' in rec:
+                for slave in rec['_bondslaves'].split(','):
+                    if slave:
+                        bonds[slave] = rec['_bondname']
+            elif '_vrfname' in rec:
+                if rec['_vrfdis'] != 'true':
+                    vrfs[rec['_vrfname']] = [
+                        i for i in rec['_vrfifs'].split(',') if i]
+            elif '_gmtoff' in rec:
+                gmtoff = rec['_gmtoff']
+
+        # ip/vrf membership, used when the interface has no 'vrf' field
+        # (7.15). 'all' on the builtin main vrf means default.
+        member_vrf = {}
+        for vname, members in vrfs.items():
+            if vname == 'main':
+                continue
+            for member in members:
+                member_vrf[member] = vname
+
+        result = []
+        for name, entry in ifs.items():
+            itype = self._ROUTEROS_TYPES.get(entry['type'], entry['type'])
+            if name in bonds:
+                itype = 'bond_slave'
+
+            disabled = entry.pop('_disabled') == 'true'
+            running = entry.pop('_running') == 'true'
+            entry['adminState'] = 'down' if disabled else 'up'
+            if disabled:
+                entry['state'] = 'down'
+            elif running:
+                entry['state'] = 'up'
+            elif itype in ('ethernet', 'bond_slave'):
+                # enabled port without carrier
+                entry['state'] = 'notConnected'
+            else:
+                entry['state'] = 'down'
+
+            entry['type'] = itype
+            entry['speed'] = (MISSING_SPEED if itype in MISSING_SPEED_IF_TYPES
+                              else NO_SPEED)
+            amtu = entry.pop('_amtu')
+            mtu = entry.pop('_mtu')
+            entry['mtu'] = (self._routeros_int(amtu, 0) or
+                            self._routeros_int(mtu, 0))
+            entry['macaddr'] = entry['macaddr'].lower()
+
+            vrf = entry.pop('_vrf') or member_vrf.get(name, '')
+            if vrf == 'main':
+                vrf = ''
+            if name in ports:
+                # Bridge ports use the vendor-neutral 'bridge' master, as
+                # EOS/NXOS/Junos/Cumulus do: the path, lldp and topology
+                # engines key L2 switchport handling on master == 'bridge',
+                # whatever the bridge is actually named on the device.
+                entry['master'] = 'bridge'
+            elif name in bonds:
+                entry['master'] = bonds[name]
+            else:
+                entry['master'] = vrf
+
+            if itype == 'vlan':
+                entry['vlan'] = self._routeros_int(
+                    vlans.get(name, {}).get('_vlid'), 0)
+
+            entry['ipAddressList'] = v4.get(name, [])
+            entry['ip6AddressList'] = v6.get(name, [])
+
+            lastup = entry.pop('_lastup')
+            lastdown = entry.pop('_lastdown')
+            entry['statusChangeTimestamp'] = self._routeros_epoch(
+                lastup if entry['state'] == 'up' else lastdown, gmtoff)
+            entry.pop('_id')
+            result.append(entry)
+        return result
