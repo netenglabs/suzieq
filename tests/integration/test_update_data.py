@@ -368,6 +368,15 @@ class TestUpdate:
 
     @pytest.mark.test_update
     @pytest.mark.update_data
+    @pytest.mark.routeros
+    @pytest.mark.skipif(not os.environ.get('SUZIEQ_POLLER', None),
+                        reason='Not updating data')
+    def test_update_routeros_data(self, tmp_path):
+        '''Update test data for MikroTik RouterOS (REST)'''
+        self._update_test_data_common_fn('routeros', tmp_path, '2')
+
+    @pytest.mark.test_update
+    @pytest.mark.update_data
     @pytest.mark.vmx
     @pytest.mark.skipif(not os.environ.get('SUZIEQ_POLLER', None),
                         reason='Not updating data')

@@ -1,0 +1,54 @@
+description: 'Testing verbs for table: show describe'
+tests:
+- command: table show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: table show routeros
+  output: '[{"table": "arpnd", "firstTime": 1796221461359, "lastTime": 1796221461490,
+    "intervals": 2, "allRows": 55, "namespaceCnt": 1, "deviceCnt": 2}, {"table": "bgp",
+    "firstTime": 1796221460529, "lastTime": 1796221460529, "intervals": 1, "allRows":
+    4, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "device", "firstTime": 1796221461561,
+    "lastTime": 1796221461670, "intervals": 2, "allRows": 2, "namespaceCnt": 1, "deviceCnt":
+    2}, {"table": "interfaces", "firstTime": 1796221461469, "lastTime": 1796221461560,
+    "intervals": 2, "allRows": 59, "namespaceCnt": 1, "deviceCnt": 2}, {"table": "inventory",
+    "firstTime": 1796221460643, "lastTime": 1796221460838, "intervals": 2, "allRows":
+    11, "namespaceCnt": 1, "deviceCnt": 2}, {"table": "lldp", "firstTime": 1796221460666,
+    "lastTime": 1796221460878, "intervals": 2, "allRows": 8, "namespaceCnt": 1, "deviceCnt":
+    2}, {"table": "macs", "firstTime": 1796221460906, "lastTime": 1796221461007, "intervals":
+    2, "allRows": 115, "namespaceCnt": 1, "deviceCnt": 2}, {"table": "ospfIf", "firstTime":
+    1796221461064, "lastTime": 1796221461064, "intervals": 1, "allRows": 1, "namespaceCnt":
+    1, "deviceCnt": 1}, {"table": "routes", "firstTime": 1796221461279, "lastTime":
+    1796221461313, "intervals": 2, "allRows": 34, "namespaceCnt": 1, "deviceCnt":
+    2}, {"table": "sqPoller", "firstTime": 1796221611960, "lastTime": 1796221612425,
+    "intervals": 28, "allRows": 28, "namespaceCnt": 1, "deviceCnt": 2}, {"table":
+    "time", "firstTime": 1796221461695, "lastTime": 1796221461723, "intervals": 2,
+    "allRows": 2, "namespaceCnt": 1, "deviceCnt": 2}, {"table": "vlan", "firstTime":
+    1796221460548, "lastTime": 1796221460548, "intervals": 1, "allRows": 15, "namespaceCnt":
+    1, "deviceCnt": 2}, {"table": "TOTAL", "firstTime": 1796221460529, "lastTime":
+    1796221612425, "intervals": 28, "allRows": 334, "namespaceCnt": 1, "deviceCnt":
+    2}]'
+- command: table show --hostname=desktop-21.stone.info --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: table show routeros
+  output: '[{"table": "arpnd", "firstTime": 1796221461490, "lastTime": 1796221461490,
+    "intervals": 1, "allRows": 35, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "bgp",
+    "firstTime": 1796221460529, "lastTime": 1796221460529, "intervals": 1, "allRows":
+    4, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "device", "firstTime": 1796221461670,
+    "lastTime": 1796221461670, "intervals": 1, "allRows": 1, "namespaceCnt": 1, "deviceCnt":
+    1}, {"table": "interfaces", "firstTime": 1796221461560, "lastTime": 1796221461560,
+    "intervals": 1, "allRows": 28, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "inventory",
+    "firstTime": 1796221460838, "lastTime": 1796221460838, "intervals": 1, "allRows":
+    2, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "lldp", "firstTime": 1796221460878,
+    "lastTime": 1796221460878, "intervals": 1, "allRows": 2, "namespaceCnt": 1, "deviceCnt":
+    1}, {"table": "macs", "firstTime": 1796221461007, "lastTime": 1796221461007, "intervals":
+    1, "allRows": 39, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "ospfIf", "firstTime":
+    1796221461064, "lastTime": 1796221461064, "intervals": 1, "allRows": 1, "namespaceCnt":
+    1, "deviceCnt": 1}, {"table": "routes", "firstTime": 1796221461313, "lastTime":
+    1796221461313, "intervals": 1, "allRows": 30, "namespaceCnt": 1, "deviceCnt":
+    1}, {"table": "sqPoller", "firstTime": 1796221611960, "lastTime": 1796221612414,
+    "intervals": 14, "allRows": 14, "namespaceCnt": 1, "deviceCnt": 1}, {"table":
+    "time", "firstTime": 1796221461723, "lastTime": 1796221461723, "intervals": 1,
+    "allRows": 1, "namespaceCnt": 1, "deviceCnt": 1}, {"table": "vlan", "firstTime":
+    1796221460548, "lastTime": 1796221460548, "intervals": 1, "allRows": 9, "namespaceCnt":
+    1, "deviceCnt": 1}, {"table": "TOTAL", "firstTime": 1796221460529, "lastTime":
+    1796221612414, "intervals": 14, "allRows": 166, "namespaceCnt": 1, "deviceCnt":
+    1}]'

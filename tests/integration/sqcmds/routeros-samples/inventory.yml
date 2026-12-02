@@ -1,0 +1,113 @@
+description: 'Testing verbs for inventory: show summarize unique'
+tests:
+- command: inventory show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "chassis", "model": "CRS328-24P-4S+", "status": "present", "vendor": "MikroTik",
+    "type": "chassis", "version": "7.15.2", "partType": "", "timestamp": 1796221460643},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name": "fan-1",
+    "model": "", "status": "present", "vendor": "MikroTik", "type": "fan", "version":
+    "", "partType": "", "timestamp": 1796221460643}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "name": "fan-2", "model": "", "status": "present",
+    "vendor": "MikroTik", "type": "fan", "version": "", "partType": "", "timestamp":
+    1796221460643}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "name": "power-1", "model": "", "status": "present", "vendor": "MikroTik", "type":
+    "power", "version": "", "partType": "", "timestamp": 1796221460643}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "name": "power-2", "model":
+    "", "status": "present", "vendor": "MikroTik", "type": "power", "version": "",
+    "partType": "", "timestamp": 1796221460643}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "name": "sfp-sfpplus1", "model": "SFP-H10GB-CU3M",
+    "status": "present", "vendor": "OEM", "type": "xcvr", "version": "R", "partType":
+    "SFP/SFP+/SFP28/SFP56", "timestamp": 1796221460643}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "name": "sfp-sfpplus2", "model": "SFP-H10GB-CU3M",
+    "status": "present", "vendor": "OEM", "type": "xcvr", "version": "R", "partType":
+    "SFP/SFP+/SFP28/SFP56", "timestamp": 1796221460643}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "name": "sfp-sfpplus3", "model": "CAB-10GSFP-P3M",
+    "status": "present", "vendor": "OEM", "type": "xcvr", "version": "01", "partType":
+    "SFP/SFP+/SFP28/SFP56", "timestamp": 1796221460643}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "name": "sfp-sfpplus4", "model": "SFP-H10GB-CU3M",
+    "status": "present", "vendor": "OEM", "type": "xcvr", "version": "R", "partType":
+    "SFP/SFP+/SFP28/SFP56", "timestamp": 1796221460643}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "name": "chassis", "model": "RB3011UiAS",
+    "status": "present", "vendor": "MikroTik", "type": "chassis", "version": "7.20",
+    "partType": "", "timestamp": 1796221460838}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "name": "sfp1", "model": "", "status": "absent", "vendor":
+    "", "type": "xcvr", "version": "", "partType": "", "timestamp": 1796221460838}]'
+- command: inventory show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}]'
+- command: inventory show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "chassis", "model": "CRS328-24P-4S+", "status": "present", "vendor": "MikroTik",
+    "type": "chassis", "version": "7.15.2", "partType": "", "timestamp": 1796221460643,
+    "serial": "SN0000000002", "partNum": "", "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "name": "fan-1", "model": "", "status":
+    "present", "vendor": "MikroTik", "type": "fan", "version": "", "partType": "",
+    "timestamp": 1796221460643, "serial": "", "partNum": "", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "name": "fan-2", "model":
+    "", "status": "present", "vendor": "MikroTik", "type": "fan", "version": "", "partType":
+    "", "timestamp": 1796221460643, "serial": "", "partNum": "", "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name": "power-1",
+    "model": "", "status": "present", "vendor": "MikroTik", "type": "power", "version":
+    "", "partType": "", "timestamp": 1796221460643, "serial": "", "partNum": "", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "power-2", "model": "", "status": "present", "vendor": "MikroTik", "type": "power",
+    "version": "", "partType": "", "timestamp": 1796221460643, "serial": "", "partNum":
+    "", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "name": "sfp-sfpplus1", "model": "SFP-H10GB-CU3M", "status": "present", "vendor":
+    "OEM", "type": "xcvr", "version": "R", "partType": "SFP/SFP+/SFP28/SFP56", "timestamp":
+    1796221460643, "serial": "SN0000000003", "partNum": "SFP-H10GB-CU3M", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "sfp-sfpplus2", "model": "SFP-H10GB-CU3M", "status": "present", "vendor": "OEM",
+    "type": "xcvr", "version": "R", "partType": "SFP/SFP+/SFP28/SFP56", "timestamp":
+    1796221460643, "serial": "SN0000000004", "partNum": "SFP-H10GB-CU3M", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "sfp-sfpplus3", "model": "CAB-10GSFP-P3M", "status": "present", "vendor": "OEM",
+    "type": "xcvr", "version": "01", "partType": "SFP/SFP+/SFP28/SFP56", "timestamp":
+    1796221460643, "serial": "SN0000000005", "partNum": "CAB-10GSFP-P3M", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "sfp-sfpplus4", "model": "SFP-H10GB-CU3M", "status": "present", "vendor": "OEM",
+    "type": "xcvr", "version": "R", "partType": "SFP/SFP+/SFP28/SFP56", "timestamp":
+    1796221460643, "serial": "SN0000000006", "partNum": "SFP-H10GB-CU3M", "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "name":
+    "chassis", "model": "RB3011UiAS", "status": "present", "vendor": "MikroTik", "type":
+    "chassis", "version": "7.20", "partType": "", "timestamp": 1796221460838, "serial":
+    "SN0000000001", "partNum": "", "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "name": "sfp1", "model": "", "status": "absent", "vendor":
+    "", "type": "xcvr", "version": "", "partType": "", "timestamp": 1796221460838,
+    "serial": "", "partNum": "", "active": true}]'
+- command: inventory summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory summarize routeros
+  output: '{"routeros": {"deviceCnt": 2}}'
+- command: inventory unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory unique routeros
+  output: '[{"vendor": ""}, {"vendor": "MikroTik"}, {"vendor": "OEM"}]'
+- command: inventory unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory unique routeros
+  output: '[{"vendor": "", "numRows": 1}, {"vendor": "OEM", "numRows": 4}, {"vendor":
+    "MikroTik", "numRows": 6}]'
+- command: inventory unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: inventory show --type=fan --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: inventory show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "name":
+    "fan-1", "model": "", "status": "present", "vendor": "MikroTik", "type": "fan",
+    "version": "", "partType": "", "timestamp": 1796221460643}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "name": "fan-2", "model": "", "status":
+    "present", "vendor": "MikroTik", "type": "fan", "version": "", "partType": "",
+    "timestamp": 1796221460643}]'
