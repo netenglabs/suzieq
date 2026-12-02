@@ -1,0 +1,100 @@
+"""RouterosNode against a local aiohttp server speaking the /rest dialect"""
+import base64
+import json
+
+import pytest
+from aiohttp import web
+from aiohttp.test_utils import TestServer
+
+from suzieq.poller.worker.inventory.inventory import CommandPacer
+from suzieq.poller.worker.nodes.node import Node, RouterosNode
+
+USER, PASS = 'ro', 'secret'
+DATA = {
+    'system/resource': {'board-name': 'RB5009UG+S+', 'uptime': '2d3h',
+                        'version': '7.20 (stable)'},
+    'system/identity': {'name': 'edge-1'},
+    'ip/route': [{'.id': '*1', 'dst-address': '0.0.0.0/0'}],
+}
+
+
+def _app(seen: list) -> web.Application:
+    expected = 'Basic ' + base64.b64encode(f'{USER}:{PASS}'.encode()).decode()
+
+    async def rest(request: web.Request) -> web.Response:
+        seen.append(str(request.rel_url))
+        if request.headers.get('Authorization') != expected:
+            return web.json_response({'error': 401, 'message': 'Unauthorized'},
+                                     status=401)
+        path = request.match_info['path']
+        if path not in DATA:
+            return web.json_response(
+                {'error': 400, 'message': 'Bad Request',
+                 'detail': 'no such command or directory'}, status=400)
+        return web.json_response(DATA[path])
+
+    app = web.Application()
+    app.router.add_get('/rest/{path:.+}', rest)
+    return app
+
+
+async def _node(port: int, password: str = PASS) -> Node:
+    return await Node().initialize(
+        address='127.0.0.1', port=port, transport='http',
+        devtype='routeros', username=USER, password=password,
+        cmd_pacer=CommandPacer(0), namespace='lab')
+
+
+@pytest.fixture
+async def server():
+    seen = []
+    srv = TestServer(_app(seen))
+    await srv.start_server()
+    srv.seen = seen
+    yield srv
+    await srv.close()
+
+
+@pytest.mark.poller
+async def test_init_reads_identity_version_uptime(server):
+    node = await _node(server.port)
+    try:
+        assert isinstance(node, RouterosNode)
+        assert node.hostname == 'edge-1'
+        assert node.version == '7.20'
+        assert node.bootupTimestamp > 0
+    finally:
+        await node._close_connection()
+
+
+@pytest.mark.poller
+async def test_gather_passes_query_and_reports_errors(server):
+    node = await _node(server.port)
+    out = []
+
+    async def cb(res, _):
+        out.extend(res)
+    try:
+        await node._exec_cmd(cb, ['ip/route?.proplist=dst-address',
+                                  'no/such'], None)
+    finally:
+        await node._close_connection()
+
+    assert '/rest/ip/route?.proplist=dst-address' in server.seen
+    ok, bad = out
+    assert ok['status'] == 200
+    assert json.loads(ok['data']) == DATA['ip/route']
+    assert ok['devtype'] == 'routeros' and ok['hostname'] == 'edge-1'
+    assert bad['status'] == 400
+    assert 'no such command' in bad['data']['error']
+
+
+@pytest.mark.poller
+async def test_bad_credentials_do_not_initialize(server):
+    node = await _node(server.port, password='wrong')
+    try:
+        assert node.hostname == '127.0.0.1'
+        assert node.version != '7.20'
+        assert not node.is_connected
+    finally:
+        await node._close_connection()
