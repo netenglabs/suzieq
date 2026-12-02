@@ -32,3 +32,21 @@ apply:
     format: text
     textfsm: textfsm_templates/nxos_show_clock.tfsm
     
+
+  routeros:
+    version: all
+    command:
+      - command: system/ntp/client
+        normalize: '[
+        "enabled: _enabled?|",
+        "status: _status?|",
+        "synced-server: _syncedServer?|",
+        "servers: _servers?|",
+        "synced-stratum: stratum?|0",
+        "system-offset: _offset?|",
+        ]'
+
+      - command: system/clock
+        normalize: '[
+        "time-zone-name: timezone?|",
+        ]'

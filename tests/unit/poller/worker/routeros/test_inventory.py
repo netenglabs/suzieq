@@ -1,0 +1,70 @@
+import pytest
+
+from tests.integration.routeros.harness import run_service
+from tests.unit.poller.worker.routeros._fx import write
+
+TS_MS = 1_790_000_000_000
+
+
+@pytest.mark.service
+def test_inventory_switch(tmp_path):
+    write(tmp_path, {
+        'system/routerboard': {
+            'routerboard': 'true', 'model': 'CRS000-TEST',
+            'serial-number': 'TESTSER0001', 'current-firmware': '7.15.2',
+            'revision': 'r2'},
+        'system/resource': {'board-name': 'CRS000-TEST',
+                            'version': '7.20 (stable)'},
+        'system/health': [
+            {'.id': '*1', 'name': 'cpu-temperature', 'type': 'C',
+             'value': '50'},
+            {'.id': '*2', 'name': 'fan-state', 'type': '', 'value': 'ok'},
+            {'.id': '*3', 'name': 'fan1-speed', 'type': 'RPM',
+             'value': '1200'},
+            {'.id': '*4', 'name': 'fan2-speed', 'type': 'RPM', 'value': '0'},
+            {'.id': '*5', 'name': 'psu1-voltage', 'type': 'V',
+             'value': '24.0'},
+            {'.id': '*6', 'name': 'psu2-voltage', 'type': 'V', 'value': '0'},
+            {'.id': '*7', 'name': 'psu1-current', 'type': 'A',
+             'value': '0.1'},
+        ]})
+    recs = {r['name']: r for r in run_service('inventory', tmp_path, TS_MS)}
+    assert set(recs) == {'chassis', 'fan-1', 'fan-2', 'power-1', 'power-2'}
+    chassis = recs['chassis']
+    assert (chassis['type'], chassis['model'], chassis['serial'],
+            chassis['version'], chassis['vendor'], chassis['status']) == (
+        'chassis', 'CRS000-TEST', 'TESTSER0001', '7.15.2', 'MikroTik',
+        'present')
+    assert recs['fan-1']['status'] == 'present'
+    assert recs['fan-2']['status'] == 'failed'
+    assert recs['fan-2']['type'] == 'fan'
+    assert recs['power-1']['status'] == 'present'
+    assert recs['power-2']['status'] == 'absent'
+    assert recs['power-2']['type'] == 'power'
+
+
+@pytest.mark.service
+def test_inventory_single_supply_router(tmp_path):
+    write(tmp_path, {
+        'system/routerboard': {
+            'routerboard': 'true', 'model': 'RB000', 'serial-number': 'S1',
+            'current-firmware': '7.20'},
+        'system/resource': {'board-name': 'RB000', 'version': '7.20 (stable)'},
+        'system/health': [
+            {'name': 'voltage', 'type': 'V', 'value': '23.7'},
+            {'name': 'temperature', 'type': 'C', 'value': '29'}]})
+    recs = run_service('inventory', tmp_path, TS_MS)
+    assert sorted(r['name'] for r in recs) == ['chassis', 'power-1']
+
+
+@pytest.mark.service
+def test_inventory_chr(tmp_path):
+    """CHR: no serial, no health data; model comes from board-name"""
+    write(tmp_path, {
+        'system/routerboard': {'routerboard': 'false'},
+        'system/resource': {'board-name': 'CHR', 'version': '7.20 (stable)'},
+        'system/health': []})
+    [rec] = run_service('inventory', tmp_path, TS_MS)
+    assert rec['name'] == 'chassis'
+    assert rec['model'] == 'CHR'
+    assert rec['serial'] == ''

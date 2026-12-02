@@ -91,3 +91,26 @@ apply:
          "serialnum: serial?|",
          "cisco_product_id: productId?|",
          ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      - command: system/routerboard
+        normalize: '[
+        "model: model?|",
+        "serial-number: serial?|",
+        "current-firmware: version?|",
+        "routerboard: _routerboard?|",
+        ]'
+
+      - command: system/resource
+        normalize: '[
+        "board-name: _board?|",
+        ]'
+
+      - command: system/health
+        normalize: '*/[
+        "name: _sensor",
+        "value: _value?|",
+        ]'

@@ -261,3 +261,78 @@ class InventoryService(Service):
             entry['status'] = 'present'
 
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Build chassis, fan and power entries from REST endpoints
+
+        The module (SFP) vendor/part/serial is only reachable through the
+        POST-only interface/ethernet/monitor call, so no xcvr entries are
+        produced.
+        """
+        board = {}
+        resource = {}
+        sensors = {}
+        for entry in processed_data:
+            if '_routerboard' in entry:
+                board = entry
+            elif '_board' in entry:
+                resource = entry
+            elif '_sensor' in entry:
+                sensors[entry['_sensor']] = entry.get('_value', '')
+
+        new_data = []
+        # CHR and other non-RouterBOARD systems have no routerboard model
+        model = board.get('model') or resource.get('_board', '')
+        if model:
+            new_data.append({
+                'name': 'chassis',
+                'type': 'chassis',
+                'model': model,
+                'serial': board.get('serial', ''),
+                'version': board.get('version', ''),
+                'vendor': 'MikroTik',
+                'status': 'present',
+            })
+
+        fans = {}
+        psus = {}
+        for name, value in sensors.items():
+            match = re.fullmatch(r'fan(\d+)-(speed|state)', name)
+            if match:
+                fans.setdefault(match.group(1), {})[match.group(2)] = value
+                continue
+            match = re.fullmatch(r'psu(\d+)-(voltage|state)', name)
+            if match:
+                psus.setdefault(match.group(1), {})[match.group(2)] = value
+            elif name == 'voltage':
+                # boards with a single supply report just "voltage"
+                psus.setdefault('1', {})['voltage'] = value
+
+        for num, vals in sorted(fans.items(), key=lambda x: int(x[0])):
+            if 'state' in vals:
+                status = 'present' if vals['state'] == 'ok' else vals['state']
+            else:
+                status = 'present' if self._positive(
+                    vals.get('speed')) else 'failed'
+            new_data.append({
+                'name': f'fan-{num}', 'type': 'fan', 'status': status,
+                'vendor': 'MikroTik'})
+
+        for num, vals in sorted(psus.items(), key=lambda x: int(x[0])):
+            if 'state' in vals:
+                status = 'present' if vals['state'] == 'ok' else vals['state']
+            else:
+                status = 'present' if self._positive(
+                    vals.get('voltage')) else 'absent'
+            new_data.append({
+                'name': f'power-{num}', 'type': 'power', 'status': status,
+                'vendor': 'MikroTik'})
+
+        return new_data
+
+    @staticmethod
+    def _positive(value) -> bool:
+        try:
+            return float(value) > 0
+        except (TypeError, ValueError):
+            return False
