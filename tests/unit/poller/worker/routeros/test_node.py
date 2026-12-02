@@ -27,6 +27,10 @@ def _app(seen: list) -> web.Application:
             return web.json_response({'error': 401, 'message': 'Unauthorized'},
                                      status=401)
         path = request.match_info['path']
+        if path == 'ip/route/bad':
+            return web.json_response(
+                {'error': 400, 'message': 'Bad Request',
+                 'detail': 'unknown parameter bad'}, status=400)
         if path not in DATA:
             return web.json_response(
                 {'error': 400, 'message': 'Bad Request',
@@ -80,17 +84,22 @@ async def test_gather_passes_query_and_reports_errors(server):
         out.extend(res)
     try:
         await node._exec_cmd(cb, ['ip/route?.proplist=dst-address',
-                                  'no/such'], None)
+                                  'system/routerboard', 'ip/route/bad'],
+                             None)
     finally:
         await node._close_connection()
 
     assert '/rest/ip/route?.proplist=dst-address' in server.seen
-    ok, bad = out
+    ok, missing, bad = out
     assert ok['status'] == 200
     assert json.loads(ok['data']) == DATA['ip/route']
     assert ok['devtype'] == 'routeros' and ok['hostname'] == 'edge-1'
+    # A menu absent on this model (e.g. routerboard on CHR) is no data
+    assert missing['status'] == 200
+    assert json.loads(missing['data']) == []
+    # Any other 400 is still an error
     assert bad['status'] == 400
-    assert 'no such command' in bad['data']['error']
+    assert 'unknown parameter' in bad['data']['error']
 
 
 @pytest.mark.poller

@@ -2376,6 +2376,16 @@ class RouterosNode(Node):
         return result
 
     @staticmethod
+    def _is_missing_menu(body: str) -> bool:
+        '''True if a RouterOS 400 reply says the menu path doesn't exist'''
+        try:
+            detail = json.loads(body).get('detail', '')
+        except (json.JSONDecodeError, AttributeError):
+            return False
+        return detail.startswith(('no such command prefix',
+                                  'no such command or directory'))
+
+    @staticmethod
     def _is_cli_cmd(cmd: str) -> bool:
         return isinstance(cmd, str) and cmd.startswith('/')
 
@@ -2489,6 +2499,16 @@ class RouterosNode(Node):
                     self.current_exception = None
                     result.append(self._create_result(
                         cmd, status, body, cmd_timestamp))
+                    continue
+
+                if status == 400 and self._is_missing_menu(body):
+                    # The menu doesn't exist on this model/version (e.g.
+                    # system/routerboard on CHR): no data, not a failure
+                    self.logger.debug(
+                        f'{self.address}:{self.port}: {cmd} not present on '
+                        'this device, treating as empty')
+                    result.append(self._create_result(
+                        cmd, 200, '[]', cmd_timestamp))
                     continue
 
                 if status == 401:
