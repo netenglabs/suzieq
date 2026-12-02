@@ -48,7 +48,9 @@ def test_inventory_switch(tmp_path):
 @pytest.mark.poller
 @pytest.mark.poller_unit_tests
 @pytest.mark.poller_worker
-def test_inventory_single_supply_router(tmp_path):
+def test_inventory_board_voltage_is_not_a_psu(tmp_path):
+    """A plain 'voltage' sensor (board input voltage, e.g. RB3011) is no
+    power supply: only psuN-* sensors create power entries"""
     write(tmp_path, {
         'system/routerboard': {
             'routerboard': 'true', 'model': 'RB000', 'serial-number': 'S1',
@@ -58,7 +60,7 @@ def test_inventory_single_supply_router(tmp_path):
             {'name': 'voltage', 'type': 'V', 'value': '23.7'},
             {'name': 'temperature', 'type': 'C', 'value': '29'}]})
     recs = run_service('inventory', tmp_path, TS_MS)
-    assert sorted(r['name'] for r in recs) == ['chassis', 'power-1']
+    assert sorted(r['name'] for r in recs) == ['chassis']
 
 
 @pytest.mark.poller

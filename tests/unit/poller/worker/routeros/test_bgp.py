@@ -33,10 +33,34 @@ def test_bgp_down_and_disabled(tmp_path):
     ], [])
     assert len(recs) == 2
     a = recs['192.0.2.1']
+    # afi/safi come from the connection even without a session
     assert (a['state'], a['afi'], a['safi'], a['vrf']) == \
-        ('NotEstd', '', '', 'default')
+        ('NotEstd', 'ipv4', 'unicast', 'default')
     assert (a['asn'], a['peerAsn']) == (64496, 64500)
-    assert recs['2001:db8::1']['state'] == 'adminDown'
+    b = recs['2001:db8::1']
+    assert (b['state'], b['afi'], b['safi']) == \
+        ('adminDown', 'ipv6', 'unicast')
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_bgp_down_multi_afi_rows(tmp_path):
+    """A down connection configured for ip,ipv6 yields one row per afi"""
+    rows = run_service('bgp', _write_only(tmp_path, [
+        _conn('a', '192.0.2.1/32', afi='ip,ipv6')]))
+    assert sorted((r['peer'], r['afi'], r['safi'], r['state'])
+                  for r in rows) == [
+        ('192.0.2.1', 'ipv4', 'unicast', 'NotEstd'),
+        ('192.0.2.1', 'ipv6', 'unicast', 'NotEstd')]
+
+
+def _write_only(tmp_path, conns):
+    write(tmp_path, {'routing/bgp/connection': conns,
+                     'routing/bgp/session': [],
+                     'routing/bgp/template': [], 'routing/bgp/instance': [],
+                     'routing/id': []})
+    return tmp_path
 
 
 def _sess(name, addr, afi, **kw):

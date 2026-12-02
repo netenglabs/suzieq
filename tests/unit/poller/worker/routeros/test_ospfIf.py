@@ -154,3 +154,46 @@ def test_ospfif_passive_host_address_not_named_loopback(tmp_path):
     recs = {r['ifname']: r for r in run_service('ospfIf', tmp_path)}
     assert recs['pppoe-out1']['networkType'] == 'p2p'
     assert recs['lo-ospf']['networkType'] == 'loopback'
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_ospfif_one_row_per_port(tmp_path):
+    """RouterOS lists one OSPF interface per address (here three /32s on
+    the loopback, two addresses on a link): one row per port, with the
+    lowest active address as ipAddress"""
+    def oif(addr, state, ntype='broadcast'):
+        return {'address': addr, 'area': 'backbone', 'cost': '1',
+                'network-type': ntype, 'state': state, 'dynamic': 'true',
+                'dead-interval': '40s', 'hello-interval': '10s',
+                'retransmit-interval': '5s'}
+    write(tmp_path, {
+        'routing/ospf/interface': [
+            oif('192.0.2.9%loopback', 'passive'),
+            oif('198.51.100.5%loopback', 'passive'),
+            oif('192.0.2.7%loopback', 'passive'),
+            oif('203.0.113.1%ether1', 'passive'),
+            oif('203.0.113.9%ether1', 'dr'),
+        ],
+        'routing/ospf/instance': [{'name': 'v2', 'router-id': '192.0.2.7',
+                                   'version': '2', 'vrf': 'main'}],
+        'routing/ospf/area': [{'name': 'backbone', 'area-id': '0.0.0.0',
+                               'instance': 'v2'}],
+        'routing/ospf/neighbor': [],
+        'routing/id': [],
+        'ip/address': [
+            {'address': '192.0.2.7/32', 'interface': 'loopback'},
+            {'address': '192.0.2.9/32', 'interface': 'loopback'},
+            {'address': '198.51.100.5/32', 'interface': 'loopback'},
+            {'address': '203.0.113.1/29', 'interface': 'ether1'},
+            {'address': '203.0.113.9/29', 'interface': 'ether1'}],
+    })
+    recs = {r['ifname']: r for r in run_service('ospfIf', tmp_path)}
+    assert len(recs) == 2
+    assert recs['loopback']['ipAddress'] == '192.0.2.7/32'
+    assert recs['loopback']['passive'] is True
+    assert recs['loopback']['networkType'] == 'loopback'
+    # the active address wins over a lower passive one
+    assert recs['ether1']['ipAddress'] == '203.0.113.9/29'
+    assert recs['ether1']['passive'] is False

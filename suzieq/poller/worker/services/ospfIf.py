@@ -252,6 +252,35 @@ class OspfIfService(Service):
             for key in [k for k in ent if k.startswith('_')]:
                 del ent[key]
             out.append(ent)
+        return self._routeros_merge_per_port(out)
+
+    @staticmethod
+    def _routeros_merge_per_port(entries):
+        """RouterOS has one OSPF interface per address; other NOS have one
+        per port with a single (primary) ipAddress, and the table is keyed on
+        (vrf, ifname). RouterOS has no primary/secondary address notion, so
+        the port takes the attributes of its lowest active (non-passive)
+        address, else its lowest address; it is passive only if every
+        address is, and up if any is."""
+        def _order(ent):
+            addr = ent['ipAddress'].split('/')[0]
+            try:
+                ipa = ip_address(addr)
+                return (ent['passive'], ipa.version, int(ipa), addr)
+            except ValueError:
+                return (ent['passive'], 99, 0, addr)
+
+        ports = {}
+        for ent in entries:
+            ports.setdefault((ent['vrf'], ent['ifname']), []).append(ent)
+        out = []
+        for ents in ports.values():
+            ents.sort(key=_order)
+            best = ents[0]
+            best['passive'] = all(e['passive'] for e in ents)
+            if any(e['state'] == 'up' for e in ents):
+                best['state'] = 'up'
+            out.append(best)
         return out
 
     @staticmethod

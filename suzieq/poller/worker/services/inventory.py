@@ -305,11 +305,10 @@ class InventoryService(Service):
                 fans.setdefault(match.group(1), {})[match.group(2)] = value
                 continue
             match = re.fullmatch(r'psu(\d+)-(voltage|state)', name)
+            # only psuN-* sensors identify supplies: a plain 'voltage' is
+            # the board input voltage (e.g. RB3011), not a PSU
             if match:
                 psus.setdefault(match.group(1), {})[match.group(2)] = value
-            elif name == 'voltage':
-                # boards with a single supply report just "voltage"
-                psus.setdefault('1', {})['voltage'] = value
 
         for num, vals in sorted(fans.items(), key=lambda x: int(x[0])):
             if 'state' in vals:

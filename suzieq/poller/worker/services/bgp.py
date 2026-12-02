@@ -743,9 +743,10 @@ class BgpService(Service):
 
     def _clean_routeros_data(self, processed_data, raw_data):
         """Left join routing/bgp/connection (configured) with
-        routing/bgp/session (established). Down/disabled peers are emitted
-        with afi/safi '' like EOS; established peers get one row per
-        afi/safi of the connection.
+        routing/bgp/session (established). Every peer, down/disabled ones
+        included, gets one row per afi/safi of the connection's 'afi' list
+        (ip, ipv6, ...); an established session's own local.afi wins over
+        the configured list.
         """
         def _noprefix(addr: str) -> str:
             return addr.split('/')[0].split('%')[0]
@@ -849,14 +850,16 @@ class BgpService(Service):
             peer = _noprefix(conn['_caddr'])
             matches = _find_sessions(conn)
             if routeros_bool(conn.get('_disabled')):
-                row = dict(base, peer=peer, peerIP=peer, state='adminDown')
-                out.append(row)
-                continue
-            est = [i for i in matches
-                   if routeros_bool(sessions[i].get('_established'), True)]
+                state, est = 'adminDown', []
+            else:
+                state = 'NotEstd'
+                est = [i for i in matches
+                       if routeros_bool(sessions[i].get('_established'),
+                                        True)]
             if not est:
-                out.append(dict(base, peer=peer, peerIP=peer,
-                                state='NotEstd'))
+                out.extend(dict(base, peer=peer, peerIP=peer, state=state,
+                                afi=afi, safi=safi)
+                           for afi, safi in afis)
                 continue
             for i in est:
                 used.add(i)

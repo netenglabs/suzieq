@@ -253,3 +253,45 @@ def test_ethernet_speed_from_monitor(tmp_path):
     # bond = sum of its up members
     assert recs['bond1']['speed'] == 12500
     assert recs['vlan5']['speed'] == 0
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_bond_of_virtual_members_speed(tmp_path):
+    """EoIP bond members are virtual: NO_SPEED, and so is their bond. A
+    bond whose physical members have no link stays MISSING_SPEED."""
+    _write(
+        tmp_path,
+        interface=[
+            _intf('*1', 'EoIP-TO-SITE-A-1', 'eoip'),
+            _intf('*2', 'EoIP-TO-SITE-A-2', 'eoip', running='false'),
+            _intf('*3', 'BO1-TO-SITE-A', 'bond'),
+            _intf('*4', 'ether1', 'ether', running='false'),
+            _intf('*5', 'vxlan10', 'vxlan'),
+            _intf('*6', 'bond2', 'bond'),
+            _intf('*7', 'ether2', 'ether'),
+            _intf('*8', 'gre1', 'gre-tunnel'),
+            _intf('*9', 'bond3', 'bond'),
+        ],
+        interface_bonding=[
+            {'name': 'BO1-TO-SITE-A',
+             'slaves': 'EoIP-TO-SITE-A-1,EoIP-TO-SITE-A-2'},
+            {'name': 'bond2', 'slaves': 'ether1,vxlan10'},
+            {'name': 'bond3', 'slaves': 'ether2,gre1'}],
+        interface_ethernet_monitor=[
+            {'name': 'ether1', 'status': 'no-link'},
+            {'name': 'ether2', 'status': 'link-ok', 'rate': '1Gbps'}])
+    recs = {r['ifname']: r for r in run_service('interfaces', tmp_path,
+                                                TS_MS)}
+    assert recs['EoIP-TO-SITE-A-1']['type'] == 'bond_slave'
+    assert recs['EoIP-TO-SITE-A-1']['speed'] == 0
+    assert recs['EoIP-TO-SITE-A-2']['speed'] == 0
+    assert recs['BO1-TO-SITE-A']['speed'] == 0
+    assert recs['vxlan10']['speed'] == 0
+    # physical member without link: the member and its bond complain
+    assert recs['ether1']['speed'] == -1
+    assert recs['bond2']['speed'] == -1
+    # only up physical members count
+    assert recs['bond3']['speed'] == 1000
+    assert recs['gre1']['speed'] == 0

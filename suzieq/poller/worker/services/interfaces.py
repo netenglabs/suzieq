@@ -1206,8 +1206,12 @@ class InterfaceService(Service):
                 member_vrf[member] = vname
 
         result = []
+        phys_members = set()
         for name, entry in ifs.items():
             itype = self._ROUTEROS_TYPES.get(entry['type'], entry['type'])
+            # speed is judged on the real type: a virtual bond member
+            # (eoip, gre, vxlan, veth...) has no rate to complain about
+            base_type = itype
             if name in bonds:
                 itype = 'bond_slave'
 
@@ -1226,8 +1230,10 @@ class InterfaceService(Service):
 
             entry['type'] = itype
             entry['speed'] = rates.get(
-                name, MISSING_SPEED if itype in MISSING_SPEED_IF_TYPES
+                name, MISSING_SPEED if base_type in MISSING_SPEED_IF_TYPES
                 else NO_SPEED)
+            if name in bonds and base_type == 'ethernet':
+                phys_members.add(name)
             amtu = entry.pop('_amtu')
             mtu = entry.pop('_mtu')
             entry['mtu'] = (routeros_int(amtu, 0) or
@@ -1266,15 +1272,26 @@ class InterfaceService(Service):
             entry.pop('_id')
             result.append(entry)
 
-        # A bond runs at the sum of its members' link rates
-        bond_speed = {}
+        # A bond runs at the sum of its up physical members' link rates; a
+        # bond of only virtual members (e.g. EoIP) has no speed (NO_SPEED);
+        # one whose physical members are all down stays MISSING_SPEED
+        bond_speed, phys_bonds = {}, set()
         for entry in result:
             bond = bonds.get(entry['ifname'])
-            if bond and entry['state'] == 'up' and entry['speed'] > 0:
+            if not bond or entry['ifname'] not in phys_members:
+                continue
+            phys_bonds.add(bond)
+            if entry['state'] == 'up' and entry['speed'] > 0:
                 bond_speed[bond] = bond_speed.get(bond, 0) + entry['speed']
+        member_bonds = set(bonds.values())
         for entry in result:
-            if entry['type'] == 'bond' and entry['ifname'] in bond_speed:
-                entry['speed'] = bond_speed[entry['ifname']]
+            if entry['type'] != 'bond':
+                continue
+            bname = entry['ifname']
+            if bname in bond_speed:
+                entry['speed'] = bond_speed[bname]
+            elif bname in member_bonds and bname not in phys_bonds:
+                entry['speed'] = NO_SPEED
         return result
 
     @staticmethod

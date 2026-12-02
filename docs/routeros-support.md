@@ -99,19 +99,22 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   rows, are merged into one route with multiple next hops.
 - VLANs are built from bridge VLAN filtering (operational `current-tagged`/`current-untagged`
   membership, including dynamic PVID entries) plus VLAN interfaces. A bridge without
-  `vlan-filtering=yes` reports no VLANs. Legacy switch-chip VLAN tables
+  `vlan-filtering=yes` reports no VLANs. The bridge itself (its CPU port, listed in
+  `current-tagged`) is not reported as a VLAN member, as for Cumulus/Linux. Legacy switch-chip VLAN tables
   (`/interface ethernet switch vlan`) are not read.
 - Bridge member ports report `master` as `bridge`, regardless of the bridge's name, like other
   platforms. VLAN interfaces are type `vlan` with their VLAN id.
 - Ethernet `speed` (Mbps) comes from the monitor `rate` (`100Mbps`, `1Gbps`, `2.5Gbps`, `10Gbps`,
   ...). Ports without link report no rate and keep the "missing speed" value (-1). Virtual NICs
   on CHR may report `link-ok` with no rate (seen on CHR 7.19.6: one NIC without rate, one at
-  `10Gbps`); they get speed 0 ("no speed"), like other virtual platforms. A bond's speed is the sum
-  of its members that are up.
+  `10Gbps`); they get speed 0 ("no speed"), like other virtual platforms. Virtual interfaces
+  (EoIP, GRE, VXLAN, veth, ...) have speed 0, also as bond members. A bond's speed is the sum
+  of its physical members that are up; a bond of only virtual members (e.g. EoIP) has speed 0.
 - Interface status change times use `last-link-up-time`/`last-link-down-time`, converted from
   device local time with the current GMT offset from `system/clock`.
 - BGP peers are listed from configured connections, so down and disabled (`adminDown`) peers
-  appear even without a session. An established session (`routing/bgp/session`, one per address
+  appear even without a session, with one row per address family of the connection's `afi`
+  (`ip` is ipv4 unicast, `ipv6` ipv6 unicast). An established session (`routing/bgp/session`, one per address
   family, reported in `local.afi`) gives one `Established` row for that afi/safi with the
   session's local/remote router id, `hold-time`, `keepalive-time`, `uptime` (to `estdTime`, the
   millisecond part is dropped) and `prefix-count` as `pfxRx`. `nhSelf` and `defOriginate` come from
@@ -128,7 +131,10 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   address. Instance router ids that name a `routing/id` entry are resolved to the address.
   Neighbor `state` is lowercased (`full`), `lastUpTime` and `lastChangeTime` are the time the
   adjacency (`adjacency` duration) started. Passive `/32` interfaces get network type `loopback`,
-  as the `ospf assert` expects.
+  as the `ospf assert` expects. RouterOS lists one OSPF interface per address; like other
+  platforms SuzieQ stores one per port, whose `ipAddress` is the lowest active (non-passive)
+  address, else the lowest address (RouterOS has no primary address). The port is passive only if
+  all its addresses are.
 - Routes: `blackhole` routes have action `drop`, `unreachable` and `prohibit` routes action
   `reject` (SuzieQ vocabulary, as on other platforms); the RouterOS type is kept as the outgoing
   interface.
@@ -143,7 +149,16 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 - Inventory lists SFP cages as `xcvr` entries named after the interface (e.g. `sfp-sfpplus1`): `present` with `vendor`
   (`sfp-vendor-name`), `model` and `partNum` (`sfp-vendor-part-number`), `serial`, `version`
   (`sfp-vendor-revision`) and `partType` (`sfp-type`), or `absent` for an empty cage. Optical
-  diagnostics (temperature, rx/tx power) are not stored.
+  diagnostics (temperature, rx/tx power) are not stored. Power supplies come only from
+  `psuN-*` health sensors (e.g. CRS328 `psu1-voltage`/`psu2-voltage`); a plain `voltage` sensor
+  is the board input voltage and creates no power entry.
+- MAC table: VXLAN-learned hosts take `remoteVtepIp` from `remote-ip` (`remote-address` is
+  accepted too).
+- LLDP: `ip/neighbor` mixes LLDP, CDP and MNDP. MNDP reports the peer port as
+  `<bridge>/<port>` or `<bridge>/<bond>/<port>`; the last segment is the peer port. The lldp
+  table is keyed on the local interface only (all platforms), so on a port with several
+  neighbors (bridged EoIP tunnels, VLAN interfaces, shared segments) all neighbors are stored but
+  `sq lldp show`/`topology` show one of them per port.
 
 ### MLAG and EVPN notes
 

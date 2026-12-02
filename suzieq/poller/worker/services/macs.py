@@ -230,6 +230,8 @@ class MacsService(Service):
         'permanent'); dynamic (including 'external', i.e. switch-chip learned)
         -> 'dynamic'; otherwise 'static'; entries with a VTEP address ->
         'remote'. vlan is 'vid', or 0 when the bridge isn't vlan-filtering.
+        The VTEP is 'remote-ip' (RouterOS 7.19+ VXLAN-learned hosts); older
+        releases are accepted under 'remote-address'.
         """
         out = []
         for entry in processed_data:
@@ -238,6 +240,9 @@ class MacsService(Service):
             local = routeros_bool(entry.pop('_local', ''))
             dynamic = routeros_bool(entry.pop('_dynamic', ''))
             entry['macaddr'] = entry.get('macaddr', '').lower()
+            alt_vtep = entry.pop('_remoteAddress', '')
+            if not entry.get('remoteVtepIp'):
+                entry['remoteVtepIp'] = alt_vtep or ''
             if entry.get('remoteVtepIp'):
                 entry['flags'] = 'remote'
             elif local:

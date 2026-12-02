@@ -275,7 +275,8 @@ class LldpService(Service):
 
         - ifname is the physical port ("ether9,bridge" -> "ether9"); entries
           learnt on a VLAN/bridge interface keep that interface name.
-        - MNDP reports the peer port as "<bridge>/<port>": keep the port.
+        - MNDP reports the peer port as "<bridge>/<port>" (or
+          "<bridge>/<bond>/<port>"): keep the port, the last segment.
         - The same neighbor is reported once per protocol (with different
           MACs), so records are merged on (ifname, peer, peer port); the
           table is keyed on ifname alone, as for other NOS multiple rows per
@@ -294,7 +295,8 @@ class LldpService(Service):
             peer_if = entry.pop('_peerIfname', '')
             if '/' in peer_if and (platform == 'MikroTik' or
                                    'mndp' in disc.split(',')):
-                peer_if = peer_if.split('/', 1)[1]
+                # 'bridge/port' or 'bridge/bond/port': the last segment
+                peer_if = peer_if.rsplit('/', 1)[1]
 
             mac = entry.get('peerMacaddr', '').lower()
             if not entry.get('peerHostname'):

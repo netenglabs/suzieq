@@ -223,6 +223,8 @@ class VlanService(Service):
            are preferred over configured tagged/untagged (the latter lack the
            dynamic 'added by pvid' membership and may list absent ports); the
            configured lists are used only if the current-* keys are missing.
+           The bridge itself (CPU port) is left out of the members, as the
+           Cumulus/Linux parser drops the bridge device.
         2. VLAN interfaces (interface/vlan): the vlan interface name is added
            to the VLAN's interfaces; works with or without bridge filtering.
         3. Bridge without vlan-filtering: nothing emitted (no VLAN database;
@@ -256,6 +258,9 @@ class VlanService(Service):
                 else:
                     ports = (self._routeros_ports(rec.get('_bvTagged')) +
                              self._routeros_ports(rec.get('_bvUntagged')))
+                # the bridge itself (its CPU port) is not a member, as for
+                # Cumulus/Linux where the bridge device is dropped
+                ports = [p for p in ports if p != rec.get('_bvBridge')]
                 for vid in self._routeros_ids(rec['_bvIds']):
                     _add(vid, ports, bool(ports))
             elif '_vifVid' in rec:

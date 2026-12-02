@@ -55,8 +55,9 @@ def test_vlan_bridge_filtering_ranges_and_current(tmp_path):
     assert recs[10]['vlanName'] == 'vlan10'
     assert recs[10]['state'] == 'active'
     # operational lists win over configured (ether3 not present)
-    assert recs[10]['interfaces'] == ['br0', 'ether1', 'ether2']
-    assert recs[1]['interfaces'] == ['br0', 'ether2']
+    # the bridge itself is not listed as a member (as for Cumulus)
+    assert recs[10]['interfaces'] == ['ether1', 'ether2']
+    assert recs[1]['interfaces'] == ['ether2']
 
 
 @pytest.mark.poller
@@ -115,3 +116,26 @@ def test_macs_flags_and_vlan(tmp_path):
                                                        'ether1')
     assert recs['02:00:00:aa:bb:03']['flags'] == 'static'
     assert recs['02:00:00:aa:bb:03']['mackey'] == '20-ether2'
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_macs_vxlan_remote_ip(tmp_path):
+    """VXLAN-learned hosts carry the VTEP as remote-ip (7.19); older
+    releases used remote-address"""
+    _write(tmp_path, {'interface_bridge_host': [
+        {'.id': '*274EF', 'bridge': 'br0', 'disabled': 'false',
+         'dynamic': 'true', 'external': 'false', 'interface': 'vxlan500',
+         'invalid': 'false', 'local': 'false',
+         'mac-address': '02:00:00:AA:BB:10', 'on-interface': 'vxlan500',
+         'remote-ip': '192.0.2.13', 'vid': '1'},
+        {'mac-address': '02:00:00:AA:BB:11', 'on-interface': 'vxlan500',
+         'local': 'false', 'dynamic': 'true',
+         'remote-address': '192.0.2.14', 'vid': '1'},
+    ]})
+    recs = {r['macaddr']: r for r in run_service('macs', tmp_path, TS_MS)}
+    new = recs['02:00:00:aa:bb:10']
+    assert (new['remoteVtepIp'], new['flags']) == ('192.0.2.13', 'remote')
+    assert recs['02:00:00:aa:bb:11']['remoteVtepIp'] == '192.0.2.14'
+    assert not any(k.startswith('_') for r in recs.values() for k in r)

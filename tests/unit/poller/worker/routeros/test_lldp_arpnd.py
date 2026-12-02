@@ -69,6 +69,21 @@ def test_lldp(tmp_path):
     assert not any(k.startswith('_') for rec in recs for k in rec)
 
 
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_lldp_mndp_bridge_bond_port(tmp_path):
+    """MNDP names a bond member behind a bridge as bridge/bond/port"""
+    recs = run_service('lldp', _write(tmp_path, {'ip_neighbor': [
+        {'.id': '*1', 'address4': '192.0.2.20', 'discovered-by': 'mndp',
+         'identity': 'rtr2', 'interface': 'EoIP-TO-RTR2-1,BO1-TO-RTR2,br0',
+         'interface-name': 'br0/BO1-TO-RTR1/EoIP-TO-RTR1-1',
+         'mac-address': '02:00:5E:00:53:21', 'platform': 'MikroTik',
+         'version': '7.19.6 (stable)'}]}))
+    assert [(r['ifname'], r['peerIfname']) for r in recs] == \
+        [('EoIP-TO-RTR2-1', 'EoIP-TO-RTR1-1')]
+
+
 ARP = [
     {'.id': '*1', 'address': '192.0.2.10', 'interface': 'bridge',
      'mac-address': '00:00:5E:00:53:10', 'dynamic': 'true', 'invalid': 'false',
