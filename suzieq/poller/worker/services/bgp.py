@@ -723,6 +723,24 @@ class BgpService(Service):
                 res.append(table[item])
         return res or [('ipv4', 'unicast')]
 
+    @staticmethod
+    def _routeros_router_id(templates: dict, instances: dict, ids: dict):
+        """Return rid(connection, vrf) -> configured router-id.
+
+        RouterOS takes it from the connection, else its instance (7.20+)
+        or first template, else the default /routing/id of the vrf
+        ('main' for the default vrf). Values may name a /routing/id entry.
+        """
+        def rid(conn: dict, vrf: str) -> str:
+            tmpl = (conn.get('_ctemplates') or '').split(',')[0]
+            value = (conn.get('routerId') or
+                     instances.get(conn.get('_cinst', ''), '') or
+                     templates.get(tmpl, ''))
+            if not value:
+                return ids.get(vrf, '')
+            return ids.get(value, value)
+        return rid
+
     def _clean_routeros_data(self, processed_data, raw_data):
         """Left join routing/bgp/connection (configured) with
         routing/bgp/session (established). Down/disabled peers are emitted
@@ -732,8 +750,20 @@ class BgpService(Service):
         def _noprefix(addr: str) -> str:
             return addr.split('/')[0].split('%')[0]
 
-        conns = [e for e in processed_data if e.get('_cname')]
-        sessions = [e for e in processed_data if not e.get('_cname')]
+        rid_srcs = {'_tname': {}, '_instname': {}, '_ridname': {}}
+        conns, sessions = [], []
+        for ent in processed_data:
+            src = next((k for k in rid_srcs if k in ent), None)
+            if src == '_ridname':
+                rid_srcs[src][ent[src]] = ent['_rid'] or ent['_rdid']
+            elif src:
+                rid_srcs[src][ent[src]] = ent.get('_trid') or ent.get(
+                    '_irid', '')
+            elif ent.get('_cname'):
+                conns.append(ent)
+            else:
+                sessions.append(ent)
+        rid = self._routeros_router_id(*rid_srcs.values())
         used = set()
         ts_ms = raw_data[0]['timestamp']
         out = []
@@ -766,7 +796,7 @@ class BgpService(Service):
                 'vrf': 'default' if vrf == 'main' else vrf,
                 'asn': routeros_int(conn.get('asn')),
                 'peerAsn': routeros_int(conn.get('peerAsn')),
-                'routerId': conn.get('routerId', ''),
+                'routerId': rid(conn, vrf),
                 'updateSource': _noprefix(conn.get('_clocal', '')),
                 'holdTime': routeros_seconds(conn.get('_chold', '')),
                 'keepaliveTime': routeros_seconds(conn.get('_ckeep', '')),

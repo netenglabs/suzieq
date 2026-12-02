@@ -13,9 +13,13 @@ def _conn(name, addr, **kw):
     return rec
 
 
-def _run(tmp_path, conns, sessions):
-    write(tmp_path, {'routing/bgp/connection': conns,
-                     'routing/bgp/session': sessions})
+def _run(tmp_path, conns, sessions, **rid_menus):
+    files = {'routing/bgp/connection': conns,
+             'routing/bgp/session': sessions,
+             'routing/bgp/template': [], 'routing/bgp/instance': [],
+             'routing/id': []}
+    files.update({k.replace('_', '/'): v for k, v in rid_menus.items()})
+    write(tmp_path, files)
     return {r['peer']: r for r in run_service('bgp', tmp_path)}
 
 
@@ -108,3 +112,39 @@ def test_bgp_session_without_connection_name_join(tmp_path):
                 [_sess('other-1', '192.0.2.5', 'ip',
                        established='false')])
     assert rows['192.0.2.5']['state'] == 'NotEstd'
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_bgp_router_id_of_down_peers(tmp_path):
+    """Without a session, routerId comes from the configuration"""
+    recs = _run(tmp_path, [
+        _conn('own', '192.0.2.1/32', **{'router-id': '192.0.2.10'}),
+        _conn('tmpl', '192.0.2.2/32', templates='ext,other'),
+        _conn('inst', '192.0.2.3/32', instance='bgp-instance-1'),
+        _conn('named', '192.0.2.4/32', **{'router-id': 'Loop'}),
+        _conn('dflt', '192.0.2.5/32'),
+        _conn('vrf', '192.0.2.6/32', vrf='cust', disabled='true'),
+        _conn('none', '192.0.2.7/32', vrf='other'),
+    ], [],
+        routing_bgp_template=[
+            {'.id': '*1', 'name': 'ext', 'router-id': '198.51.100.1'},
+            {'.id': '*2', 'name': 'other', 'router-id': '198.51.100.2'}],
+        routing_bgp_instance=[
+            {'.id': '*1', 'name': 'bgp-instance-1', 'router-id': 'Loop'}],
+        routing_id=[
+            {'.id': '*0', 'name': 'main', 'dynamic-id': '203.0.113.1'},
+            {'.id': '*1', 'name': 'cust', 'dynamic-id': '203.0.113.9'},
+            {'.id': '*400', 'name': 'Loop', 'id': '203.0.113.5',
+             'disabled': 'false'}])
+    rid = {peer: rec['routerId'] for peer, rec in recs.items()}
+    assert rid == {
+        '192.0.2.1': '192.0.2.10',      # connection router-id
+        '192.0.2.2': '198.51.100.1',    # first template
+        '192.0.2.3': '203.0.113.5',     # instance, /routing/id name
+        '192.0.2.4': '203.0.113.5',     # connection, /routing/id name
+        '192.0.2.5': '203.0.113.1',     # default id of vrf main
+        '192.0.2.6': '203.0.113.9',     # default id of the vrf
+        '192.0.2.7': '',                # truly unknown
+    }

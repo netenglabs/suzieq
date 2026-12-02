@@ -318,6 +318,8 @@ apply:
           "afi: _cafi?|ip",
           "local.address: _clocal?|",
           "router-id: routerId?|",
+          "templates: _ctemplates?|",
+          "instance: _cinst?|",
           "hold-time: _chold?|",
           "keepalive-time: _ckeep?|",
           "nexthop-choice: _cnhc?|",
@@ -340,4 +342,24 @@ apply:
           "local.afi: _safi?|",
           "nexthop-choice: _snhc?|",
           "output.default-originate: _sdefo?|",
+        ]'
+      # Where a down peer's router-id comes from when the connection sets
+      # none: its template (< 7.20), its instance (7.20+, a menu older
+      # releases lack), else the /routing/id default; router-id may name a
+      # /routing/id entry
+      - command: routing/bgp/template
+        normalize: '*/[
+          "name: _tname",
+          "router-id: _trid?|",
+        ]'
+      - command: routing/bgp/instance
+        normalize: '*/[
+          "name: _instname",
+          "router-id: _irid?|",
+        ]'
+      - command: routing/id
+        normalize: '*/[
+          "name: _ridname",
+          "id: _rid?|",
+          "dynamic-id: _rdid?|",
         ]'
