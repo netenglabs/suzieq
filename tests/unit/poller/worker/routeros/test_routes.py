@@ -47,6 +47,7 @@ def routes(tmp_path):
            connect='true'),
         _r('2001:db8:1::/48', table='*402', static='true',
            unreachable=''),
+        _r('2001:db8:2::/48', static='true', prohibit=''),
     ]
     (tmp_path / 'ip_route.json').write_text(json.dumps(v4))
     (tmp_path / 'ipv6_route.json').write_text(json.dumps(v6))
@@ -58,7 +59,7 @@ def routes(tmp_path):
 @pytest.mark.poller_unit_tests
 @pytest.mark.poller_worker
 def test_routes_vrf_protocol_nexthop(routes):
-    assert len(routes) == 9
+    assert len(routes) == 10
     dflt = routes[('default', '0.0.0.0/0')]
     assert dflt['protocol'] == 'static' and dflt['preference'] == 1
     assert dflt['nexthopIps'] == ['198.51.100.1']
@@ -90,9 +91,13 @@ def test_routes_inactive_dropped_and_merge(routes):
 @pytest.mark.poller_worker
 def test_routes_actions_metric_and_ids(routes):
     bh = routes[('default', '10.0.0.0/8')]
-    assert bh['action'] == 'blackhole' and bh['oifs'] == ['blackhole']
+    # SuzieQ action vocabulary; the RouterOS route type stays as the oif
+    assert bh['action'] == 'drop' and bh['oifs'] == ['blackhole']
     unr = routes[('*402', '2001:db8:1::/48')]
-    assert unr['action'] == 'unreachable' and unr['ipvers'] == 6
+    assert unr['action'] == 'reject' and unr['ipvers'] == 6
+    assert unr['oifs'] == ['unreachable']
+    pro = routes[('default', '2001:db8:2::/48')]
+    assert pro['action'] == 'reject' and pro['oifs'] == ['prohibit']
     bgp = routes[('default', '10.7.0.0/16')]
     assert bgp['protocol'] == 'bgp'
     assert bgp['preference'] == 20

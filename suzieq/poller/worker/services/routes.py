@@ -448,15 +448,17 @@ class RoutesService(Service):
                     break
             entry['protocol'] = protocol
 
-            action = action_flags.get((entry['ipvers'], entry.get('_id')),
-                                      'forward')
-            entry['action'] = action
-
-            if action == 'forward':
+            flag = action_flags.get((entry['ipvers'], entry.get('_id')))
+            if flag:
+                # blackhole silently drops, unreachable/prohibit send ICMP
+                # errors (the Linux route types): SuzieQ drop/reject. The
+                # RouterOS type stays visible as the outgoing interface.
+                entry['action'] = 'drop' if flag == 'blackhole' else 'reject'
+                nhip, oif = '', flag
+            else:
+                entry['action'] = 'forward'
                 nhip, oif = self._routeros_nexthop(
                     entry.get('_immgw') or entry.get('_gw') or '')
-            else:
-                nhip, oif = '', action
             entry['nexthopIps'] = [nhip]
             entry['oifs'] = [oif]
             entry['hardwareProgrammed'] = 'unknown'
