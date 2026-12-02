@@ -494,9 +494,9 @@ class OspfObj(SqPandasEngine):
             # orignal interface name.
             newdf['lldpIfname'] = newdf['ifname'].str.split('.').str[0]
 
+            lldp_df = self._single_lldp_peer(lldp_df)
             newdf = newdf.merge(
-                lldp_df[['namespace', 'hostname', 'ifname',
-                         'peerHostname', 'peerIfname']],
+                lldp_df,
                 left_on=['namespace', 'hostname', 'lldpIfname'],
                 right_on=['namespace', 'hostname', 'ifname'],
                 how='outer', suffixes=('', '_y')) \
@@ -544,6 +544,43 @@ class OspfObj(SqPandasEngine):
             final_df = pd.concat([nfdf, newdf])
 
         return final_df
+
+    def _single_lldp_peer(self, lldp_df: pd.DataFrame) -> pd.DataFrame:
+        """Return at most one LLDP neighbor per port
+
+        A port can have several LLDP neighbors (shared segment). Keep the
+        neighbors that run OSPF on the peer port; if that still leaves more
+        than one, the port cannot name the OSPF peer and is dropped, leaving
+        it to the peer IP lookup.
+
+        Args:
+            lldp_df: LLDP dataframe
+
+        Returns:
+            LLDP dataframe with one row per (namespace, hostname, ifname)
+        """
+        port = ['namespace', 'hostname', 'ifname']
+        lldp_df = lldp_df[port + ['peerHostname', 'peerIfname']] \
+            .drop_duplicates()
+        multi = lldp_df.duplicated(subset=port, keep=False)
+        if not multi.any():
+            return lldp_df
+
+        cands = lldp_df[multi]
+        ifdf = self._get_table_sqobj('ospfIf').get(
+            namespace=cands.namespace.unique().tolist(),
+            hostname=cands.peerHostname.unique().tolist(),
+            columns=['namespace', 'hostname', 'ifname'])
+        if not ifdf.empty:
+            ospf_ifs = set(zip(ifdf.namespace, ifdf.hostname,
+                               ifdf.ifname.str.split('.').str[0]))
+            cands = cands[[x in ospf_ifs for x in
+                           zip(cands.namespace, cands.peerHostname,
+                               cands.peerIfname)]]
+        else:
+            cands = cands.iloc[0:0]
+        cands = cands.drop_duplicates(subset=port, keep=False)
+        return pd.concat([lldp_df[~multi], cands])
 
     def _create_aver_result(self, dflist: List[pd.DataFrame],
                             result: str) -> pd.DataFrame:

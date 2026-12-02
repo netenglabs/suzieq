@@ -514,6 +514,7 @@ class NetworkObj(SqPandasEngine):
                                            end_time=match_endtime)
             lldpobj = self._get_table_sqobj('lldp', start_time='',
                                             end_time=match_endtime)
+            visited = set()
 
             while True:
                 # Do not attempt to replace tmp_df with l2_addr_df and get
@@ -538,33 +539,52 @@ class NetworkObj(SqPandasEngine):
                                       ifname=mbr_ports)
 
                 if not lldp_df.empty:
-                    peer_host = lldp_df.peerHostname.unique().tolist()[0]
+                    # A port can have several LLDP neighbors (shared
+                    # segment): pick the one that leads somewhere
+                    nbrs = lldp_df[['peerHostname', 'peerIfname']] \
+                        .drop_duplicates()
                     if row.type == 'routed':
-                        match_hostname = peer_host
-                        match_ifname = lldp_df.peerIfname.unique().tolist()[0]
+                        # Prefer a neighbor whose interface is known
+                        ifdf = self._get_table_sqobj('interfaces') \
+                            .get(namespace=[match_namespace],
+                                 hostname=nbrs.peerHostname.unique().tolist(),
+                                 ifname=nbrs.peerIfname.unique().tolist())
+                        known = set(zip(ifdf.hostname, ifdf.ifname)) \
+                            if not ifdf.empty else set()
+                        peers = list(zip(nbrs.peerHostname, nbrs.peerIfname))
+                        match_hostname, match_ifname = next(
+                            (x for x in peers if x in known), peers[0])
                         mbr_ports = self._find_bond_members(
                             match_namespace, match_hostname, match_ifname,
                             match_endtime)
                         # Need to get VRF for the interface
-                        ifdf = self._get_table_sqobj('interfaces') \
-                            .get(namespace=[match_namespace],
-                                 hostname=[match_hostname],
-                                 ifname=[match_ifname])
-                        if not ifdf.empty:
+                        if (match_hostname, match_ifname) in known:
+                            ifdf = ifdf[(ifdf.hostname == match_hostname) &
+                                        (ifdf.ifname == match_ifname)]
                             match_vrf = ifdf.master.unique().tolist()[
                                 0] or 'default'
                         # Routed ports never go more than one hop
                         break
 
-                    macdf = macobj.get(namespace=[match_namespace],
-                                       hostname=[peer_host],
-                                       macaddr=row.macaddr,
-                                       vlan=str(row.vlan),
-                                       columns=['namespace', 'hostname',
-                                                'vlan', 'macaddr', 'oif'])
-                    if not macdf.empty:
-                        match_hostname = peer_host
-                        match_ifname = macdf.oif.unique().tolist()[0]
+                    visited.add((match_hostname, match_ifname))
+                    next_hop = None
+                    for peer_host in nbrs.peerHostname.unique().tolist():
+                        macdf = macobj.get(namespace=[match_namespace],
+                                           hostname=[peer_host],
+                                           macaddr=row.macaddr,
+                                           vlan=str(row.vlan),
+                                           columns=['namespace', 'hostname',
+                                                    'vlan', 'macaddr', 'oif'])
+                        if macdf.empty:
+                            continue
+                        oif = macdf.oif.unique().tolist()[0]
+                        # On a shared segment the peer may have learnt the
+                        # MAC from us: don't walk back
+                        if (peer_host, oif) not in visited:
+                            next_hop = (peer_host, oif)
+                            break
+                    if next_hop:
+                        match_hostname, match_ifname = next_hop
                     else:
                         break
                 else:

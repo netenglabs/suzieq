@@ -469,8 +469,21 @@ class InterfacesObj(SqPandasEngine):
         combined_df = combined_df \
             .drop(columns=["hostnamePeer", "pifnamePeer",
                            "mgmtIP", "description"]) \
-            .dropna(subset=['hostname', 'ifname']) \
-            .drop_duplicates(subset=['namespace', 'hostname', 'ifname'])
+            .dropna(subset=['hostname', 'ifname'])
+
+        # A port can have several LLDP neighbors (shared segment, p2mp).
+        # Check it against every polled peer interface it resolves to; a
+        # port without any resolved peer keeps a single row, as before.
+        port_keys = ['namespace', 'hostname', 'ifname']
+        peer_found = combined_df.indexPeer.notna()
+        any_found = peer_found.groupby(
+            [combined_df[x] for x in port_keys]).transform('any')
+        nbr = np.where(peer_found,
+                       combined_df.peerHostname.astype(str) + '/' +
+                       combined_df.peerIfname.astype(str), '')
+        combined_df = combined_df.assign(_nbr=nbr)[peer_found | ~any_found] \
+            .drop_duplicates(subset=port_keys + ['_nbr']) \
+            .drop(columns=['_nbr'])
 
         if not combined_df.empty and hostname:
             combined_df = self._filter_hostname(combined_df, hostname)

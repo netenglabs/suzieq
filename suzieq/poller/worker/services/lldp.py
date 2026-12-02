@@ -278,9 +278,9 @@ class LldpService(Service):
         - MNDP reports the peer port as "<bridge>/<port>" (or
           "<bridge>/<bond>/<port>"): keep the port, the last segment.
         - The same neighbor is reported once per protocol (with different
-          MACs), so records are merged on (ifname, peer, peer port); the
-          table is keyed on ifname alone, as for other NOS multiple rows per
-          ifname are emitted for point-to-multipoint ports.
+          MACs), so records are merged on (ifname, peer, peer port), one row
+          per neighbor; a port can have several (shared segments, MNDP on
+          VLAN/bridge interfaces), which the table key keeps apart.
         """
         merged: Dict[tuple, dict] = {}
         for entry in processed_data:
