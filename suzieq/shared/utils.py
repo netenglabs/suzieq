@@ -44,7 +44,7 @@ SUPPORTED_ENGINES = ['pandas', 'rest']
 DATA_FORMATS = ["text", "json", "csv", "markdown"]
 
 
-PollerTransport = Literal['ssh', 'https']
+PollerTransport = Literal['ssh', 'http', 'https']
 
 
 def validate_sq_config(cfg):
@@ -547,6 +547,29 @@ def get_timestamp_from_junos_time(in_data: Union[str, Dict[str, str]],
     return int(secs * conversion_unit)
 
 
+_ROUTEROS_DURATION_UNITS = {'w': 604800, 'd': 86400, 'h': 3600, 'm': 60,
+                             's': 1, 'ms': 0.001, 'us': 0.000001}
+
+
+def parse_routeros_duration(duration: str) -> float:
+    """Convert a RouterOS duration such as '9w3m53s' or '1d2h3m4s500ms'
+    into seconds. Raises ValueError on anything it cannot fully parse, so
+    that a format change on the device is noticed instead of silently
+    producing a zero.
+    """
+    duration = duration.strip()
+    # RouterOS prints durations < 1 day as HH:MM:SS in some places
+    hms = re.fullmatch(r'(\d+):(\d{2}):(\d{2})', duration)
+    if hms:
+        hrs, mins, secs = (int(x) for x in hms.groups())
+        return float(hrs * 3600 + mins * 60 + secs)
+    parts = re.findall(r'(\d+(?:\.\d+)?)(ms|us|[wdhms])', duration)
+    if not parts or ''.join(n + u for n, u in parts) != duration:
+        raise ValueError(f'Unparseable RouterOS duration: {duration!r}')
+    return float(sum(float(n) * _ROUTEROS_DURATION_UNITS[u]
+                     for n, u in parts))
+
+
 def convert_macaddr_format_to_colon(macaddr: str) -> str:
     """Convert various macaddr forms to standard ':' format, lowecase
 
@@ -905,7 +928,7 @@ def known_devtypes() -> list:
     """Returns the list of known dev types"""
     return (['cumulus', 'eos', 'iosxe', 'iosxr', 'ios', 'junos-mx',
              'junos-qfx', 'junos-qfx10k', 'junos-ex', 'junos-es', 'junos-evo',
-             'linux', 'nxos', 'sonic', 'panos'])
+             'linux', 'nxos', 'sonic', 'panos', 'routeros'])
 
 
 def humanize_timestamp(field: pd.Series, tz=None) -> pd.Series:
