@@ -97,3 +97,26 @@ def test_mlag_per_bridge_unconfigured(tmp_path):
         'interface/bonding': [], 'interface': IFACES,
     }, version='7.22 (stable)')
     assert run_service('mlag', tmp_path) == []
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_first_commands_unique_across_services():
+    """sq-poller -i (FileNode) replays saved outputs keyed by the first
+    command of each service entry: two services sharing it would swallow
+    each other's data (e.g. mlag 7.22+ and vlan both on interface/bridge)"""
+    import yaml
+    from tests.unit.poller.worker.routeros.harness import CONFIG_DIR, DEVTYPE
+
+    owner = {}
+    for path in sorted(CONFIG_DIR.glob('*.yml')):
+        svc = yaml.safe_load(path.read_text())
+        defns = (svc or {}).get('apply', {}).get(DEVTYPE)
+        if not defns:
+            continue
+        for defn in defns if isinstance(defns, list) else [defns]:
+            cmd = defn['command']
+            first = cmd[0]['command'] if isinstance(cmd, list) else cmd
+            assert owner.setdefault(first, path.stem) == path.stem, \
+                f'{path.stem} and {owner[first]} both start with {first}'

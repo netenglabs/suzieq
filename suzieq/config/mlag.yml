@@ -163,6 +163,17 @@ apply:
     - version: all
       merge: False
       command:
+        # interface/bonding goes first: sq-poller -i (FileNode) replays
+        # saved outputs keyed by a service's first command, and
+        # interface/bridge is already vlan's
+        - command: interface/bonding
+          normalize: '*/[
+            "name: _bondName",
+            "mlag-id: _bondMlagId?|",
+            "running: _bondRunning?|false",
+            "disabled: _bondDisabled?|false",
+            "_entryType: _entryType?|bond",
+            ]'
         - command: interface/bridge
           normalize: '*/[
             "name: _mlBridge",
@@ -171,14 +182,6 @@ apply:
             "mlag-active-role: _mlRole?|",
             "system-id: _mlSystemId?|",
             "_entryType: _entryType?|cfg",
-            ]'
-        - command: interface/bonding
-          normalize: '*/[
-            "name: _bondName",
-            "mlag-id: _bondMlagId?|",
-            "running: _bondRunning?|false",
-            "disabled: _bondDisabled?|false",
-            "_entryType: _entryType?|bond",
             ]'
         - command: interface?.proplist=name,mac-address,running
           normalize: '*/[
