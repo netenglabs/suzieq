@@ -22,7 +22,8 @@ import aiohttp
 
 from suzieq.poller.worker.services.service import RsltToken
 from suzieq.shared.utils import get_timestamp_from_junos_time, \
-    known_devtypes, parse_relative_timestamp, parse_routeros_duration
+    known_devtypes, parse_relative_timestamp, parse_routeros_duration, \
+    routeros_bool
 from suzieq.shared.exceptions import (PollingError, SqPollerConfError,
                                       UnknownDevtypeError)
 
@@ -2305,6 +2306,10 @@ class RouterosNode(Node):
     by the www-ssl (https) or www (http) IP service. Each "command" in the
     service config is a REST menu path, optionally with a query string,
     e.g. "ip/route" or "interface?.proplist=name,type".
+
+    "monitor:<menu path>" runs the menu's read-only monitor action once on
+    all its enabled entries (see _rest_monitor), for state RouterOS reports
+    only there, such as ethernet link rate and SFP module data.
     '''
 
     # RouterOS CLI commands run over SSH on the standard port: the inventory
@@ -2315,6 +2320,8 @@ class RouterosNode(Node):
     # e.g. bridge MLAG on RB3011. Kept to an explicit list so that any other
     # 500 still surfaces as a failure.
     _EMPTY_ON_500 = ('interface/bridge/mlag',)
+
+    MONITOR_PREFIX = 'monitor:'
 
     async def _rest_connect(self):
         if self._conn:
@@ -2487,12 +2494,15 @@ class RouterosNode(Node):
                 self.logger.info(f'{self.address}:{self.port} exec: {cmd}')
                 cmd_timestamp = time.time()
                 try:
-                    async with self._conn.get(
-                            f'{base_url}/{cmd}',
-                            timeout=req_timeout) as response:
-                        body = await response.text()
-                        status = response.status
-                except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+                    if cmd.startswith(self.MONITOR_PREFIX):
+                        status, body = await self._rest_monitor(
+                            base_url, cmd[len(self.MONITOR_PREFIX):],
+                            req_timeout)
+                    else:
+                        status, body = await self._rest_get(
+                            f'{base_url}/{cmd}', req_timeout)
+                except (aiohttp.ClientError, asyncio.TimeoutError,
+                        ValueError) as e:
                     self.current_exception = e
                     self.logger.error(
                         f'{self.transport}://{self.address}:{self.port}: '
@@ -2538,3 +2548,28 @@ class RouterosNode(Node):
                     cmd, status, {'error': body}, cmd_timestamp))
 
         return result
+
+    async def _rest_get(self, url: str, timeout) -> tuple:
+        async with self._conn.get(url, timeout=timeout) as response:
+            return response.status, await response.text()
+
+    async def _rest_monitor(self, base_url: str, menu: str, timeout) -> tuple:
+        """POST <menu>/monitor once for every enabled entry of the menu.
+
+        The monitor action needs explicit entries ("numbers"): "[find]" or
+        "all" are rejected, so the entries are listed first. Returns
+        (status, body) of the failing request, or of the monitor call.
+        """
+        status, body = await self._rest_get(
+            f'{base_url}/{menu}?.proplist=.id,disabled', timeout)
+        if status != 200:
+            return status, body
+        ids = [e['.id'] for e in json.loads(body)
+               if '.id' in e and not routeros_bool(e.get('disabled'))]
+        if not ids:
+            return status, '[]'
+        async with self._conn.post(
+                f'{base_url}/{menu}/monitor',
+                json={'numbers': ','.join(ids), 'once': ''},
+                timeout=timeout) as response:
+            return response.status, await response.text()

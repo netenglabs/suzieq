@@ -213,3 +213,43 @@ def test_bridge_switchport_vlans(tmp_path):
     assert recs['e5']['portmode'] == ''
     assert recs['e5']['vlan'] == 0
     assert recs['e7']['portmode'] == ''
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_ethernet_speed_from_monitor(tmp_path):
+    def mon(name, status='link-ok', **kw):
+        return {'name': name, 'status': status, **kw}
+
+    _write(
+        tmp_path,
+        interface=[_intf(f'*{i}', n, 'ether') for i, n in enumerate(
+            ['e1', 'e2', 'e3', 'e4', 'e5', 'sfp1', 'virt1', 'e9'], start=1)
+        ] + [_intf('*20', 'bond1', 'bond'), _intf('*21', 'vlan5', 'vlan'),
+             _intf('*22', 'e8', 'ether', running='false')],
+        interface_bonding=[{'name': 'bond1', 'slaves': 'e3,e4,e8'}],
+        interface_ethernet_monitor=[
+            mon('e1', rate='1Gbps', **{'full-duplex': 'true'}),
+            mon('e2', rate='100Mbps'),
+            mon('e3', rate='10Gbps'),
+            mon('e4', rate='2.5Gbps'),
+            mon('e5', 'no-link'),
+            mon('sfp1', rate='25Gbps', **{'sfp-module-present': 'true'}),
+            # CHR virtual NIC: link without a rate
+            mon('virt1', **{'full-duplex': 'false'}),
+            mon('e8', 'no-link'),
+            # e9 missing from the monitor reply
+        ])
+    recs = {r['ifname']: r for r in run_service('interfaces', tmp_path,
+                                                TS_MS)}
+    assert recs['e1']['speed'] == 1000
+    assert recs['e2']['speed'] == 100
+    assert recs['e4']['speed'] == 2500
+    assert recs['sfp1']['speed'] == 25000
+    assert recs['e5']['speed'] == -1        # no link: MISSING_SPEED
+    assert recs['e9']['speed'] == -1
+    assert recs['virt1']['speed'] == 0      # link, no rate: NO_SPEED
+    # bond = sum of its up members
+    assert recs['bond1']['speed'] == 12500
+    assert recs['vlan5']['speed'] == 0

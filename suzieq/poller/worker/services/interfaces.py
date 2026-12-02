@@ -1139,6 +1139,7 @@ class InterfaceService(Service):
         v4, v6, vlans, ports, bonds, vrfs = {}, {}, {}, {}, {}, {}
         portinfo, filtering, tagged = {}, set(), {}
         gmtoff = ''
+        rates = {}
         # interface records come first (first command); '*XX' bridge ports
         # are resolved against their .id
         for rec in processed_data:
@@ -1191,6 +1192,9 @@ class InterfaceService(Service):
                         i for i in rec['_vrfifs'].split(',') if i]
             elif '_gmtoff' in rec:
                 gmtoff = rec['_gmtoff']
+            elif '_monname' in rec:
+                rates[rec['_monname']] = self._routeros_speed(
+                    rec['_monstatus'], rec['_monrate'])
 
         # ip/vrf membership, used when the interface has no 'vrf' field
         # (7.15). 'all' on the builtin main vrf means default.
@@ -1221,8 +1225,9 @@ class InterfaceService(Service):
                 entry['state'] = 'down'
 
             entry['type'] = itype
-            entry['speed'] = (MISSING_SPEED if itype in MISSING_SPEED_IF_TYPES
-                              else NO_SPEED)
+            entry['speed'] = rates.get(
+                name, MISSING_SPEED if itype in MISSING_SPEED_IF_TYPES
+                else NO_SPEED)
             amtu = entry.pop('_amtu')
             mtu = entry.pop('_mtu')
             entry['mtu'] = (routeros_int(amtu, 0) or
@@ -1260,4 +1265,27 @@ class InterfaceService(Service):
                 lastup if entry['state'] == 'up' else lastdown, gmtoff)
             entry.pop('_id')
             result.append(entry)
+
+        # A bond runs at the sum of its members' link rates
+        bond_speed = {}
+        for entry in result:
+            bond = bonds.get(entry['ifname'])
+            if bond and entry['state'] == 'up' and entry['speed'] > 0:
+                bond_speed[bond] = bond_speed.get(bond, 0) + entry['speed']
+        for entry in result:
+            if entry['type'] == 'bond' and entry['ifname'] in bond_speed:
+                entry['speed'] = bond_speed[entry['ifname']]
         return result
+
+    @staticmethod
+    def _routeros_speed(status: str, rate: str) -> int:
+        """Ethernet monitor status + rate ('2.5Gbps') -> speed in Mbps.
+
+        Ports without link report no rate: MISSING_SPEED. Virtual NICs
+        (e.g. CHR virtio) report link-ok without a rate: NO_SPEED.
+        """
+        match = re.fullmatch(r'([\d.]+)([MGT])bps', rate or '')
+        if match:
+            mult = {'M': 1, 'G': 1000, 'T': 1000000}[match.group(2)]
+            return int(float(match.group(1)) * mult)
+        return NO_SPEED if status == 'link-ok' else MISSING_SPEED

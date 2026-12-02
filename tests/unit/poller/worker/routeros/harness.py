@@ -2,7 +2,9 @@
 
 Fixtures live in a directory per device, one file per REST menu path with
 '/' replaced by '_' (ip/route -> ip_route.json). Query strings such as
-?.proplist= are ignored when locating the file.
+?.proplist= are ignored when locating the file. A 'monitor:<menu>'
+command reads '<menu>/monitor' (interface_ethernet_monitor.json) and is
+empty when that fixture is absent.
 """
 import json
 from pathlib import Path
@@ -43,13 +45,18 @@ def raw_outputs(svc: Service, fixture_dir: Path, hostname: str,
         svc.defn[DEVTYPE], version)
     for cmd in _cmds(defn):
         path = cmd.split('?', 1)[0]
+        monitor = path.startswith('monitor:')
+        if monitor:
+            path = path[len('monitor:'):] + '/monitor'
         fname = fixture_dir / (path.replace('/', '_') + '.json')
+        data = ('[]' if monitor and not fname.exists()
+                else fname.read_text())
         out.append({
             'status': 200, 'timestamp': timestamp_ms,
             'cmd_timestamp': timestamp_ms, 'cmd': cmd, 'devtype': DEVTYPE,
             'namespace': 'test', 'hostname': hostname,
             'address': fixture_dir.name, 'version': version,
-            'data': fname.read_text(),
+            'data': data,
         })
     return out
 

@@ -114,3 +114,15 @@ apply:
           "name: _sensor",
           "value: _value?|",
         ]'
+
+      # SFP module data is only reported by the ethernet monitor action
+      - command: monitor:interface/ethernet
+        normalize: '*/[
+          "name: _port",
+          "sfp-module-present: _sfpPresent?|",
+          "sfp-vendor-name: _sfpVendor?|",
+          "sfp-vendor-part-number: _sfpPartNum?|",
+          "sfp-vendor-serial: _sfpSerial?|",
+          "sfp-vendor-revision: _sfpRev?|",
+          "sfp-type: _sfpType?|",
+        ]'

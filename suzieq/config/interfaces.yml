@@ -351,3 +351,11 @@ apply:
         normalize: '[
           "gmt-offset: _gmtoff?|",
         ]'
+
+      # Link rate is only reported by the ethernet monitor action
+      - command: monitor:interface/ethernet
+        normalize: '*/[
+          "name: _monname",
+          "status: _monstatus?|",
+          "rate: _monrate?|",
+        ]'

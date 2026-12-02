@@ -15,6 +15,11 @@ DATA = {
                         'version': '7.20 (stable)'},
     'system/identity': {'name': 'edge-1'},
     'ip/route': [{'.id': '*1', 'dst-address': '0.0.0.0/0'}],
+    'interface/ethernet': [
+        {'.id': '*1', 'disabled': 'false', 'name': 'ether1'},
+        {'.id': '*2', 'disabled': 'true', 'name': 'ether2'},
+        {'.id': '*3', 'disabled': 'false', 'name': 'sfp1'}],
+    'interface/wifi': [{'.id': '*7', 'disabled': 'true', 'name': 'wifi1'}],
 }
 
 
@@ -41,8 +46,20 @@ def _app(seen: list) -> web.Application:
                  'detail': 'no such command or directory'}, status=400)
         return web.json_response(DATA[path])
 
+    async def monitor(request: web.Request) -> web.Response:
+        body = await request.json()
+        seen.append((str(request.rel_url), body))
+        if request.match_info['path'] == 'interface/bridge':
+            return web.json_response(
+                {'error': 400, 'message': 'Bad Request',
+                 'detail': 'no such command'}, status=400)
+        ids = body['numbers'].split(',')
+        return web.json_response(
+            [{'name': f'if{i}', 'status': 'link-ok'} for i in ids])
+
     app = web.Application()
     app.router.add_get('/rest/{path:.+}', rest)
+    app.router.add_post('/rest/{path:.+}/monitor', monitor)
     return app
 
 
@@ -215,3 +232,59 @@ async def test_500_is_empty_only_for_listed_menus(server):
     mlag, broken = out
     assert mlag['status'] == 200 and json.loads(mlag['data']) == []
     assert broken['status'] == 500
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+async def test_monitor_cmd_lists_enabled_entries_then_posts(server):
+    node = await _node(server.port)
+    out = []
+
+    async def cb(res, _):
+        out.extend(res)
+    try:
+        seen_before = len(server.seen)
+        await node._exec_cmd(cb, ['monitor:interface/ethernet',
+                                  'monitor:interface/wifi',
+                                  'monitor:interface/nonexistent'], None)
+    finally:
+        await node._close_connection()
+
+    assert server.seen[seen_before:] == [
+        '/rest/interface/ethernet?.proplist=.id,disabled',
+        ('/rest/interface/ethernet/monitor', {'numbers': '*1,*3',
+                                              'once': ''}),
+        '/rest/interface/wifi?.proplist=.id,disabled',
+        '/rest/interface/nonexistent?.proplist=.id,disabled',
+    ]
+    eth, wifi, missing = out
+    assert eth['cmd'] == 'monitor:interface/ethernet'
+    assert eth['status'] == 200
+    assert json.loads(eth['data']) == [
+        {'name': 'if*1', 'status': 'link-ok'},
+        {'name': 'if*3', 'status': 'link-ok'}]
+    # only disabled entries: no monitor call, no data
+    assert wifi['status'] == 200 and json.loads(wifi['data']) == []
+    # missing menu is treated like any missing menu
+    assert missing['status'] == 200 and json.loads(missing['data']) == []
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+async def test_monitor_cmd_failure_is_error_result(server):
+    DATA['interface/bridge'] = [{'.id': '*9', 'name': 'bridge'}]
+    node = await _node(server.port)
+    out = []
+
+    async def cb(res, _):
+        out.extend(res)
+    try:
+        await node._exec_cmd(cb, ['monitor:interface/bridge'], None)
+    finally:
+        await node._close_connection()
+        del DATA['interface/bridge']
+    assert out[0]['cmd'] == 'monitor:interface/bridge'
+    assert out[0]['status'] == 400
+    assert 'no such command' in out[0]['data']['error']

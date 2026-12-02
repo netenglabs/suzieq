@@ -1,7 +1,7 @@
 import re
 import numpy as np
 
-from suzieq.shared.utils import expand_ios_ifname
+from suzieq.shared.utils import expand_ios_ifname, routeros_bool
 from suzieq.poller.worker.services.service import Service
 
 
@@ -263,17 +263,20 @@ class InventoryService(Service):
         return processed_data
 
     def _clean_routeros_data(self, processed_data, _):
-        """Build chassis, fan and power entries from REST endpoints
+        """Build chassis, fan, power and xcvr entries from REST endpoints
 
-        The module (SFP) vendor/part/serial is only reachable through the
-        POST-only interface/ethernet/monitor call, so no xcvr entries are
-        produced.
+        Transceivers come from the ethernet monitor action: ports with an
+        SFP cage carry sfp-module-present, the others don't.
         """
         board = {}
         resource = {}
         sensors = {}
+        xcvrs = []
         for entry in processed_data:
-            if '_routerboard' in entry:
+            if '_port' in entry:
+                if entry['_sfpPresent']:
+                    xcvrs.append(self._routeros_xcvr(entry))
+            elif '_routerboard' in entry:
                 board = entry
             elif '_board' in entry:
                 resource = entry
@@ -328,7 +331,27 @@ class InventoryService(Service):
                 'name': f'power-{num}', 'type': 'power', 'status': status,
                 'vendor': 'MikroTik'})
 
-        return new_data
+        return new_data + xcvrs
+
+    @staticmethod
+    def _routeros_xcvr(entry: dict) -> dict:
+        """Ethernet monitor row of an SFP cage -> xcvr entry, named by the
+        exact ifname as NXOS does: the engine's port-<n> to ifname matching
+        splits on '-' and cannot map names like sfp-sfpplus1"""
+        if not routeros_bool(entry['_sfpPresent']):
+            return {'name': entry['_port'], 'type': 'xcvr',
+                    'status': 'absent'}
+        return {
+            'name': entry['_port'],
+            'type': 'xcvr',
+            'status': 'present',
+            'vendor': entry['_sfpVendor'],
+            'model': entry['_sfpPartNum'],
+            'partNum': entry['_sfpPartNum'],
+            'partType': entry['_sfpType'],
+            'serial': entry['_sfpSerial'],
+            'version': entry['_sfpRev'],
+        }
 
     @staticmethod
     def _positive(value) -> bool:
