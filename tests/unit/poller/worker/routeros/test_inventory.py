@@ -1,12 +1,14 @@
 import pytest
 
-from tests.integration.routeros.harness import run_service
-from tests.unit.poller.worker.routeros._fx import write
+from tests.unit.poller.worker.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.utils import write
 
 TS_MS = 1_790_000_000_000
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_inventory_switch(tmp_path):
     write(tmp_path, {
         'system/routerboard': {
@@ -43,7 +45,9 @@ def test_inventory_switch(tmp_path):
     assert recs['power-2']['type'] == 'power'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_inventory_single_supply_router(tmp_path):
     write(tmp_path, {
         'system/routerboard': {
@@ -57,7 +61,9 @@ def test_inventory_single_supply_router(tmp_path):
     assert sorted(r['name'] for r in recs) == ['chassis', 'power-1']
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_inventory_chr(tmp_path):
     """CHR: no serial, no health data; model comes from board-name"""
     write(tmp_path, {

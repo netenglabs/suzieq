@@ -7,7 +7,7 @@ from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import (expand_nxos_ifname,
                                  get_timestamp_from_cisco_time,
                                  get_timestamp_from_junos_time,
-                                 parse_relative_timestamp)
+                                 parse_relative_timestamp, routeros_int)
 
 
 class RoutesService(Service):
@@ -370,12 +370,12 @@ class RoutesService(Service):
                         ('_dhcp', 'dhcp'), ('_static', 'static')]
 
     @staticmethod
-    def _ros_flag(entry, name):
+    def _routeros_flag(entry, name):
         """RouterOS flags are strings; present-but-empty means set"""
         return str(entry.get(name, 'false')).lower() != 'false'
 
     @staticmethod
-    def _ros_nexthop(gw: str):
+    def _routeros_nexthop(gw: str):
         """Split RouterOS gateway/immediate-gw into (nexthopIp, oif).
 
         'addr%iface' -> (addr, iface); 'iface' -> ('', iface);
@@ -390,7 +390,7 @@ class RoutesService(Service):
         return '', gw
 
     @staticmethod
-    def _ros_action_flags(raw_data) -> Dict[tuple, str]:
+    def _routeros_action_flags(raw_data) -> Dict[tuple, str]:
         """Map (ipvers, .id) -> blackhole/unreachable/prohibit.
 
         These RouterOS flags are present with an empty string value, which
@@ -425,11 +425,11 @@ class RoutesService(Service):
         (this is also how the per-interface fe80::/64 routes get combined).
         """
         groups: Dict[tuple, dict] = {}
-        action_flags = self._ros_action_flags(raw_data)
+        action_flags = self._routeros_action_flags(raw_data)
         for entry in processed_data:
-            if (not self._ros_flag(entry, '_active') or
-                    self._ros_flag(entry, '_inactive') or
-                    self._ros_flag(entry, '_disabled')):
+            if (not self._routeros_flag(entry, '_active') or
+                    self._routeros_flag(entry, '_inactive') or
+                    self._routeros_flag(entry, '_disabled')):
                 continue
             # switch ipv6 link-local prefixes look like fe80::%bridge/64
             prefix = re.sub(r'%[^/]*', '', entry['prefix'])
@@ -439,11 +439,11 @@ class RoutesService(Service):
             self._fix_ipvers(entry)
             if entry.get('vrf', 'main') in ('main', ''):
                 entry['vrf'] = 'default'
-            entry['preference'] = int(entry.get('preference') or 0)
+            entry['preference'] = routeros_int(entry.get('preference'))
 
             protocol = 'kernel'
             for flag, name in self._ROUTEROS_PROTOS:
-                if self._ros_flag(entry, flag):
+                if self._routeros_flag(entry, flag):
                     protocol = name
                     break
             entry['protocol'] = protocol
@@ -452,18 +452,20 @@ class RoutesService(Service):
                                       'forward')
             entry['action'] = action
 
+            # RouterOS reports protocol attributes either dotted or dashed
             metric = 0
-            for fld in ('_bgpmed', '_ospfmetric'):
-                try:
-                    metric = int(entry.get(fld) or 0)
-                except ValueError:
-                    metric = 0
+            for fld in ('_bgpmed', '_bgpmed_dash', '_ospfmetric',
+                        '_ospfmetric_dash'):
+                metric = routeros_int(entry.get(fld))
                 if metric:
                     break
             entry['metric'] = metric
+            aspath = entry.get('_aspath') or entry.get('_aspath_dash') or ''
+            if aspath:
+                entry['asPathList'] = re.findall(r'\d+', aspath)
 
             if action == 'forward':
-                nhip, oif = self._ros_nexthop(
+                nhip, oif = self._routeros_nexthop(
                     entry.get('_immgw') or entry.get('_gw') or '')
             else:
                 nhip, oif = '', action

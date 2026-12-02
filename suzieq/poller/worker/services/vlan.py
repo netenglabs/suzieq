@@ -1,7 +1,8 @@
 import re
 
 import numpy as np
-from suzieq.shared.utils import expand_ios_ifname, expand_nxos_ifname
+from suzieq.shared.utils import (expand_ios_ifname, expand_nxos_ifname,
+                                 routeros_bool)
 from suzieq.poller.worker.services.service import Service
 
 
@@ -232,7 +233,7 @@ class VlanService(Service):
         for rec in processed_data:
             if '_brName' in rec:
                 filtering[rec['_brName']] = (
-                    str(rec.get('_vlanFiltering', '')).lower() == 'true')
+                    routeros_bool(rec.get('_vlanFiltering')))
 
         vlans = {}
 
@@ -247,7 +248,7 @@ class VlanService(Service):
             if '_bvIds' in rec:
                 if not filtering.get(rec.get('_bvBridge'), False):
                     continue
-                if str(rec.get('_bvDisabled', '')).lower() == 'true':
+                if routeros_bool(rec.get('_bvDisabled')):
                     continue
                 if '_bvCurTagged' in rec or '_bvCurUntagged' in rec:
                     ports = (self._routeros_ports(rec.get('_bvCurTagged')) +
@@ -258,7 +259,7 @@ class VlanService(Service):
                 for vid in self._routeros_ids(rec['_bvIds']):
                     _add(vid, ports, bool(ports))
             elif '_vifVid' in rec:
-                off = str(rec.get('_vifDisabled', '')).lower() == 'true'
+                off = routeros_bool(rec.get('_vifDisabled'))
                 for vid in self._routeros_ids(rec['_vifVid']):
                     _add(vid, [rec['_vifName']], not off)
 

@@ -1,4 +1,5 @@
 from suzieq.poller.worker.services.service import Service
+from suzieq.shared.utils import routeros_bool
 
 
 class TimeService(Service):
@@ -13,7 +14,7 @@ class TimeService(Service):
             offset = entry.pop('_offset', '')
 
             # Same yes/no vocabulary as the linux timedatectl template
-            entry['ntpEnabled'] = 'yes' if enabled == 'true' else 'no'
+            entry['ntpEnabled'] = 'yes' if routeros_bool(enabled) else 'no'
             entry['ntpSync'] = 'yes' if status == 'synchronized' else 'no'
             # servers is a comma separated list of configured servers
             entry['ntpServer'] = synced_server or servers.split(',')[0]

@@ -12,7 +12,8 @@ from suzieq.shared.utils import (MISSING_SPEED, MISSING_SPEED_IF_TYPES,
                                  expand_ios_ifname, expand_nxos_ifname,
                                  get_timestamp_from_junos_time,
                                  normalize_junos_field,
-                                 parse_relative_timestamp)
+                                 parse_relative_timestamp, routeros_bool,
+                                 routeros_int)
 
 
 # pylint: disable=too-many-statements
@@ -1112,13 +1113,6 @@ class InterfaceService(Service):
             return 0
         return int((local - off) * 1000)
 
-    @staticmethod
-    def _routeros_int(val, default=0):
-        try:
-            return int(val)
-        except (ValueError, TypeError):
-            return default
-
     @classmethod
     def _routeros_set_switchport(cls, entry, name, bridge, info, tagged):
         """L2 info for a port of a vlan-filtering bridge.
@@ -1137,9 +1131,8 @@ class InterfaceService(Service):
                 return
         else:
             entry['portmode'] = 'access'
-        entry['vlan'] = cls._routeros_int(pvid, 1)
+        entry['vlan'] = routeros_int(pvid, 1)
 
-    # pylint: disable=too-many-locals
     def _clean_routeros_data(self, processed_data, _):
         """Join the per-menu RouterOS records into interface records"""
         ifs, ids = {}, {}
@@ -1156,12 +1149,12 @@ class InterfaceService(Service):
             if 'ifname' in rec:
                 continue
             if '_a4' in rec:
-                if (rec['_dis4'] != 'true' and rec['_inv4'] != 'true'
-                        and rec['_if4']):
+                if (not routeros_bool(rec['_dis4']) and
+                        not routeros_bool(rec['_inv4']) and rec['_if4']):
                     v4.setdefault(rec['_if4'], []).append(rec['_a4'])
             elif '_a6' in rec:
-                if (rec['_dis6'] != 'true' and rec['_inv6'] != 'true'
-                        and rec['_if6']):
+                if (not routeros_bool(rec['_dis6']) and
+                        not routeros_bool(rec['_inv6']) and rec['_if6']):
                     v6.setdefault(rec['_if6'], []).append(rec['_a6'])
             elif '_vlname' in rec:
                 vlans[rec['_vlname']] = rec
@@ -1173,17 +1166,17 @@ class InterfaceService(Service):
                     port = ids.get(port, '')
                 if brname.startswith('*'):
                     brname = ids.get(brname, '')
-                if port and brname and rec['_brdis'] != 'true':
+                if port and brname and not routeros_bool(rec['_brdis']):
                     ports[port] = brname
                     portinfo[port] = (rec['_brpvid'], rec['_brframes'])
             elif '_brdgname' in rec:
-                if rec['_brdgfilt'] == 'true':
+                if routeros_bool(rec['_brdgfilt']):
                     filtering.add(rec['_brdgname'])
             elif '_bvbridge' in rec:
                 brname = rec['_bvbridge']
                 if brname.startswith('*'):
                     brname = ids.get(brname, '')
-                if brname and rec['_bvdis'] != 'true':
+                if brname and not routeros_bool(rec['_bvdis']):
                     members = tagged.setdefault(brname, set())
                     for lst in (rec['_bvtag'], rec['_bvctag']):
                         members.update(i for i in lst.split(',')
@@ -1193,7 +1186,7 @@ class InterfaceService(Service):
                     if slave:
                         bonds[slave] = rec['_bondname']
             elif '_vrfname' in rec:
-                if rec['_vrfdis'] != 'true':
+                if not routeros_bool(rec['_vrfdis']):
                     vrfs[rec['_vrfname']] = [
                         i for i in rec['_vrfifs'].split(',') if i]
             elif '_gmtoff' in rec:
@@ -1214,8 +1207,8 @@ class InterfaceService(Service):
             if name in bonds:
                 itype = 'bond_slave'
 
-            disabled = entry.pop('_disabled') == 'true'
-            running = entry.pop('_running') == 'true'
+            disabled = routeros_bool(entry.pop('_disabled'))
+            running = routeros_bool(entry.pop('_running'))
             entry['adminState'] = 'down' if disabled else 'up'
             if disabled:
                 entry['state'] = 'down'
@@ -1232,8 +1225,8 @@ class InterfaceService(Service):
                               else NO_SPEED)
             amtu = entry.pop('_amtu')
             mtu = entry.pop('_mtu')
-            entry['mtu'] = (self._routeros_int(amtu, 0) or
-                            self._routeros_int(mtu, 0))
+            entry['mtu'] = (routeros_int(amtu, 0) or
+                            routeros_int(mtu, 0))
             entry['macaddr'] = entry['macaddr'].lower()
 
             vrf = entry.pop('_vrf') or member_vrf.get(name, '')
@@ -1255,7 +1248,7 @@ class InterfaceService(Service):
                                               portinfo[name], tagged)
 
             if itype == 'vlan':
-                entry['vlan'] = self._routeros_int(
+                entry['vlan'] = routeros_int(
                     vlans.get(name, {}).get('_vlid'), 0)
 
             entry['ipAddressList'] = v4.get(name, [])

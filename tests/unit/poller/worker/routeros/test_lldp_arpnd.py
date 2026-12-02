@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from tests.integration.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.harness import run_service
 
 
 def _write(tmp_path, files):
@@ -46,7 +46,9 @@ NEIGHBORS = [
 ]
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_lldp(tmp_path):
     recs = run_service('lldp', _write(tmp_path, {'ip_neighbor': NEIGHBORS}))
     by_if = {(r['ifname'], r['peerHostname']): r for r in recs}
@@ -98,7 +100,9 @@ ND = [
 ]
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_arpnd(tmp_path):
     recs = run_service('arpnd', _write(
         tmp_path, {'ip_arp': ARP, 'ipv6_neighbor': ND}))

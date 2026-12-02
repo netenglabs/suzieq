@@ -38,15 +38,15 @@ apply:
     command:
       - command: system/ntp/client
         normalize: '[
-        "enabled: _enabled?|",
-        "status: _status?|",
-        "synced-server: _syncedServer?|",
-        "servers: _servers?|",
-        "synced-stratum: stratum?|0",
-        "system-offset: _offset?|",
+          "enabled: _enabled?|",
+          "status: _status?|",
+          "synced-server: _syncedServer?|",
+          "servers: _servers?|",
+          "synced-stratum: stratum?|0",
+          "system-offset: _offset?|",
         ]'
 
       - command: system/clock
         normalize: '[
-        "time-zone-name: timezone?|",
+          "time-zone-name: timezone?|",
         ]'

@@ -3,7 +3,8 @@ import re
 import numpy as np
 
 from suzieq.poller.worker.services.service import Service
-from suzieq.shared.utils import convert_macaddr_format_to_colon
+from suzieq.shared.utils import (convert_macaddr_format_to_colon,
+                                 routeros_bool)
 from suzieq.shared.utils import (expand_nxos_ifname, expand_eos_ifname,
                                  expand_ios_ifname)
 
@@ -232,11 +233,10 @@ class MacsService(Service):
         """
         out = []
         for entry in processed_data:
-            if str(entry.pop('_invalid', 'false')).lower() == 'true':
+            if routeros_bool(entry.pop('_invalid', '')):
                 continue
-            local = str(entry.pop('_local', 'false')).lower() == 'true'
-            dynamic = str(entry.pop('_dynamic', 'false')).lower() == 'true'
-            entry.pop('_external', None)
+            local = routeros_bool(entry.pop('_local', ''))
+            dynamic = routeros_bool(entry.pop('_dynamic', ''))
             entry['macaddr'] = entry.get('macaddr', '').lower()
             if entry.get('remoteVtepIp'):
                 entry['flags'] = 'remote'

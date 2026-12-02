@@ -4,7 +4,7 @@ import numpy as np
 
 from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import (
-    convert_macaddr_format_to_colon, expand_ios_ifname)
+    convert_macaddr_format_to_colon, expand_ios_ifname, routeros_bool)
 
 
 class ArpndService(Service):
@@ -137,9 +137,9 @@ class ArpndService(Service):
         """
         for entry in processed_data:
             status = entry.pop('_status', '').lower()
-            dynamic = entry.pop('_dynamic', 'false') == 'true'
-            invalid = entry.pop('_invalid', 'false') == 'true'
-            disabled = entry.pop('_disabled', 'false') == 'true'
+            dynamic = routeros_bool(entry.pop('_dynamic', ''))
+            invalid = routeros_bool(entry.pop('_invalid', ''))
+            disabled = routeros_bool(entry.pop('_disabled', ''))
             mac = (entry.get('macaddr') or '').lower()
             entry['remote'] = False
 

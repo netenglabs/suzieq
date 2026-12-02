@@ -56,6 +56,8 @@ async def server():
 
 
 @pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 async def test_init_reads_identity_version_uptime(server):
     node = await _node(server.port)
     try:
@@ -68,6 +70,8 @@ async def test_init_reads_identity_version_uptime(server):
 
 
 @pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 async def test_gather_passes_query_and_reports_errors(server):
     node = await _node(server.port)
     out = []
@@ -90,6 +94,8 @@ async def test_gather_passes_query_and_reports_errors(server):
 
 
 @pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 async def test_bad_credentials_do_not_initialize(server):
     node = await _node(server.port, password='wrong')
     try:
@@ -132,6 +138,8 @@ async def ssh_server():
 
 
 @pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 async def test_cli_cmd_goes_over_ssh_not_rest(server, ssh_server):
     node = await _node(server.port)
     node.SSH_PORT = ssh_server.port
@@ -158,6 +166,8 @@ async def test_cli_cmd_goes_over_ssh_not_rest(server, ssh_server):
 
 
 @pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 async def test_cli_connection_failure_is_error_result(server):
     node = await _node(server.port)
     node.SSH_PORT = 1  # nothing listens

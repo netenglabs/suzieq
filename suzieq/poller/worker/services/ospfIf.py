@@ -3,7 +3,8 @@ from ipaddress import ip_address, IPv4Interface
 import numpy as np
 
 from suzieq.poller.worker.services.service import Service
-from suzieq.shared.utils import parse_routeros_duration
+from suzieq.shared.utils import (routeros_ospf_lookup, routeros_ospf_split,
+                                 routeros_seconds)
 
 
 class OspfIfService(Service):
@@ -204,55 +205,14 @@ class OspfIfService(Service):
     def _clean_iosxe_data(self, processed_data, raw_data):
         return self._clean_ios_data(processed_data, raw_data)
 
-    @staticmethod
-    def _routeros_ospf_split(processed_data):
-        """Split merged RouterOS records by origin command using the
-        scratch fields only that endpoint provides.
-        Returns (interfaces, instances, areas, neighbors)."""
-        ifs, insts, areas, nbrs = [], [], [], []
-        for ent in processed_data:
-            if ent.get('_areaId'):
-                areas.append(ent)
-            elif ent.get('_iver'):
-                insts.append(ent)
-            elif ent.get('_ntype') or ent.get('_addr'):
-                ifs.append(ent)
-            else:
-                nbrs.append(ent)
-        return ifs, insts, areas, nbrs
-
-    @staticmethod
-    def _routeros_ospf_lookup(insts, areas):
-        """Return (inst_info, area_id) resolvers.
-
-        inst_info(name) -> (vrf, routerId); with a single instance the
-        name need not match (live interface records have no instance
-        field). area_id(name, inst) -> dotted area id.
-        """
-        def inst_info(name):
-            cand = [i for i in insts if i.get('_iname') == name]
-            if not cand and len(insts) == 1:
-                cand = insts
-            if not cand:
-                return 'default', ''
-            vrf = cand[0].get('_ivrf') or 'main'
-            return ('default' if vrf == 'main' else vrf,
-                    cand[0].get('routerId', ''))
-
-        def area_id(name, inst=''):
-            for ar in areas:
-                if ar.get('_aname') == name and (
-                        not inst or not ar.get('_ainst') or
-                        ar.get('_ainst') == inst):
-                    return ar['_areaId']
-            return '0.0.0.0' if name in ('backbone', '') else name
-        return inst_info, area_id
-
-    def _clean_routeros_data(self, processed_data, raw_data):
-        """Validated on real data: passive interface + instance + area.
-        Untested hypothesis: non-passive states, neighbor counting."""
-        ifs, insts, areas, nbrs = self._routeros_ospf_split(processed_data)
-        inst_info, area_id = self._routeros_ospf_lookup(insts, areas)
+    def _clean_routeros_data(self, processed_data, _):
+        """Join RouterOS ospf interfaces with their instance, area and the
+        interface address (ospf only gives the bare address, other NOS
+        report ipAddress as addr/len and maskLen)"""
+        addrs = [e for e in processed_data if '_ipif' in e]
+        ifs, insts, areas, nbrs = routeros_ospf_split(
+            [e for e in processed_data if '_ipif' not in e])
+        inst_info, area_id = routeros_ospf_lookup(insts, areas)
         nbr_cnt = {}
         for nbr in nbrs:
             nbr_cnt[nbr.get('_nifname', '')] = \
@@ -260,6 +220,7 @@ class OspfIfService(Service):
         out = []
         for ent in ifs:
             addr, _, ifname = ent['_addr'].partition('%')
+            ipaddr, maskln = self._routeros_ipaddr(addrs, addr, ifname)
             vrf, rid = inst_info(ent.get('_inst', ''))
             state = ent.get('_state', '')
             ntype = {'ptp': 'p2p', 'ptmp': 'p2mp', 'nbma': 'nbma',
@@ -267,25 +228,33 @@ class OspfIfService(Service):
                          ent.get('_ntype', ''), ent.get('_ntype', ''))
             aid = area_id(ent.get('_area', ''), ent.get('_inst', ''))
 
-            def dur(key):
-                try:
-                    return int(parse_routeros_duration(ent.get(key, '')))
-                except ValueError:
-                    return 0
             ent.update({
-                'ifname': ifname or addr, 'ipAddress': addr, 'vrf': vrf,
+                'ifname': ifname or addr, 'ipAddress': ipaddr, 'vrf': vrf,
                 'routerId': rid, 'area': aid, 'isBackbone': aid == '0.0.0.0',
                 'passive': state == 'passive',
                 'state': 'down' if state == 'down' else 'up',
-                'networkType': ntype, 'helloTime': dur('_hello'),
-                'deadTime': dur('_dead'), 'retxTime': dur('_retx'),
+                'networkType': ntype,
+                'helloTime': routeros_seconds(ent.get('_hello', '')),
+                'deadTime': routeros_seconds(ent.get('_dead', '')),
+                'retxTime': routeros_seconds(ent.get('_retx', '')),
                 'nbrCount': nbr_cnt.get(ifname, 0),
                 'isUnnumbered': ent.get('_ntype') == 'ptp-unnumbered',
                 'authType': '', 'areaStub': False, 'noSummary': False,
-                'stubType': 'none', 'maskLen': 0,
+                'stubType': 'none', 'maskLen': maskln,
             })
             ent['instance'] = ent.pop('_inst', '')
             for key in [k for k in ent if k.startswith('_')]:
                 del ent[key]
             out.append(ent)
         return out
+
+    @staticmethod
+    def _routeros_ipaddr(addrs, addr, ifname):
+        """Return (addr/len, len) from the ip/address records, or the bare
+        address and 0 if the interface address is not found"""
+        for rec in addrs:
+            ipaddr, _, plen = rec['_ipaddr'].partition('/')
+            if ipaddr == addr and (not ifname or rec['_ipif'] == ifname):
+                if plen.isdigit():
+                    return f'{ipaddr}/{plen}', int(plen)
+        return addr, 0

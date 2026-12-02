@@ -1,7 +1,7 @@
 import pytest
 
-from tests.integration.routeros.harness import run_service
-from tests.unit.poller.worker.routeros._fx import write
+from tests.unit.poller.worker.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.utils import write
 
 
 def _conn(name, addr, **kw):
@@ -19,7 +19,9 @@ def _run(tmp_path, conns, sessions):
     return {r['peer']: r for r in run_service('bgp', tmp_path)}
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_bgp_down_and_disabled(tmp_path):
     recs = _run(tmp_path, [
         _conn('a', '192.0.2.1/32'),
@@ -35,7 +37,9 @@ def test_bgp_down_and_disabled(tmp_path):
 
 # Session field names come from MikroTik docs, not real data:
 # untested hypothesis.
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_bgp_established_session_hypothesis(tmp_path):
     _run(tmp_path, [
         _conn('a', '192.0.2.1/32', afi='ip,ipv6', vrf='red',

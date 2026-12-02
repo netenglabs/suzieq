@@ -114,8 +114,6 @@ apply:
     version: all
     merge: False
     command:
-      # Field names come from MikroTik v7 docs only (no live neighbors in the
-      # lab): untested hypothesis
       - command: routing/ospf/neighbor
         normalize: '*/[
           "interface: ifname?|",

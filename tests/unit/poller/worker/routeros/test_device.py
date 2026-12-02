@@ -3,12 +3,14 @@ import json
 import pytest
 
 from suzieq.shared.utils import parse_routeros_duration
-from tests.integration.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.harness import run_service
 
 TS_MS = 1_790_000_000_000
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 @pytest.mark.parametrize('dur,secs', [
     ('9w3m53s', 9 * 604800 + 3 * 60 + 53),
     ('7s', 7),
@@ -20,14 +22,18 @@ def test_parse_routeros_duration(dur, secs):
     assert parse_routeros_duration(dur) == pytest.approx(secs)
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 @pytest.mark.parametrize('bad', ['', '9w junk', 'never', '5x'])
 def test_parse_routeros_duration_rejects_garbage(bad):
     with pytest.raises(ValueError):
         parse_routeros_duration(bad)
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_device_normalization(tmp_path):
     (tmp_path / 'system_identity.json').write_text(
         json.dumps({'name': 'rtr-a'}))
@@ -53,7 +59,9 @@ def test_device_normalization(tmp_path):
     assert rec['bootupTimestamp'] == TS_MS / 1000 - 86410
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_device_chr_without_serial(tmp_path):
     """CHR (x86 VM) reports routerboard=false and no serial-number"""
     (tmp_path / 'system_identity.json').write_text(

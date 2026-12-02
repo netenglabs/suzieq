@@ -1,12 +1,14 @@
 import pytest
 
-from tests.integration.routeros.harness import run_service
-from tests.unit.poller.worker.routeros._fx import write
+from tests.unit.poller.worker.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.utils import write
 
 TS_MS = 1_790_000_000_000
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_time_synchronized(tmp_path):
     write(tmp_path, {
         'system/ntp/client': {
@@ -24,7 +26,9 @@ def test_time_synchronized(tmp_path):
     assert rec['timezone'] == 'Etc/UTC'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_time_stopped(tmp_path):
     write(tmp_path, {
         'system/ntp/client': {
@@ -40,7 +44,9 @@ def test_time_stopped(tmp_path):
     assert rec['timezone'] == 'manual'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_time_enabled_not_yet_synced(tmp_path):
     write(tmp_path, {
         'system/ntp/client': {

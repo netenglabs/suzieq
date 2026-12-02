@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tests.integration.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.harness import run_service
 
 TS_MS = 1_790_000_000_000
 
@@ -90,7 +90,9 @@ def fixture_recs(tmp_path):
                                                 TS_MS)}
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_state_and_types(recs):
     assert len(recs) == 14
     assert recs['ether1']['type'] == 'ethernet'
@@ -111,7 +113,9 @@ def test_state_and_types(recs):
     assert recs['ether1']['macaddr'] == 'aa:bb:cc:00:00:01'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_speed_and_mtu(recs):
     assert recs['ether1']['speed'] == -1       # MISSING_SPEED
     assert recs['bond1']['speed'] == -1
@@ -119,7 +123,9 @@ def test_speed_and_mtu(recs):
     assert recs['bridge1']['mtu'] == 1500      # from actual-mtu, mtu='auto'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_addresses_vlan_master(recs):
     assert recs['bridge1']['ipAddressList'] == ['192.0.2.1/24']
     assert recs['bridge1']['ip6AddressList'] == ['2001:db8::1/64']
@@ -140,14 +146,18 @@ def test_addresses_vlan_master(recs):
     assert recs['ether6']['type'] == 'bond_slave'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_vrf_master(recs):
     assert recs['ether1']['master'] == 'WAN'    # 'vrf' field (7.20)
     assert recs['ether3']['master'] == 'WAN'    # ip/vrf membership (7.15)
     assert recs['lo']['master'] == ''           # main == default
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_status_change_timestamp(recs):
     # 18:23:08 at -07:00 -> 01:23:08 UTC next day
     assert recs['ether1']['statusChangeTimestamp'] == 1790731388000
@@ -155,7 +165,9 @@ def test_status_change_timestamp(recs):
     assert recs['ether4']['statusChangeTimestamp'] == 0
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_bridge_switchport_vlans(tmp_path):
     def port(name, bridge, pvid, frames='admit-all', **kw):
         return {'interface': name, 'bridge': bridge, 'disabled': 'false',

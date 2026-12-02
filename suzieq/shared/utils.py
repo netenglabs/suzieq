@@ -571,6 +571,78 @@ def parse_routeros_duration(duration: str) -> float:
                      for n, u in parts))
 
 
+def routeros_seconds(duration: str,
+                     default: Optional[int] = 0) -> Optional[int]:
+    """Like parse_routeros_duration, but returns whole seconds and
+    `default` for values that cannot be parsed"""
+    try:
+        return int(parse_routeros_duration(duration))
+    except (ValueError, AttributeError, TypeError):
+        return default
+
+
+def routeros_int(val, default: int = 0) -> int:
+    """RouterOS REST value (always a string) to int, `default` if it is
+    missing, empty or not a number"""
+    try:
+        return int(val)
+    except (ValueError, TypeError):
+        return default
+
+
+def routeros_bool(val, default: bool = False) -> bool:
+    """RouterOS REST booleans are the strings 'true' and 'false'"""
+    if val is None or val == '':
+        return default
+    return str(val).strip().lower() == 'true'
+
+
+def routeros_ospf_split(processed_data: list) -> tuple:
+    """Split merged RouterOS OSPF records by origin command, using the
+    scratch fields that only that endpoint provides.
+
+    Returns (interfaces, instances, areas, neighbors).
+    """
+    ifs, insts, areas, nbrs = [], [], [], []
+    for ent in processed_data:
+        if ent.get('_areaId'):
+            areas.append(ent)
+        elif ent.get('_iver'):
+            insts.append(ent)
+        elif ent.get('_ntype') or ent.get('_addr'):
+            ifs.append(ent)
+        else:
+            nbrs.append(ent)
+    return ifs, insts, areas, nbrs
+
+
+def routeros_ospf_lookup(insts: list, areas: list) -> tuple:
+    """Return the (inst_info, area_id) resolvers for RouterOS OSPF data.
+
+    inst_info(name) -> (vrf, routerId); with a single instance the name
+    need not match (interface/neighbor records may have no instance field).
+    area_id(name, inst) -> dotted area id.
+    """
+    def inst_info(name):
+        cand = [i for i in insts if i.get('_iname') == name]
+        if not cand and len(insts) == 1:
+            cand = insts
+        if not cand:
+            return 'default', ''
+        vrf = cand[0].get('_ivrf') or 'main'
+        return ('default' if vrf == 'main' else vrf,
+                cand[0].get('routerId', ''))
+
+    def area_id(name, inst=''):
+        for ar in areas:
+            if ar.get('_aname') == name and (
+                    not inst or not ar.get('_ainst') or
+                    ar.get('_ainst') == inst):
+                return ar['_areaId']
+        return '0.0.0.0' if name in ('backbone', '') else name
+    return inst_info, area_id
+
+
 def convert_macaddr_format_to_colon(macaddr: str) -> str:
     """Convert various macaddr forms to standard ':' format, lowecase
 

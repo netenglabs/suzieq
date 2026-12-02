@@ -1,11 +1,13 @@
 import pytest
 
-from tests.integration.routeros.harness import run_service
-from tests.unit.poller.worker.routeros._fx import write
+from tests.unit.poller.worker.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.utils import write
 
 
 # Neighbor field names come from MikroTik docs only: untested hypothesis.
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_ospfnbr_docs_fields(tmp_path):
     write(tmp_path, {
         'routing/ospf/neighbor': [{

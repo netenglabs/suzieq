@@ -3,7 +3,7 @@ import pytest
 
 from suzieq.poller.worker.services.devconfig import ConfigService
 from suzieq.poller.worker.services.service_manager import ServiceManager
-from tests.integration.routeros.harness import CONFIG_DIR, load_service
+from tests.unit.poller.worker.routeros.harness import CONFIG_DIR, load_service
 
 SECRETS = ['s3cr3tVALUE', 'Zm9vYmFyYmF6cXV4']
 
@@ -44,14 +44,18 @@ def _clean(text):
     return svc.process_data(raw)
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_yaml_entry():
     svc = load_service('devconfig')
     assert svc.defn['routeros']['command'] == '/export terse'
     assert isinstance(svc, ConfigService)
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 @pytest.mark.parametrize('line', CASES)
 def test_secret_values_redacted(line):
     for secret in SECRETS:
@@ -63,14 +67,18 @@ def test_secret_values_redacted(line):
         assert cfg.startswith(line.split()[0])  # rest of line kept
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_wrapped_quoted_value_redacted():
     cfg = _clean(WRAPPED.format(s='s3cr3tVALUE'))[0]['config']
     assert 's3cr3tVALUE' not in cfg and 'tail=' not in cfg
     assert 'private-key=<redacted> mtu=1420' in cfg
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_secret_inside_quoted_script_redacted():
     line = ('/system scheduler add name=s on-event="/tool fetch '
             'url=\\"http://192.0.2.1/\\" user=u password=\\"s3cr3tVALUE\\" '
@@ -81,7 +89,9 @@ def test_secret_inside_quoted_script_redacted():
     assert cfg.endswith('" interval=1d') and 'name=s on-event=' in cfg
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_non_secrets_untouched():
     line = ('/user settings set always-allow-password-login=yes\n'
             '/interface wireguard peers add public-key="pub=" '
@@ -89,7 +99,9 @@ def test_non_secrets_untouched():
     assert _clean(line)[0]['config'] == line
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_timestamp_stripped_and_stable():
     body = '# software id = AAAA-BBBB\n/system identity set name=r1\n'
     a = _clean('# 2026-01-01 00:00:00 by RouterOS 7.20\r\n'
@@ -100,7 +112,9 @@ def test_timestamp_stripped_and_stable():
     assert a[0]['config'].startswith('# software id')
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_ansi_removed_and_empty():
     out = _clean('\x1b[32m/system identity set name=r1\x1b[0m\n')
     assert out[0]['config'] == '/system identity set name=r1'

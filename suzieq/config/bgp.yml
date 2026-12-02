@@ -317,16 +317,13 @@ apply:
           "disabled: _disabled?|false",
           "afi: _cafi?|ip",
           "local.address: _clocal?|",
-          "local.role: _role?|",
           "router-id: routerId?|",
           "hold-time: _chold?|",
           "keepalive-time: _ckeep?|",
         ]'
-      # Established sessions (empty when nothing is up). Field names are
-      # from MikroTik v7 docs only: untested hypothesis, see services/bgp.py
+      # Established sessions (empty when nothing is up)
       - command: routing/bgp/session
         normalize: '*/[
-          "name: _sname?|",
           "remote.address: _saddr?|",
           "remote.as: _speerAsn?|0",
           "local.as: _sasn?|0",

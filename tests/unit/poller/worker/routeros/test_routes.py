@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from tests.integration.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.utils import write
 
 
 def _r(dst, gw='', imm='', table='main', **kw):
@@ -53,7 +54,9 @@ def routes(tmp_path):
     return {(r['vrf'], r['prefix']): r for r in recs}
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_routes_vrf_protocol_nexthop(routes):
     assert len(routes) == 9
     dflt = routes[('default', '0.0.0.0/0')]
@@ -69,7 +72,9 @@ def test_routes_vrf_protocol_nexthop(routes):
     assert conn['action'] == 'forward' and conn['active'] is True
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_routes_inactive_dropped_and_merge(routes):
     assert ('default', '10.9.0.0/16') not in routes
     assert ('default', '10.8.0.0/16') not in routes
@@ -80,7 +85,9 @@ def test_routes_inactive_dropped_and_merge(routes):
     assert sorted(ll['oifs']) == ['bridge', 'ether1'] and ll['ipvers'] == 6
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_routes_actions_metric_and_ids(routes):
     bh = routes[('default', '10.0.0.0/8')]
     assert bh['action'] == 'blackhole' and bh['oifs'] == ['blackhole']
@@ -91,3 +98,22 @@ def test_routes_actions_metric_and_ids(routes):
     assert bgp['preference'] == 20
     v6 = routes[('default', '2001:db8::/32')]
     assert v6['nexthopIps'] == ['fe80::1'] and v6['oifs'] == ['ether1']
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+@pytest.mark.parametrize('med,ospf,path', [
+    ('bgp.med', 'ospf.metric', 'bgp.as-path'),
+    ('bgp-med', 'ospf-metric', 'bgp-as-path')])
+def test_routes_protocol_attributes(tmp_path, med, ospf, path):
+    write(tmp_path, {
+        'ip/route': [
+            _r('10.6.0.0/16', '192.0.2.9', bgp='true', **{
+                med: '70', path: '65001,65002'}),
+            _r('10.5.0.0/16', '192.0.2.9', ospf='true', **{ospf: '20'})],
+        'ipv6/route': []})
+    recs = {r['prefix']: r for r in run_service('routes', tmp_path)}
+    assert recs['10.6.0.0/16']['metric'] == 70
+    assert recs['10.6.0.0/16']['asPathList'] == ['65001', '65002']
+    assert recs['10.5.0.0/16']['metric'] == 20

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tests.integration.routeros.harness import run_service
+from tests.unit.poller.worker.routeros.harness import run_service
 
 TS_MS = 1_790_000_000_000
 
@@ -29,7 +29,9 @@ def _bvlan(bridge, ids, cur_t='', cur_u='', tagged='', untagged='', **kw):
     return row
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_vlan_bridge_filtering_ranges_and_current(tmp_path):
     _write(tmp_path, {
         'interface_bridge': [
@@ -57,7 +59,9 @@ def test_vlan_bridge_filtering_ranges_and_current(tmp_path):
     assert recs[1]['interfaces'] == ['br0', 'ether2']
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_vlan_interfaces_without_filtering(tmp_path):
     _write(tmp_path, {
         'interface_bridge': [
@@ -76,7 +80,9 @@ def test_vlan_interfaces_without_filtering(tmp_path):
     assert recs[7]['state'] == 'suspended'
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_vlan_bridge_without_filtering_emits_nothing(tmp_path):
     _write(tmp_path, {
         'interface_bridge': [
@@ -84,7 +90,9 @@ def test_vlan_bridge_without_filtering_emits_nothing(tmp_path):
     assert run_service('vlan', tmp_path, TS_MS) == []
 
 
-@pytest.mark.service
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
 def test_macs_flags_and_vlan(tmp_path):
     _write(tmp_path, {'interface_bridge_host': [
         {'mac-address': '02:00:00:AA:BB:01', 'on-interface': 'br0',
