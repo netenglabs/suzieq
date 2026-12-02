@@ -676,6 +676,7 @@ class InterfacesObj(SqPandasEngine):
                  columns=['namespace', 'hostname', 'os'],
                  ignore_neverpoll=True)
 
+        poller_pm = df['portmode'] if 'portmode' in df.columns else None
         pm_df = pd.DataFrame({'namespace': [], 'hostname': [],
                               'ifname': [], 'portmode': []})
 
@@ -730,6 +731,11 @@ class InterfacesObj(SqPandasEngine):
                                   'routed')
         df['portmode'] = np.where(df.ip6AddressList.str.len() != 0,
                                   'routed', df.portmode)
+        if poller_pm is not None:
+            # NOS that report the switchport mode from the poller (RouterOS)
+            # have no devconfig to parse; keep what the poller said
+            df['portmode'] = np.where(poller_pm.isin(['access', 'trunk']),
+                                      poller_pm, df.portmode)
 
         if not pm_df.empty:
             df = df.merge(pm_df, how='left', on=[

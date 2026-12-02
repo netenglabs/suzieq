@@ -23,6 +23,7 @@ def _write(tmp_path, **files):
         'interface': [], 'ip_address': [], 'ipv6_address': [],
         'interface_vlan': [], 'interface_bridge_port': [],
         'interface_bonding': [], 'ip_vrf': [],
+        'interface_bridge': [], 'interface_bridge_vlan': [],
     }
     base.update(files)
     for name, data in base.items():
@@ -152,3 +153,51 @@ def test_status_change_timestamp(recs):
     assert recs['ether1']['statusChangeTimestamp'] == 1790731388000
     assert recs['ether2']['statusChangeTimestamp'] == 1790731218000
     assert recs['ether4']['statusChangeTimestamp'] == 0
+
+
+@pytest.mark.service
+def test_bridge_switchport_vlans(tmp_path):
+    def port(name, bridge, pvid, frames='admit-all', **kw):
+        return {'interface': name, 'bridge': bridge, 'disabled': 'false',
+                'pvid': pvid, 'frame-types': frames, **kw}
+
+    _write(
+        tmp_path,
+        interface=[_intf(f'*{i}', n, 'ether') for i, n in enumerate(
+            ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7'], start=1)] +
+        [_intf('*20', 'br0', 'bridge'), _intf('*21', 'br1', 'bridge')],
+        interface_bridge=[
+            {'.id': '*20', 'name': 'br0', 'vlan-filtering': 'true'},
+            {'.id': '*21', 'name': 'br1', 'vlan-filtering': 'false'}],
+        interface_bridge_port=[
+            port('e1', 'br0', '10', 'admit-only-untagged-and-priority-tagged'),
+            port('e2', 'br0', '1'),                      # trunk, native 1
+            port('e3', 'br0', '1', 'admit-only-vlan-tagged'),
+            port('e4', 'br0', '1'),    # only in an unresolved '*XX' list
+            port('e5', 'br1', '30'),                     # not filtering
+            port('e6', '*20', '20'),                     # bridge by id
+            port('e7', 'br0', '1', disabled='true'),
+        ],
+        interface_bridge_vlan=[
+            {'bridge': 'br0', 'tagged': 'e2,e3,*7F', 'current-tagged': 'e2',
+             'untagged': 'e1', 'vlan-ids': '10', 'disabled': 'false'},
+            {'bridge': '*20', 'tagged': '', 'current-tagged': 'e6',
+             'untagged': '', 'vlan-ids': '20', 'disabled': 'false'},
+            {'bridge': 'br0', 'tagged': 'e4', 'current-tagged': '',
+             'vlan-ids': '99', 'disabled': 'true'},
+        ],
+    )
+    recs = {r['ifname']: r for r in run_service('interfaces', tmp_path,
+                                                TS_MS)}
+    assert (recs['e1']['portmode'], recs['e1']['vlan']) == ('access', 10)
+    assert (recs['e2']['portmode'], recs['e2']['vlan']) == ('trunk', 1)
+    # tagged-only trunk has no native vlan
+    assert (recs['e3']['portmode'], recs['e3']['vlan']) == ('trunk', 0)
+    # disabled bridge/vlan entry does not make a trunk
+    assert (recs['e4']['portmode'], recs['e4']['vlan']) == ('access', 1)
+    assert (recs['e6']['portmode'], recs['e6']['vlan']) == ('trunk', 20)
+    # no vlan-filtering: no per-vlan forwarding, nothing reported
+    assert recs['e5']['master'] == 'bridge'
+    assert recs['e5']['portmode'] == ''
+    assert recs['e5']['vlan'] == 0
+    assert recs['e7']['portmode'] == ''

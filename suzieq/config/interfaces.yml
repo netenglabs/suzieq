@@ -317,6 +317,22 @@ apply:
           "interface: _brport",
           "bridge: _brname?|",
           "disabled: _brdis?|false",
+          "pvid: _brpvid?|1",
+          "frame-types: _brframes?|admit-all",
+        ]'
+
+      - command: interface/bridge
+        normalize: '*/[
+          "name: _brdgname",
+          "vlan-filtering: _brdgfilt?|false",
+        ]'
+
+      - command: interface/bridge/vlan
+        normalize: '*/[
+          "bridge: _bvbridge",
+          "tagged: _bvtag?|",
+          "current-tagged: _bvctag?|",
+          "disabled: _bvdis?|false",
         ]'
 
       - command: interface/bonding

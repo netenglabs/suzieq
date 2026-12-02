@@ -1119,11 +1119,32 @@ class InterfaceService(Service):
         except (ValueError, TypeError):
             return default
 
+    @classmethod
+    def _routeros_set_switchport(cls, entry, name, bridge, info, tagged):
+        """L2 info for a port of a vlan-filtering bridge.
+
+        Same convention as other NOS: vlan is the access VLAN, or the native
+        VLAN of a trunk (0 if the trunk has no native VLAN), portmode is
+        access or trunk. A port tagged in any bridge/vlan entry is a trunk.
+        Bridges without vlan-filtering do no per-VLAN forwarding, so their
+        ports are left at vlan 0 / no portmode.
+        """
+        pvid, frames = info
+        if name in tagged.get(bridge, ()):
+            entry['portmode'] = 'trunk'
+            if frames == 'admit-only-vlan-tagged':
+                entry['vlan'] = 0
+                return
+        else:
+            entry['portmode'] = 'access'
+        entry['vlan'] = cls._routeros_int(pvid, 1)
+
     # pylint: disable=too-many-locals
     def _clean_routeros_data(self, processed_data, _):
         """Join the per-menu RouterOS records into interface records"""
         ifs, ids = {}, {}
         v4, v6, vlans, ports, bonds, vrfs = {}, {}, {}, {}, {}, {}
+        portinfo, filtering, tagged = {}, set(), {}
         gmtoff = ''
         # interface records come first (first command); '*XX' bridge ports
         # are resolved against their .id
@@ -1154,6 +1175,19 @@ class InterfaceService(Service):
                     brname = ids.get(brname, '')
                 if port and brname and rec['_brdis'] != 'true':
                     ports[port] = brname
+                    portinfo[port] = (rec['_brpvid'], rec['_brframes'])
+            elif '_brdgname' in rec:
+                if rec['_brdgfilt'] == 'true':
+                    filtering.add(rec['_brdgname'])
+            elif '_bvbridge' in rec:
+                brname = rec['_bvbridge']
+                if brname.startswith('*'):
+                    brname = ids.get(brname, '')
+                if brname and rec['_bvdis'] != 'true':
+                    members = tagged.setdefault(brname, set())
+                    for lst in (rec['_bvtag'], rec['_bvctag']):
+                        members.update(i for i in lst.split(',')
+                                       if i and not i.startswith('*'))
             elif '_bondname' in rec:
                 for slave in rec['_bondslaves'].split(','):
                     if slave:
@@ -1215,6 +1249,10 @@ class InterfaceService(Service):
                 entry['master'] = bonds[name]
             else:
                 entry['master'] = vrf
+
+            if name in ports and ports[name] in filtering:
+                self._routeros_set_switchport(entry, name, ports[name],
+                                              portinfo[name], tagged)
 
             if itype == 'vlan':
                 entry['vlan'] = self._routeros_int(
