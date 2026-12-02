@@ -3,7 +3,7 @@ import re
 import numpy as np
 from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import get_timestamp_from_junos_time, \
-    parse_relative_timestamp
+    parse_relative_timestamp, parse_routeros_duration
 
 
 class DeviceService(Service):
@@ -165,6 +165,19 @@ class DeviceService(Service):
             entry['model'] = entry.get('model', '').strip()
             entry['architecture'] = entry.get('architecture', '').strip()
 
+        return self._common_data_cleaner(processed_data, raw_data)
+
+    def _clean_routeros_data(self, processed_data, raw_data):
+        for entry in processed_data:
+            upsecs = parse_routeros_duration(entry.pop('_uptime'))
+            entry['bootupTimestamp'] = int(
+                raw_data[0]['cmd_timestamp'] / 1000 - upsecs)
+            # "7.20 (stable)" -> "7.20"
+            entry['version'] = entry['version'].split()[0]
+            # bytes -> MB, matching the other NOS
+            entry['memory'] = int(entry['memory']) // (1024 * 1024)
+            entry['vendor'] = 'MikroTik'
+            entry['os'] = 'routeros'
         return self._common_data_cleaner(processed_data, raw_data)
 
     def _clean_panos_data(self, processed_data, raw_data):
