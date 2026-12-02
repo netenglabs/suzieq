@@ -1,10 +1,10 @@
+import re
 from ipaddress import ip_address, IPv4Interface
 
 import numpy as np
 
 from suzieq.poller.worker.services.service import Service
-from suzieq.shared.utils import (routeros_ospf_lookup, routeros_ospf_split,
-                                 routeros_seconds)
+from suzieq.shared.utils import routeros_ospf_context, routeros_seconds
 
 
 class OspfIfService(Service):
@@ -210,23 +210,29 @@ class OspfIfService(Service):
         interface address (ospf only gives the bare address, other NOS
         report ipAddress as addr/len and maskLen)"""
         addrs = [e for e in processed_data if '_ipif' in e]
-        ifs, insts, areas, nbrs = routeros_ospf_split(
-            [e for e in processed_data if '_ipif' not in e])
-        inst_info, area_id = routeros_ospf_lookup(insts, areas)
+        ctx = routeros_ospf_context(processed_data)
+        ifs = ctx.ifs
         nbr_cnt = {}
-        for nbr in nbrs:
-            nbr_cnt[nbr.get('_nifname', '')] = \
-                nbr_cnt.get(nbr.get('_nifname', ''), 0) + 1
+        for nbr in ctx.nbrs:
+            nbr_if, _ = ctx.nbr_if(nbr)
+            nbr_cnt[nbr_if] = nbr_cnt.get(nbr_if, 0) + 1
         out = []
         for ent in ifs:
             addr, _, ifname = ent['_addr'].partition('%')
             ipaddr, maskln = self._routeros_ipaddr(addrs, addr, ifname)
-            vrf, rid = inst_info(ent.get('_inst', ''))
+            inst = ctx.inst_of(ent)
+            vrf, rid = ctx.inst_info(inst)
             state = ent.get('_state', '')
             ntype = {'ptp': 'p2p', 'ptmp': 'p2mp', 'nbma': 'nbma',
                      'ptp-unnumbered': 'p2p'}.get(
                          ent.get('_ntype', ''), ent.get('_ntype', ''))
-            aid = area_id(ent.get('_area', ''), ent.get('_inst', ''))
+            aid = ctx.area_id(ent.get('_area', ''), inst)
+            # RouterOS has no loopback network type. A passive /32 on an
+            # interface named as a loopback is one; the name check keeps
+            # other passive /32s (e.g. PPPoE client addresses) as they are
+            if (state == 'passive' and maskln == 32 and
+                    re.search(r'^lo|loopback', ifname or '', re.I)):
+                ntype = 'loopback'
 
             ent.update({
                 'ifname': ifname or addr, 'ipAddress': ipaddr, 'vrf': vrf,
@@ -242,7 +248,7 @@ class OspfIfService(Service):
                 'authType': '', 'areaStub': False, 'noSummary': False,
                 'stubType': 'none', 'maskLen': maskln,
             })
-            ent['instance'] = ent.pop('_inst', '')
+            ent['instance'] = inst
             for key in [k for k in ent if k.startswith('_')]:
                 del ent[key]
             out.append(ent)

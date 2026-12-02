@@ -9,7 +9,8 @@ import re
 import sys
 from datetime import datetime
 from importlib.util import find_spec
-from ipaddress import ip_network
+from ipaddress import ip_address, ip_interface, ip_network
+from collections import namedtuple
 from itertools import groupby
 from logging.handlers import RotatingFileHandler
 from os import getenv
@@ -616,13 +617,18 @@ def routeros_ospf_split(processed_data: list) -> tuple:
     return ifs, insts, areas, nbrs
 
 
-def routeros_ospf_lookup(insts: list, areas: list) -> tuple:
+def routeros_ospf_lookup(insts: list, areas: list,
+                         ids: Optional[Dict[str, str]] = None) -> tuple:
     """Return the (inst_info, area_id) resolvers for RouterOS OSPF data.
 
     inst_info(name) -> (vrf, routerId); with a single instance the name
     need not match (interface/neighbor records may have no instance field).
+    The instance router-id may be the name of a /routing/id entry, which
+    `ids` (name -> id) resolves.
     area_id(name, inst) -> dotted area id.
     """
+    ids = ids or {}
+
     def inst_info(name):
         cand = [i for i in insts if i.get('_iname') == name]
         if not cand and len(insts) == 1:
@@ -630,8 +636,8 @@ def routeros_ospf_lookup(insts: list, areas: list) -> tuple:
         if not cand:
             return 'default', ''
         vrf = cand[0].get('_ivrf') or 'main'
-        return ('default' if vrf == 'main' else vrf,
-                cand[0].get('routerId', ''))
+        rid = cand[0].get('routerId', '')
+        return ('default' if vrf == 'main' else vrf, ids.get(rid, rid))
 
     def area_id(name, inst=''):
         for ar in areas:
@@ -641,6 +647,67 @@ def routeros_ospf_lookup(insts: list, areas: list) -> tuple:
                 return ar['_areaId']
         return '0.0.0.0' if name in ('backbone', '') else name
     return inst_info, area_id
+
+
+RouterosOspf = namedtuple('RouterosOspf', [
+    'ifs', 'nbrs', 'inst_info', 'area_id', 'inst_of', 'nbr_if'])
+
+
+def routeros_ospf_context(processed_data: list) -> RouterosOspf:
+    """Digest the merged records of the RouterOS ospf commands (instance,
+    area, interface, neighbor, ip/address and routing/id).
+
+    OSPFv3 (instance version 3) interfaces and neighbors are dropped: like
+    for the other NOS, the ospf tables only describe OSPFv2.
+    nbr_if(nbr) returns (ifname, local address/len) of the interface a
+    neighbor sits on: from the 'addr%ifname' suffix (v3), otherwise the
+    interface whose subnet contains the neighbor address.
+    """
+    ids, addrs, rest = {}, [], []
+    for ent in processed_data:
+        if '_ridname' in ent:
+            ids[ent['_ridname']] = ent.get('_rid') or ent.get('_rdid', '')
+        elif '_ipif' in ent:
+            addrs.append(ent)
+        else:
+            rest.append(ent)
+    ifs, insts, areas, nbrs = routeros_ospf_split(rest)
+    inst_info, area_id = routeros_ospf_lookup(insts, areas, ids)
+    v3_insts = {i.get('_iname') for i in insts if i.get('_iver') == '3'}
+
+    def inst_of(ent):
+        """Instance name; interface records have none, so use the area's"""
+        inst = ent.get('_inst')
+        if not inst:
+            inst = next((a.get('_ainst') for a in areas
+                         if a.get('_aname') == ent.get('_area')
+                         and a.get('_ainst')), '')
+        if not inst and len(insts) == 1:
+            inst = insts[0].get('_iname', '')
+        return inst
+
+    ifs = [e for e in ifs if inst_of(e) not in v3_insts]
+    nbrs = [e for e in nbrs if inst_of(e) not in v3_insts]
+
+    def nbr_if(nbr):
+        naddr, _, ifname = nbr.get('peerIP', '').partition('%')
+        if ifname:
+            return ifname, ''
+        try:
+            nip = ip_address(naddr)
+        except ValueError:
+            return '', ''
+        for oif in ifs:
+            laddr, _, oifname = oif['_addr'].partition('%')
+            for rec in addrs:
+                ipaddr, _, plen = rec['_ipaddr'].partition('/')
+                if (ipaddr != laddr or rec['_ipif'] != oifname
+                        or not plen.isdigit()):
+                    continue
+                if nip in ip_interface(rec['_ipaddr']).network:
+                    return oifname, f'{ipaddr}/{plen}'
+        return '', ''
+    return RouterosOspf(ifs, nbrs, inst_info, area_id, inst_of, nbr_if)
 
 
 def convert_macaddr_format_to_colon(macaddr: str) -> str:

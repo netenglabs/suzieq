@@ -320,6 +320,8 @@ apply:
           "router-id: routerId?|",
           "hold-time: _chold?|",
           "keepalive-time: _ckeep?|",
+          "nexthop-choice: _cnhc?|",
+          "output.default-originate: _cdefo?|",
         ]'
       # Established sessions (empty when nothing is up)
       - command: routing/bgp/session
@@ -335,4 +337,7 @@ apply:
           "prefix-count: _pfx?|0",
           "hold-time: _shold?|",
           "keepalive-time: _skeep?|",
+          "local.afi: _safi?|",
+          "nexthop-choice: _snhc?|",
+          "output.default-originate: _sdefo?|",
         ]'

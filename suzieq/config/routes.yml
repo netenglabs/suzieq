@@ -170,7 +170,10 @@ apply:
     version: all
     merge: False
     command:
-      - command: ip/route
+      # RouterOS REST ip/route rows carry only protocol flags; BGP/OSPF
+      # attributes live in routing/route (not polled: too large). Rows are
+      # trimmed with .proplist to the fields used below (full tables are slow)
+      - command: ip/route?.proplist=.id,dst-address,routing-table,immediate-gw,gateway,distance,active,inactive,disabled,connect,static,dhcp,bgp,ospf,rip,isis,vpn,modem,blackhole,unreachable,prohibit
         normalize: '*/[
           "dst-address: prefix",
           "routing-table: vrf?|main",
@@ -190,14 +193,8 @@ apply:
           "vpn: _vpn?|false",
           "modem: _modem?|false",
           ".id: _id?|",
-          "bgp.med: _bgpmed?|",
-          "bgp-med: _bgpmed_dash?|",
-          "ospf.metric: _ospfmetric?|",
-          "ospf-metric: _ospfmetric_dash?|",
-          "bgp.as-path: _aspath?|",
-          "bgp-as-path: _aspath_dash?|",
           ]'
-      - command: ipv6/route
+      - command: ipv6/route?.proplist=.id,dst-address,routing-table,immediate-gw,gateway,distance,active,inactive,disabled,connect,static,dhcp,bgp,ospf,rip,isis,vpn,modem,blackhole,unreachable,prohibit
         normalize: '*/[
           "dst-address: prefix",
           "routing-table: vrf?|main",
@@ -217,10 +214,4 @@ apply:
           "vpn: _vpn?|false",
           "modem: _modem?|false",
           ".id: _id?|",
-          "bgp.med: _bgpmed?|",
-          "bgp-med: _bgpmed_dash?|",
-          "ospf.metric: _ospfmetric?|",
-          "ospf-metric: _ospfmetric_dash?|",
-          "bgp.as-path: _aspath?|",
-          "bgp-as-path: _aspath_dash?|",
           ]'

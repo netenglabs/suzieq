@@ -6,8 +6,7 @@ from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import (get_timestamp_from_cisco_time,
                                  get_timestamp_from_iosxe_time,
                                  get_timestamp_from_junos_time,
-                                 routeros_ospf_lookup,
-                                 routeros_ospf_split, routeros_seconds)
+                                 routeros_ospf_context, routeros_seconds)
 
 
 class OspfNbrService(Service):
@@ -165,21 +164,24 @@ class OspfNbrService(Service):
         return self._clean_ios_data(processed_data, raw_data)
 
     def _clean_routeros_data(self, processed_data, raw_data):
-        """Join RouterOS ospf neighbors with their instance and area"""
-        _, insts, areas, nbrs = routeros_ospf_split(processed_data)
-        inst_info, area_id = routeros_ospf_lookup(insts, areas)
+        """Join RouterOS ospf neighbors with their instance, area and the
+        interface they are on (neighbor rows have no interface field)"""
+        ctx = routeros_ospf_context(processed_data)
         ts_ms = raw_data[0]['timestamp']
-        for ent in nbrs:
-            vrf, _ = inst_info(ent.get('_inst', ''))
-            ent['vrf'] = vrf
-            ent['area'] = area_id(ent.get('_area', ''), ent.get('_inst', ''))
+        for ent in ctx.nbrs:
+            inst = ctx.inst_of(ent)
+            ent['vrf'], _ = ctx.inst_info(inst)
+            ent['area'] = ctx.area_id(ent.get('_area', ''), inst)
+            ent['ifname'], _ = ctx.nbr_if(ent)
+            ent['peerIP'] = ent.get('peerIP', '').split('%')[0]
             ent['state'] = ent.get('state', '').lower()
             ent['bfdStatus'] = 'disabled'
             ent['lastUpTime'] = 0
             adj_secs = routeros_seconds(ent.get('_adjacency', ''), None)
             if ent['state'] == 'full' and adj_secs is not None:
                 ent['lastUpTime'] = int(ts_ms - adj_secs * 1000)
-            ent['instance'] = ent.get('_inst', '')
+            ent['lastChangeTime'] = ent['lastUpTime']
+            ent['instance'] = inst
             for key in [k for k in ent if k.startswith('_')]:
                 del ent[key]
-        return nbrs
+        return ctx.nbrs

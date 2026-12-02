@@ -116,7 +116,6 @@ apply:
     command:
       - command: routing/ospf/neighbor
         normalize: '*/[
-          "interface: ifname?|",
           "address: peerIP?|",
           "router-id: peerRouterId?|",
           "state: state?|",
@@ -139,4 +138,23 @@ apply:
           "name: _aname?|",
           "area-id: _areaId?|",
           "instance: _ainst?|",
+        ]'
+      # neighbors have no interface field: join on the interface subnets
+      - command: routing/ospf/interface
+        normalize: '*/[
+          "address: _addr?|",
+          "area: _area?|",
+          "instance: _inst?|",
+        ]'
+      - command: ip/address
+        normalize: '*/[
+          "address: _ipaddr?|",
+          "interface: _ipif?|",
+        ]'
+      # router-id may name an entry of /routing/id
+      - command: routing/id
+        normalize: '*/[
+          "name: _ridname",
+          "id: _rid?|",
+          "dynamic-id: _rdid?|",
         ]'

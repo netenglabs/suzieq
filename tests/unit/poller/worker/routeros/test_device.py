@@ -76,3 +76,25 @@ def test_device_chr_without_serial(tmp_path):
     [rec] = run_service('device', tmp_path, TS_MS)
     assert rec['model'] == 'CHR'
     assert rec['serialNumber'] == ''
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_device_chr_without_routerboard_menu(tmp_path):
+    """Production CHR: system/routerboard is missing, so the node gives []"""
+    (tmp_path / 'system_identity.json').write_text(
+        json.dumps({'name': 'chr-2'}))
+    (tmp_path / 'system_resource.json').write_text(json.dumps({
+        'architecture-name': 'x86_64',
+        'board-name': 'CHR QEMU Standard PC (i440FX + PIIX, 1996)',
+        'total-memory': '8589934592', 'uptime': '6w4d4h58m38s',
+        'version': '7.19.6 (stable)'}))
+    (tmp_path / 'system_routerboard.json').write_text('[]')
+
+    [rec] = run_service('device', tmp_path, TS_MS)
+    assert rec['model'].startswith('CHR QEMU')
+    assert rec['serialNumber'] == '' and rec['memory'] == 8192
+    assert rec['version'] == '7.19.6'
+    assert rec['bootupTimestamp'] == TS_MS / 1000 - (
+        6 * 604800 + 4 * 86400 + 4 * 3600 + 58 * 60 + 38)

@@ -178,7 +178,16 @@ apply:
         ]'
       - command: routing/ospf/neighbor
         normalize: '*/[
-          "interface: _nifname?|",
+          "address: peerIP?|",
+          "area: _area?|",
+          "instance: _inst?|",
+        ]'
+      # router-id may name an entry of /routing/id
+      - command: routing/id
+        normalize: '*/[
+          "name: _ridname",
+          "id: _rid?|",
+          "dynamic-id: _rdid?|",
         ]'
       # ospf reports the bare interface address, the prefix length is here
       - command: ip/address

@@ -452,18 +452,6 @@ class RoutesService(Service):
                                       'forward')
             entry['action'] = action
 
-            # RouterOS reports protocol attributes either dotted or dashed
-            metric = 0
-            for fld in ('_bgpmed', '_bgpmed_dash', '_ospfmetric',
-                        '_ospfmetric_dash'):
-                metric = routeros_int(entry.get(fld))
-                if metric:
-                    break
-            entry['metric'] = metric
-            aspath = entry.get('_aspath') or entry.get('_aspath_dash') or ''
-            if aspath:
-                entry['asPathList'] = re.findall(r'\d+', aspath)
-
             if action == 'forward':
                 nhip, oif = self._routeros_nexthop(
                     entry.get('_immgw') or entry.get('_gw') or '')

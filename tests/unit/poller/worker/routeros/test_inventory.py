@@ -74,3 +74,22 @@ def test_inventory_chr(tmp_path):
     assert rec['name'] == 'chassis'
     assert rec['model'] == 'CHR'
     assert rec['serial'] == ''
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+def test_inventory_chr_real_shape(tmp_path):
+    """Production CHR: system/routerboard does not exist (the node returns
+    []) and system/health answers one dict, not a list of sensors"""
+    write(tmp_path, {
+        'system/routerboard': [],
+        'system/resource': {
+            'board-name': 'CHR QEMU Standard PC (i440FX + PIIX, 1996)',
+            'version': '7.19.6 (stable)'},
+        'system/health': {'state': 'disabled',
+                          'state-after-reboot': 'enabled'}})
+    [rec] = run_service('inventory', tmp_path, TS_MS)
+    assert rec['name'] == 'chassis' and rec['type'] == 'chassis'
+    assert rec['model'].startswith('CHR QEMU')
+    assert rec['serial'] == '' and rec['vendor'] == 'MikroTik'

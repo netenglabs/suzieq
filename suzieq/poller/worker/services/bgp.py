@@ -774,7 +774,10 @@ class BgpService(Service):
                 'communityTypes': ['standard'], 'numChanges': 0,
                 'estdTime': 0, 'pfxRx': 0, 'pfxTx': 0, 'pfxBestRx': 0,
                 'afi': '', 'safi': '', 'reason': '', 'notificnReason': '',
-                'defOriginate': False, 'rrclient': False,
+                'defOriginate': conn.get('_cdefo') in ('always',
+                                                       'if-installed'),
+                'rrclient': False,
+                'nhSelf': conn.get('_cnhc') == 'force-self',
             }
 
         def _est_rows(base, sess, peer, afis):
@@ -791,6 +794,11 @@ class BgpService(Service):
                 'keepaliveTime': (routeros_seconds(sess.get('_skeep', ''))
                                   or base['keepaliveTime']),
             })
+            if sess.get('_sdefo'):
+                base['defOriginate'] = sess['_sdefo'] in ('always',
+                                                          'if-installed')
+            if sess.get('_snhc'):
+                base['nhSelf'] = sess['_snhc'] == 'force-self'
             base['asn'] = base['asn'] or routeros_int(sess.get('_sasn'))
             base['peerAsn'] = (base['peerAsn'] or
                                routeros_int(sess.get('_speerAsn')))
@@ -824,11 +832,16 @@ class BgpService(Service):
                 used.add(i)
                 sess = sessions[i]
                 speer = _noprefix(sess.get('_saddr', '')) or peer
-                out.extend(_est_rows(dict(base), sess, speer, afis))
+                # a session carries its own afi (local.afi), which wins
+                # over the afi list configured on the connection
+                safis = (self._routeros_afisafi(sess['_safi'])
+                         if sess.get('_safi') else afis)
+                out.extend(_est_rows(dict(base), sess, speer, safis))
 
         # sessions with no configured connection (e.g. dynamic)
         for idx, sess in enumerate(sessions):
-            if idx in used:
+            if idx in used or not routeros_bool(sess.get('_established'),
+                                                True):
                 continue
             base = _base({})
             base['asn'] = routeros_int(sess.get('_sasn'))

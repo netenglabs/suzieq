@@ -277,7 +277,7 @@ class InventoryService(Service):
                 board = entry
             elif '_board' in entry:
                 resource = entry
-            elif '_sensor' in entry:
+            elif entry.get('_sensor'):
                 sensors[entry['_sensor']] = entry.get('_value', '')
 
         new_data = []
