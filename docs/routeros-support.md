@@ -49,6 +49,7 @@ devices:
 - name: routeros
   devtype: routeros
   transport: https
+  ignore-known-hosts: true      # devconfig uses SSH; omit if host keys are in known_hosts
 
 auths:
 - name: suzieq-ro
