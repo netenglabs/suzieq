@@ -19,8 +19,6 @@ DEVTYPE = 'routeros'
 
 
 def _cmds(defn) -> List[str]:
-    if isinstance(defn, list):
-        raise ValueError('versioned routeros definitions not handled yet')
     cmd = defn['command']
     return [c['command'] for c in cmd] if isinstance(cmd, list) else [cmd]
 
@@ -41,7 +39,9 @@ def load_service(name: str) -> Service:
 def raw_outputs(svc: Service, fixture_dir: Path, hostname: str,
                 version: str, timestamp_ms: int) -> List[Dict]:
     out = []
-    for cmd in _cmds(svc.defn[DEVTYPE]):
+    defn = svc._get_def_for_version(  # pylint: disable=protected-access
+        svc.defn[DEVTYPE], version)
+    for cmd in _cmds(defn):
         path = cmd.split('?', 1)[0]
         fname = fixture_dir / (path.replace('/', '_') + '.json')
         out.append({
@@ -62,8 +62,9 @@ def run_service(name: str, fixture_dir: Path,
     version = res['version'].split()[0]
     svc = load_service(name)
     # Mirror ServiceManager: compile textfsm etc. for the routeros entry
-    ServiceManager._parse_nos_version(  # pylint: disable=protected-access
-        svc, str(CONFIG_DIR / f'{name}.yml'), {}, DEVTYPE,
-        svc.defn[DEVTYPE])
+    defns = svc.defn[DEVTYPE]
+    for defn in defns if isinstance(defns, list) else [defns]:
+        ServiceManager._parse_nos_version(  # pylint: disable=protected-access
+            svc, str(CONFIG_DIR / f'{name}.yml'), {}, DEVTYPE, defn)
     raw = raw_outputs(svc, fixture_dir, ident['name'], version, timestamp_ms)
     return svc.process_data(raw)

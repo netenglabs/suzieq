@@ -2311,6 +2311,11 @@ class RouterosNode(Node):
     # has no separate SSH port for REST (http/https) devices.
     SSH_PORT = 22
 
+    # Menus that answer HTTP 500 (no detail) on hardware lacking the feature,
+    # e.g. bridge MLAG on RB3011. Kept to an explicit list so that any other
+    # 500 still surfaces as a failure.
+    _EMPTY_ON_500 = ('interface/bridge/mlag',)
+
     async def _rest_connect(self):
         if self._conn:
             return
@@ -2507,6 +2512,15 @@ class RouterosNode(Node):
                     self.logger.debug(
                         f'{self.address}:{self.port}: {cmd} not present on '
                         'this device, treating as empty')
+                    result.append(self._create_result(
+                        cmd, 200, '[]', cmd_timestamp))
+                    continue
+
+                if (status == 500 and
+                        cmd.split('?', 1)[0] in self._EMPTY_ON_500):
+                    self.logger.debug(
+                        f'{self.address}:{self.port}: {cmd} not supported '
+                        'on this model, treating as empty')
                     result.append(self._create_result(
                         cmd, 200, '[]', cmd_timestamp))
                     continue

@@ -83,6 +83,8 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 | ospfNbr | `routing/ospf/neighbor` |
 | inventory | `system/routerboard`, `system/resource`, `system/health` |
 | time | `system/ntp/client`, `system/clock` |
+| mlag | `interface/bridge/mlag` (before 7.22) or `interface/bridge` (7.22+), `interface/bonding`, `interface` |
+| evpnVni | `interface/vxlan`, `interface/vxlan/vteps`, `interface/vxlan/fdb`, `routing/bgp/evpn`, `interface/bridge/vlan` |
 | devconfig | `/export terse` over SSH |
 
 ### Normalization notes
@@ -104,6 +106,25 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   appear even without a session.
 - Inventory does not include SFP modules: their vendor and serial data are only available
   through the `monitor` command.
+
+### MLAG and EVPN notes
+
+- MLAG exists only on some hardware (CRS3xx, CCR2116/2216). On other models, such as the RB3011,
+  `interface/bridge/mlag` answers HTTP 500; SuzieQ treats that as "no MLAG" rather than a polling
+  failure. When MLAG is not configured (bridge or peer-port `none`) no record is stored.
+- The MLAG operational state (`mlag-state`, `mlag-active-role`) is only available through the
+  POST-only `monitor` command, which SuzieQ does not use. Without it the state is inferred: `active`
+  when the peer-port is running, `dead` otherwise, and `role` stays empty. Bonds with an `mlag-id`
+  are counted as dual ports when running and error ports otherwise; single ports cannot be
+  detected. If a RouterOS release returns `mlag-state`/`mlag-active-role` on `interface/bridge`
+  they are used.
+- EVPN was added in RouterOS 7.20beta2; on older versions `routing/bgp/evpn` does not exist and
+  no record is stored. One L2 VNI is reported per local VXLAN interface
+  whose VNI is covered by an enabled `routing/bgp/evpn` entry. The remote VTEPs come from
+  `interface/vxlan/vteps` and `interface/vxlan/fdb`, the VLAN from `bridge-pvid` or `bridge/vlan`
+  membership. RouterOS has no L3 VNI yet.
+- The MLAG and EVPN field names come from the MikroTik documentation; they are not yet validated
+  against a device that has MLAG or EVPN configured.
 
 ### Limitations
 

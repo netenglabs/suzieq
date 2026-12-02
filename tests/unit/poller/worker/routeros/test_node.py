@@ -27,6 +27,10 @@ def _app(seen: list) -> web.Application:
             return web.json_response({'error': 401, 'message': 'Unauthorized'},
                                      status=401)
         path = request.match_info['path']
+        if path in ('interface/bridge/mlag', 'ip/route/broken'):
+            return web.json_response(
+                {'error': 500, 'message': 'Internal Server Error'},
+                status=500)
         if path == 'ip/route/bad':
             return web.json_response(
                 {'error': 400, 'message': 'Bad Request',
@@ -191,3 +195,23 @@ async def test_cli_connection_failure_is_error_result(server):
         await node._close_connection()
     assert out[0]['cmd'] == '/export terse'
     assert out[0]['status'] != 0 and 'error' in out[0]['data']
+
+
+@pytest.mark.poller
+@pytest.mark.poller_unit_tests
+@pytest.mark.poller_worker
+async def test_500_is_empty_only_for_listed_menus(server):
+    node = await _node(server.port)
+    out = []
+
+    async def cb(res, _):
+        out.extend(res)
+    try:
+        await node._exec_cmd(cb, ['interface/bridge/mlag', 'ip/route/broken'],
+                             None)
+    finally:
+        await node._close_connection()
+
+    mlag, broken = out
+    assert mlag['status'] == 200 and json.loads(mlag['data']) == []
+    assert broken['status'] == 500

@@ -134,3 +134,56 @@ apply:
          "cp-vni: _vniList?|",
          "_entryType: _entryType?|peers",
          ]'
+
+  # RouterOS VXLAN + BGP EVPN (services/evpnVni.py has the details). EVPN was
+  # added in RouterOS 7.20beta2 (changelog: "bgp - added initial EVPN
+  # support"); on older versions routing/bgp/evpn does not exist and the node
+  # reports it as an empty answer, so no version gating is needed.
+  routeros:
+    version: all
+    merge: False
+    command:
+      - command: interface/vxlan
+        normalize: '*/[
+          "name: _vxName",
+          "vni: _vxVni",
+          "local-address: _vxLocal?|",
+          "group: _vxGroup?|",
+          "bridge: _vxBridge?|",
+          "bridge-pvid: _vxPvid?|",
+          "running: _vxRunning?|false",
+          "disabled: _vxDisabled?|false",
+          "_entryType: _entryType?|vxlan",
+          ]'
+      - command: interface/vxlan/vteps
+        normalize: '*/[
+          "interface: _vtIf",
+          "remote-ip: _vtRemote?|",
+          "_entryType: _entryType?|vtep",
+          ]'
+      - command: interface/vxlan/fdb
+        normalize: '*/[
+          "interface: _fdbIf?|",
+          "remote-ip: _fdbRemote?|",
+          "mac-address: _fdbMac?|",
+          "_entryType: _entryType?|fdb",
+          ]'
+      - command: routing/bgp/evpn
+        normalize: '*/[
+          "name: _evName?|",
+          "vni: _evVni?|",
+          "vrf: _evVrf?|",
+          "disabled: _evDisabled?|false",
+          "_entryType: _entryType?|evpn",
+          ]'
+      - command: interface/bridge/vlan
+        normalize: '*/[
+          "vlan-ids: _bvIds",
+          "tagged: _bvTagged?|",
+          "untagged: _bvUntagged?|",
+          "current-tagged: _bvCurTagged?|",
+          "current-untagged: _bvCurUntagged?|",
+          "disabled: _bvDisabled?|false",
+          "_entryType: _entryType?|bvlan",
+          ]'
+

@@ -126,3 +126,64 @@ apply:
           ]'
 
         
+
+  # RouterOS MLAG (CRS3xx/CCR2116/CCR2216 only; services/mlag.py has the
+  # details). Up to 7.21 the MLAG settings are a singleton menu
+  # (interface/bridge/mlag); from 7.22 (changelog: "added MLAG support per bridge
+  # interface") they are properties of interface/bridge. The operational state
+  # is only exposed by the POST-only 'monitor' command, which the REST poller
+  # does not use, so it is inferred from the peer-port and bond status.
+  routeros:
+    - version: '< 7.22'
+      merge: False
+      command:
+        - command: interface/bridge/mlag
+          normalize: '[
+            "bridge: _mlBridge?|",
+            "peer-port: _mlPeerPort?|",
+            "system-id: _mlSystemId?|",
+            "_entryType: _entryType?|cfg",
+            ]'
+        - command: interface/bonding
+          normalize: '*/[
+            "name: _bondName",
+            "mlag-id: _bondMlagId?|",
+            "running: _bondRunning?|false",
+            "disabled: _bondDisabled?|false",
+            "_entryType: _entryType?|bond",
+            ]'
+        - command: interface?.proplist=name,mac-address,running
+          normalize: '*/[
+            "name: _ifName",
+            "mac-address: _ifMac?|",
+            "running: _ifRunning?|false",
+            "_entryType: _entryType?|iface",
+            ]'
+
+    - version: all
+      merge: False
+      command:
+        - command: interface/bridge
+          normalize: '*/[
+            "name: _mlBridge",
+            "mlag-peer-port: _mlPeerPort?|",
+            "mlag-state: _mlState?|",
+            "mlag-active-role: _mlRole?|",
+            "system-id: _mlSystemId?|",
+            "_entryType: _entryType?|cfg",
+            ]'
+        - command: interface/bonding
+          normalize: '*/[
+            "name: _bondName",
+            "mlag-id: _bondMlagId?|",
+            "running: _bondRunning?|false",
+            "disabled: _bondDisabled?|false",
+            "_entryType: _entryType?|bond",
+            ]'
+        - command: interface?.proplist=name,mac-address,running
+          normalize: '*/[
+            "name: _ifName",
+            "mac-address: _ifMac?|",
+            "running: _ifRunning?|false",
+            "_entryType: _entryType?|iface",
+            ]'
