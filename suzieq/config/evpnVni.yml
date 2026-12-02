@@ -149,8 +149,6 @@ apply:
           "vni: _vxVni",
           "local-address: _vxLocal?|",
           "group: _vxGroup?|",
-          "bridge: _vxBridge?|",
-          "bridge-pvid: _vxPvid?|",
           "running: _vxRunning?|false",
           "disabled: _vxDisabled?|false",
           "_entryType: _entryType?|vxlan",
@@ -167,6 +165,20 @@ apply:
           "remote-ip: _fdbRemote?|",
           "mac-address: _fdbMac?|",
           "_entryType: _entryType?|fdb",
+          ]'
+      - command: interface/bridge
+        normalize: '*/[
+          "name: _brName",
+          "vlan-filtering: _brFiltering?|false",
+          "_entryType: _entryType?|bridge",
+          ]'
+      - command: interface/bridge/port
+        normalize: '*/[
+          "interface: _bpIf",
+          "bridge: _bpBridge?|",
+          "pvid: _bpPvid?|",
+          "disabled: _bpDisabled?|false",
+          "_entryType: _entryType?|bport",
           ]'
       - command: routing/bgp/evpn
         normalize: '*/[

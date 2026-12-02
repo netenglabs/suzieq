@@ -271,36 +271,46 @@ class EvpnVniService(Service):
         """Split a comma list of interfaces"""
         return [x.strip() for x in str(spec or '').split(',') if x.strip()]
 
-    def _routeros_vlan_of(self, vxlan: dict, bvlans: list) -> int:
-        """VLAN carried by a VXLAN interface: the untagged mapping
-        (bridge-pvid) wins, else the lowest VLAN of bridge/vlan entries that
-        list the interface as a (current) member"""
-        if vxlan.get('_vxBridge') and routeros_int(vxlan.get('_vxPvid')):
-            return routeros_int(vxlan['_vxPvid'])
+    def _routeros_vlan_of(self, vxlan: dict, by_type: dict) -> int:
+        """VLAN carried by a VXLAN interface: the PVID of its enabled bridge
+        port when that bridge does VLAN filtering (the PVID is meaningless
+        otherwise), else the lowest VLAN of bridge/vlan entries that list the
+        interface as a (current) member, else 0"""
+        name = vxlan['_vxName']
+        filtering = {b['_brName'] for b in by_type.get('bridge', [])
+                     if routeros_bool(b.get('_brFiltering'))}
+        for port in by_type.get('bport', []):
+            if (port['_bpIf'] == name and port.get('_bpBridge') in filtering
+                    and not routeros_bool(port.get('_bpDisabled'))
+                    and routeros_int(port.get('_bpPvid'))):
+                return routeros_int(port['_bpPvid'])
         vids = []
-        for ent in bvlans:
+        for ent in by_type.get('bvlan', []):
             if routeros_bool(ent.get('_bvDisabled')):
                 continue
             members = (self._routeros_ports(ent.get('_bvCurTagged')) +
                        self._routeros_ports(ent.get('_bvCurUntagged')) +
                        self._routeros_ports(ent.get('_bvTagged')) +
                        self._routeros_ports(ent.get('_bvUntagged')))
-            if vxlan['_vxName'] in members:
+            if name in members:
                 vids.extend(convert_rangestring_to_list(ent['_bvIds']))
         return min(vids) if vids else 0
 
     def _clean_routeros_data(self, processed_data, _):
-        """Build one L2 VNI record per local VXLAN interface whose VNI is
-        covered by an enabled routing/bgp/evpn entry.
+        """Build one L2 VNI record per enabled local VXLAN interface.
 
-        Records are told apart by _entryType (vxlan, vtep, fdb, evpn, bvlan).
+        Records are told apart by _entryType (vxlan, vtep, fdb, bridge,
+        bport, evpn, bvlan). A VNI covered by an enabled routing/bgp/evpn
+        entry is an EVPN VNI (the VRF comes from that entry, if not main).
+        Others are static VXLAN, reported like Linux/Cumulus and EOS do:
+        L2, replicationType ingressBGP (head-end replication; there is no
+        separate static value) or multicast when the interface has a group.
         remoteVtepList joins the static VTEPs and the remote VTEPs seen in
-        the VXLAN FDB (where EVPN-learned VTEPs show up). A group address
-        means multicast replication, otherwise EVPN uses ingress replication
-        (ingressBGP). The VLAN comes from bridge-pvid or bridge/vlan
-        membership, 0 when unmapped. The VRF is left empty for the engine to
-        derive from the SVI, unless the EVPN entry names a non-main VRF.
-        RouterOS has no L3 VNI (symmetric IRB) yet, so type is always L2.
+        the VXLAN FDB; numMacs counts the distinct non-zero MACs of the
+        interface in that FDB. State is up when the interface is running.
+        A disabled interface is not reported. The VLAN is described in
+        _routeros_vlan_of, 0 when unmapped. The VRF is otherwise left empty
+        for the engine to derive from the SVI. RouterOS has no L3 VNI.
         """
         by_type = {}
         for ent in processed_data:
@@ -316,31 +326,35 @@ class EvpnVniService(Service):
 
         records = []
         for vx in by_type.get('vxlan', []):
-            vni = routeros_int(vx['_vxVni'])
-            if vni not in evpn:
+            if routeros_bool(vx.get('_vxDisabled')):
                 continue
+            vni = routeros_int(vx['_vxVni'])
             vteps = []
             for ent in by_type.get('vtep', []):
                 if ent['_vtIf'] == vx['_vxName']:
                     vteps.append(ent.get('_vtRemote'))
+            macs = set()
             for ent in by_type.get('fdb', []):
                 if ent.get('_fdbIf') == vx['_vxName']:
                     vteps.append(ent.get('_fdbRemote'))
+                    mac = (ent.get('_fdbMac') or '').lower()
+                    if mac and mac != '00:00:00:00:00:00':
+                        macs.add(mac)
             vteps = list(dict.fromkeys(x for x in vteps if x))
             local = vx.get('_vxLocal') or ''
             group = vx.get('_vxGroup') or ''
             multicast = bool(group) and group != '0.0.0.0'
-            up = (routeros_bool(vx.get('_vxRunning')) and
-                  not routeros_bool(vx.get('_vxDisabled')))
             records.append({
                 'vni': vni,
                 'type': 'L2',
                 'ifname': vx['_vxName'],
-                'state': 'up' if up else 'down',
-                'vlan': self._routeros_vlan_of(vx, by_type.get('bvlan', [])),
-                'vrf': evpn[vni],
+                'state': 'up' if routeros_bool(vx.get('_vxRunning'))
+                else 'down',
+                'vlan': self._routeros_vlan_of(vx, by_type),
+                'vrf': evpn.get(vni, ''),
                 'priVtepIp': '' if local == '0.0.0.0' else local,
                 'remoteVtepList': vteps,
+                'numMacs': len(macs),
                 'replicationType': 'multicast' if multicast else 'ingressBGP',
                 'mcastGroup': group if multicast else '0.0.0.0',
             })
