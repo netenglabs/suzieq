@@ -121,6 +121,15 @@ class AnsibleInventory(Source):
                 devtype = 'panos'
                 transport = 'https'
                 port = 443
+            elif entry.get('ansible_network_os') in [
+                    'routeros', 'community.routeros.routeros']:
+                # Polled over the RouterOS v7 REST API. ansible_port is the
+                # SSH port Ansible uses for network_cli, so ignore 22.
+                devtype = 'routeros'
+                port = entry.get('ansible_port', 443)
+                if port == 22:
+                    port = 443
+                transport = 'http' if port == 80 else 'https'
             else:
                 port = entry.get('ansible_port', 22)
                 if port == 443:

@@ -1,0 +1,131 @@
+description: 'Testing verbs for bgp: show summarize unique assert'
+tests:
+- command: bgp show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "default", "peer": "253.47.206.252", "peerHostname": "", "state": "adminDown",
+    "afi": "ipv4", "safi": "unicast", "asn": 65001, "peerAsn": 65101, "pfxRx": 0,
+    "pfxTx": 0, "numChanges": 0, "estdTime": 0.0, "timestamp": 1796221460529}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "peer": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903b",
+    "peerHostname": "", "state": "adminDown", "afi": "ipv6", "safi": "unicast", "asn":
+    65001, "peerAsn": 65101, "pfxRx": 0, "pfxTx": 0, "numChanges": 0, "estdTime":
+    0.0, "timestamp": 1796221460529}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "peer": "223.97.129.108", "peerHostname": "", "state": "NotEstd",
+    "afi": "ipv4", "safi": "unicast", "asn": 65002, "peerAsn": 65102, "pfxRx": 0,
+    "pfxTx": 0, "numChanges": 0, "estdTime": 0.0, "timestamp": 1796221460529}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "peer": "223.97.129.109",
+    "peerHostname": "", "state": "NotEstd", "afi": "ipv4", "safi": "unicast", "asn":
+    65002, "peerAsn": 65102, "pfxRx": 0, "pfxTx": 0, "numChanges": 0, "estdTime":
+    0.0, "timestamp": 1796221460529}]'
+- command: bgp show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp show routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"}]'
+- command: bgp show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp show routeros all
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "default", "peer": "253.47.206.252", "peerHostname": "", "state": "adminDown",
+    "afi": "ipv4", "safi": "unicast", "asn": 65001, "peerAsn": 65101, "pfxRx": 0,
+    "pfxTx": 0, "numChanges": 0, "estdTime": 0.0, "timestamp": 1796221460529, "afisAdvOnly":
+    [], "afisRcvOnly": [], "pfxBestRx": 0, "pfxWithdrawnRx": 0, "pfxSuppressRx": 0,
+    "pfxMaxRx": 0, "pfxWarnPercent": 0, "hopsMax": 0, "advertiseAllVnis": false, "egressRmap":
+    "", "ingressRmap": "", "softReconfig": false, "communityTypes": ["standard"],
+    "defOriginate": false, "keepaliveTime": 0, "updateSource": "", "holdTime": 0,
+    "updatesRx": 0, "updatesTx": 0, "peerRouterId": "0.0.0.0", "routerId": "37.112.78.195",
+    "bfdStatus": "disabled", "nhUnchanged": false, "nhSelf": false, "rrclient": "False",
+    "asndot": "0.65001", "notificnReason": "", "extnhAdvertised": false, "extnhReceived":
+    false, "extnhEnabled": false, "peerAsndot": "0.65101", "peerIP": "253.47.206.252",
+    "mrai": 0, "reason": "", "lastDownTime": 0, "ifname": "", "afiSafi": "ipv4 unicast",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "peer": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903b", "peerHostname":
+    "", "state": "adminDown", "afi": "ipv6", "safi": "unicast", "asn": 65001, "peerAsn":
+    65101, "pfxRx": 0, "pfxTx": 0, "numChanges": 0, "estdTime": 0.0, "timestamp":
+    1796221460529, "afisAdvOnly": [], "afisRcvOnly": [], "pfxBestRx": 0, "pfxWithdrawnRx":
+    0, "pfxSuppressRx": 0, "pfxMaxRx": 0, "pfxWarnPercent": 0, "hopsMax": 0, "advertiseAllVnis":
+    false, "egressRmap": "", "ingressRmap": "", "softReconfig": false, "communityTypes":
+    ["standard"], "defOriginate": false, "keepaliveTime": 0, "updateSource": "", "holdTime":
+    0, "updatesRx": 0, "updatesTx": 0, "peerRouterId": "0.0.0.0", "routerId": "37.112.78.195",
+    "bfdStatus": "disabled", "nhUnchanged": false, "nhSelf": false, "rrclient": "False",
+    "asndot": "0.65001", "notificnReason": "", "extnhAdvertised": false, "extnhReceived":
+    false, "extnhEnabled": false, "peerAsndot": "0.65101", "peerIP": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903b",
+    "mrai": 0, "reason": "", "lastDownTime": 0, "ifname": "", "afiSafi": "ipv6 unicast",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "peer": "223.97.129.108", "peerHostname": "", "state": "NotEstd",
+    "afi": "ipv4", "safi": "unicast", "asn": 65002, "peerAsn": 65102, "pfxRx": 0,
+    "pfxTx": 0, "numChanges": 0, "estdTime": 0.0, "timestamp": 1796221460529, "afisAdvOnly":
+    [], "afisRcvOnly": [], "pfxBestRx": 0, "pfxWithdrawnRx": 0, "pfxSuppressRx": 0,
+    "pfxMaxRx": 0, "pfxWarnPercent": 0, "hopsMax": 0, "advertiseAllVnis": false, "egressRmap":
+    "", "ingressRmap": "", "softReconfig": false, "communityTypes": ["standard"],
+    "defOriginate": true, "keepaliveTime": 0, "updateSource": "", "holdTime": 0, "updatesRx":
+    0, "updatesTx": 0, "peerRouterId": "0.0.0.0", "routerId": "37.112.78.195", "bfdStatus":
+    "disabled", "nhUnchanged": false, "nhSelf": false, "rrclient": "False", "asndot":
+    "0.65002", "notificnReason": "", "extnhAdvertised": false, "extnhReceived": false,
+    "extnhEnabled": false, "peerAsndot": "0.65102", "peerIP": "223.97.129.108", "mrai":
+    0, "reason": "", "lastDownTime": 0, "ifname": "", "afiSafi": "ipv4 unicast", "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "peer": "223.97.129.109", "peerHostname": "", "state": "NotEstd", "afi": "ipv4",
+    "safi": "unicast", "asn": 65002, "peerAsn": 65102, "pfxRx": 0, "pfxTx": 0, "numChanges":
+    0, "estdTime": 0.0, "timestamp": 1796221460529, "afisAdvOnly": [], "afisRcvOnly":
+    [], "pfxBestRx": 0, "pfxWithdrawnRx": 0, "pfxSuppressRx": 0, "pfxMaxRx": 0, "pfxWarnPercent":
+    0, "hopsMax": 0, "advertiseAllVnis": false, "egressRmap": "", "ingressRmap": "",
+    "softReconfig": false, "communityTypes": ["standard"], "defOriginate": true, "keepaliveTime":
+    0, "updateSource": "", "holdTime": 0, "updatesRx": 0, "updatesTx": 0, "peerRouterId":
+    "0.0.0.0", "routerId": "37.112.78.195", "bfdStatus": "disabled", "nhUnchanged":
+    false, "nhSelf": false, "rrclient": "False", "asndot": "0.65002", "notificnReason":
+    "", "extnhAdvertised": false, "extnhReceived": false, "extnhEnabled": false, "peerAsndot":
+    "0.65102", "peerIP": "223.97.129.109", "mrai": 0, "reason": "", "lastDownTime":
+    0, "ifname": "", "afiSafi": "ipv4 unicast", "active": true}]'
+- command: bgp summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp summarize routeros
+  output: '{"routeros": {"deviceCnt": 1, "totalPeerCnt": 4, "uniqueAsnCnt": 2, "uniqueVrfsCnt":
+    1, "failedPeerCnt": 2, "iBGPPeerCnt": 0, "eBGPPeerCnt": 4, "rrClientPeerCnt":
+    0, "activeAfiSafiCnt": 2, "upTimeStat": [0, 0, 0], "updatesRxStat": [0, 0, 0],
+    "updatesTxStat": [0, 0, 0]}}'
+- command: bgp unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}]'
+- command: bgp unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp unique routeros
+  output: '[{"hostname": "desktop-21.stone.info", "numRows": 4}]'
+- command: bgp unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}]'
+- command: bgp show --state=NotEstd --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "default", "peer": "223.97.129.108", "peerHostname": "", "state": "NotEstd", "afi":
+    "ipv4", "safi": "unicast", "asn": 65002, "peerAsn": 65102, "pfxRx": 0, "pfxTx":
+    0, "numChanges": 0, "estdTime": 0.0, "timestamp": 1796221460529}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "peer": "223.97.129.109",
+    "peerHostname": "", "state": "NotEstd", "afi": "ipv4", "safi": "unicast", "asn":
+    65002, "peerAsn": 65102, "pfxRx": 0, "pfxTx": 0, "numChanges": 0, "estdTime":
+    0.0, "timestamp": 1796221460529}]'
+- command: bgp unique --columns=peerAsn --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: bgp unique routeros
+  output: '[{"peerAsn": 65101, "numRows": 2}, {"peerAsn": 65102, "numRows": 2}]'
+- command: bgp assert --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  error:
+    error: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+      "default", "peer": "253.47.206.252", "asn": 65001, "peerAsn": 65101, "state":
+      "adminDown", "peerHostname": "", "result": "fail", "assertReason": "-", "timestamp":
+      1796221460529}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+      "vrf": "default", "peer": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903b", "asn": 65001,
+      "peerAsn": 65101, "state": "adminDown", "peerHostname": "", "result": "fail",
+      "assertReason": "-", "timestamp": 1796221460529}, {"namespace": "routeros",
+      "hostname": "desktop-21.stone.info", "vrf": "default", "peer": "223.97.129.108",
+      "asn": 65002, "peerAsn": 65102, "state": "NotEstd", "peerHostname": "", "result":
+      "fail", "assertReason": "-", "timestamp": 1796221460529}, {"namespace": "routeros",
+      "hostname": "desktop-21.stone.info", "vrf": "default", "peer": "223.97.129.109",
+      "asn": 65002, "peerAsn": 65102, "state": "NotEstd", "peerHostname": "", "result":
+      "fail", "assertReason": "-", "timestamp": 1796221460529}]'
+  marks: bgp assert routeros

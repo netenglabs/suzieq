@@ -1,8 +1,10 @@
+import re
 from ipaddress import ip_address, IPv4Interface
 
 import numpy as np
 
 from suzieq.poller.worker.services.service import Service
+from suzieq.shared.utils import routeros_ospf_context, routeros_seconds
 
 
 class OspfIfService(Service):
@@ -202,3 +204,92 @@ class OspfIfService(Service):
 
     def _clean_iosxe_data(self, processed_data, raw_data):
         return self._clean_ios_data(processed_data, raw_data)
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Join RouterOS ospf interfaces with their instance, area and the
+        interface address (ospf only gives the bare address, other NOS
+        report ipAddress as addr/len and maskLen)"""
+        addrs = [e for e in processed_data if '_ipif' in e]
+        ctx = routeros_ospf_context(processed_data)
+        ifs = ctx.ifs
+        nbr_cnt = {}
+        for nbr in ctx.nbrs:
+            nbr_if, _ = ctx.nbr_if(nbr)
+            nbr_cnt[nbr_if] = nbr_cnt.get(nbr_if, 0) + 1
+        out = []
+        for ent in ifs:
+            addr, _, ifname = ent['_addr'].partition('%')
+            ipaddr, maskln = self._routeros_ipaddr(addrs, addr, ifname)
+            inst = ctx.inst_of(ent)
+            vrf, rid = ctx.inst_info(inst)
+            state = ent.get('_state', '')
+            ntype = {'ptp': 'p2p', 'ptmp': 'p2mp', 'nbma': 'nbma',
+                     'ptp-unnumbered': 'p2p'}.get(
+                         ent.get('_ntype', ''), ent.get('_ntype', ''))
+            aid = ctx.area_id(ent.get('_area', ''), inst)
+            # RouterOS has no loopback network type. A passive /32 on an
+            # interface named as a loopback is one; the name check keeps
+            # other passive /32s (e.g. PPPoE client addresses) as they are
+            if (state == 'passive' and maskln == 32 and
+                    re.search(r'^lo|loopback', ifname or '', re.I)):
+                ntype = 'loopback'
+
+            ent.update({
+                'ifname': ifname or addr, 'ipAddress': ipaddr, 'vrf': vrf,
+                'routerId': rid, 'area': aid, 'isBackbone': aid == '0.0.0.0',
+                'passive': state == 'passive',
+                'state': 'down' if state == 'down' else 'up',
+                'networkType': ntype,
+                'helloTime': routeros_seconds(ent.get('_hello', '')),
+                'deadTime': routeros_seconds(ent.get('_dead', '')),
+                'retxTime': routeros_seconds(ent.get('_retx', '')),
+                'nbrCount': nbr_cnt.get(ifname, 0),
+                'isUnnumbered': ent.get('_ntype') == 'ptp-unnumbered',
+                'authType': '', 'areaStub': False, 'noSummary': False,
+                'stubType': 'none', 'maskLen': maskln,
+            })
+            ent['instance'] = inst
+            for key in [k for k in ent if k.startswith('_')]:
+                del ent[key]
+            out.append(ent)
+        return self._routeros_merge_per_port(out)
+
+    @staticmethod
+    def _routeros_merge_per_port(entries):
+        """RouterOS has one OSPF interface per address; other NOS have one
+        per port with a single (primary) ipAddress, and the table is keyed on
+        (vrf, ifname). RouterOS has no primary/secondary address notion, so
+        the port takes the attributes of its lowest active (non-passive)
+        address, else its lowest address; it is passive only if every
+        address is, and up if any is."""
+        def _order(ent):
+            addr = ent['ipAddress'].split('/')[0]
+            try:
+                ipa = ip_address(addr)
+                return (ent['passive'], ipa.version, int(ipa), addr)
+            except ValueError:
+                return (ent['passive'], 99, 0, addr)
+
+        ports = {}
+        for ent in entries:
+            ports.setdefault((ent['vrf'], ent['ifname']), []).append(ent)
+        out = []
+        for ents in ports.values():
+            ents.sort(key=_order)
+            best = ents[0]
+            best['passive'] = all(e['passive'] for e in ents)
+            if any(e['state'] == 'up' for e in ents):
+                best['state'] = 'up'
+            out.append(best)
+        return out
+
+    @staticmethod
+    def _routeros_ipaddr(addrs, addr, ifname):
+        """Return (addr/len, len) from the ip/address records, or the bare
+        address and 0 if the interface address is not found"""
+        for rec in addrs:
+            ipaddr, _, plen = rec['_ipaddr'].partition('/')
+            if ipaddr == addr and (not ifname or rec['_ipif'] == ifname):
+                if plen.isdigit():
+                    return f'{ipaddr}/{plen}', int(plen)
+        return addr, 0

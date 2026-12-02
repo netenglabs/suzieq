@@ -56,3 +56,10 @@ apply:
     version: all
     command: show runningconfiguration all
     textfsm:
+
+  routeros:
+    version: all
+    # REST cannot serve /export; commands starting with "/" run over SSH
+    command: /export terse
+    format: text
+    textfsm:

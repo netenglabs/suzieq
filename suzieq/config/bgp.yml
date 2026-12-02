@@ -300,3 +300,66 @@ apply:
           "prefix-counter/entry/outgoing-total: pfxTx",
           "last-error: reason?|",
         ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      # Configured peers (present even when the session is down)
+      - command: routing/bgp/connection
+        normalize: '*/[
+          "name: _cname?|",
+          "remote.address: _caddr?|",
+          "remote.as: peerAsn?|0",
+          "as: asn?|0",
+          "vrf: vrf?|",
+          "routing-table: _rtable?|",
+          "disabled: _disabled?|false",
+          "afi: _cafi?|ip",
+          "local.address: _clocal?|",
+          "router-id: routerId?|",
+          "templates: _ctemplates?|",
+          "instance: _cinst?|",
+          "hold-time: _chold?|",
+          "keepalive-time: _ckeep?|",
+          "nexthop-choice: _cnhc?|",
+          "output.default-originate: _cdefo?|",
+        ]'
+      # Established sessions (empty when nothing is up)
+      - command: routing/bgp/session
+        normalize: '*/[
+          "remote.address: _saddr?|",
+          "remote.as: _speerAsn?|0",
+          "local.as: _sasn?|0",
+          "local.address: _slocal?|",
+          "local.id: _slocalId?|",
+          "remote.id: _speerId?|",
+          "established: _established?|",
+          "uptime: _uptime?|",
+          "prefix-count: _pfx?|0",
+          "hold-time: _shold?|",
+          "keepalive-time: _skeep?|",
+          "local.afi: _safi?|",
+          "nexthop-choice: _snhc?|",
+          "output.default-originate: _sdefo?|",
+        ]'
+      # Where a down peer's router-id comes from when the connection sets
+      # none: its template (< 7.20), its instance (7.20+, a menu older
+      # releases lack), else the /routing/id default; router-id may name a
+      # /routing/id entry
+      - command: routing/bgp/template
+        normalize: '*/[
+          "name: _tname",
+          "router-id: _trid?|",
+        ]'
+      - command: routing/bgp/instance
+        normalize: '*/[
+          "name: _instname",
+          "router-id: _irid?|",
+        ]'
+      - command: routing/id
+        normalize: '*/[
+          "name: _ridname",
+          "id: _rid?|",
+          "dynamic-id: _rdid?|",
+        ]'

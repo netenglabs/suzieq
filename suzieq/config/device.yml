@@ -174,3 +174,19 @@ apply:
       "uptime: _uptime",
       "serial: serialNumber",
     ]'
+
+  routeros:
+    version: all
+    command:
+      - command: system/resource
+        normalize: '[
+          "board-name: model",
+          "version: version",
+          "architecture-name: architecture",
+          "total-memory: memory?|0",
+          "uptime: _uptime",
+        ]'
+      - command: system/routerboard
+        normalize: '[
+          "serial-number: serialNumber?|",
+        ]'

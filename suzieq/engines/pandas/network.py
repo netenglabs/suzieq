@@ -168,9 +168,61 @@ class NetworkObj(SqPandasEngine):
             .get(namespace=[namespace], hostname=[hostname], master=[ifname])
 
         if not ifdf.empty:
+            # The ports of a bridge carrying an IP (RouterOS, Linux) have the
+            # bridge as master too, but they aren't bond members
+            brdf = self._get_table_sqobj('interfaces',
+                                         start_time='',
+                                         end_time=timestamp) \
+                .get(namespace=[namespace], hostname=[hostname],
+                     ifname=[ifname], columns=['ifname', 'type'])
+            if (not brdf.empty and 'type' in brdf.columns and
+                    (brdf.type == 'bridge').any()):
+                return [ifname]
             return sorted(ifdf.ifname.unique().tolist())
 
         return [ifname]
+
+    def _has_l3_bridge_if(self, ifdf: pd.DataFrame) -> bool:
+        """Check if any of the interfaces is an L3 interface of a bridge
+
+        An L3 bridge interface is either an SVI (type vlan) or a bridge
+        interface carrying an IP address itself (RouterOS, Linux). A type
+        vlan interface is a routed subinterface, not an SVI, if the host
+        has VLAN data and no other interface carries its VLAN.
+
+        Args:
+            ifdf (pd.DataFrame): interfaces the ARP/ND entries point to
+
+        Returns:
+            bool: True if any of the interfaces is an L3 bridge interface
+        """
+        if ifdf.empty:
+            return False
+        if (ifdf.type == 'bridge').any():
+            return True
+        svidf = ifdf.query('type == "vlan"')
+        if svidf.empty:
+            return False
+
+        vlandf = self._get_table_sqobj('vlan', start_time='') \
+            .get(namespace=svidf.namespace.unique().tolist(),
+                 hostname=svidf.hostname.unique().tolist(),
+                 columns=['namespace', 'hostname', 'vlan', 'interfaces'])
+        if vlandf.empty or 'interfaces' not in vlandf.columns:
+            return True
+
+        for row in svidf.itertuples():
+            host_vlans = vlandf.query(f'namespace=="{row.namespace}" and '
+                                      f'hostname=="{row.hostname}"')
+            if host_vlans.empty:
+                # No VLAN info for this host, assume an SVI
+                return True
+            members = host_vlans.query(f'vlan == {row.vlan}') \
+                .interfaces.explode().dropna().tolist()
+            if any(x != row.ifname for x in members):
+                return True
+
+        return False
 
     # pylint: disable=too-many-statements
     def _find_addr_arp(self, addr: str, **kwargs) -> pd.DataFrame:
@@ -311,7 +363,7 @@ class NetworkObj(SqPandasEngine):
                 # interface address on a routed link, but we cover that above
                 # or via fetching the address table in the code that calls this
                 # function.
-                if 'vlan' not in ifdf.type.unique():
+                if not self._has_l3_bridge_if(ifdf):
                     continue
 
                 # If the entry switched from local to remote, mark it as
@@ -462,6 +514,7 @@ class NetworkObj(SqPandasEngine):
                                            end_time=match_endtime)
             lldpobj = self._get_table_sqobj('lldp', start_time='',
                                             end_time=match_endtime)
+            visited = set()
 
             while True:
                 # Do not attempt to replace tmp_df with l2_addr_df and get
@@ -486,33 +539,52 @@ class NetworkObj(SqPandasEngine):
                                       ifname=mbr_ports)
 
                 if not lldp_df.empty:
-                    peer_host = lldp_df.peerHostname.unique().tolist()[0]
+                    # A port can have several LLDP neighbors (shared
+                    # segment): pick the one that leads somewhere
+                    nbrs = lldp_df[['peerHostname', 'peerIfname']] \
+                        .drop_duplicates()
                     if row.type == 'routed':
-                        match_hostname = peer_host
-                        match_ifname = lldp_df.peerIfname.unique().tolist()[0]
+                        # Prefer a neighbor whose interface is known
+                        ifdf = self._get_table_sqobj('interfaces') \
+                            .get(namespace=[match_namespace],
+                                 hostname=nbrs.peerHostname.unique().tolist(),
+                                 ifname=nbrs.peerIfname.unique().tolist())
+                        known = set(zip(ifdf.hostname, ifdf.ifname)) \
+                            if not ifdf.empty else set()
+                        peers = list(zip(nbrs.peerHostname, nbrs.peerIfname))
+                        match_hostname, match_ifname = next(
+                            (x for x in peers if x in known), peers[0])
                         mbr_ports = self._find_bond_members(
                             match_namespace, match_hostname, match_ifname,
                             match_endtime)
                         # Need to get VRF for the interface
-                        ifdf = self._get_table_sqobj('interfaces') \
-                            .get(namespace=[match_namespace],
-                                 hostname=[match_hostname],
-                                 ifname=[match_ifname])
-                        if not ifdf.empty:
+                        if (match_hostname, match_ifname) in known:
+                            ifdf = ifdf[(ifdf.hostname == match_hostname) &
+                                        (ifdf.ifname == match_ifname)]
                             match_vrf = ifdf.master.unique().tolist()[
                                 0] or 'default'
                         # Routed ports never go more than one hop
                         break
 
-                    macdf = macobj.get(namespace=[match_namespace],
-                                       hostname=[peer_host],
-                                       macaddr=row.macaddr,
-                                       vlan=str(row.vlan),
-                                       columns=['namespace', 'hostname',
-                                                'vlan', 'macaddr', 'oif'])
-                    if not macdf.empty:
-                        match_hostname = peer_host
-                        match_ifname = macdf.oif.unique().tolist()[0]
+                    visited.add((match_hostname, match_ifname))
+                    next_hop = None
+                    for peer_host in nbrs.peerHostname.unique().tolist():
+                        macdf = macobj.get(namespace=[match_namespace],
+                                           hostname=[peer_host],
+                                           macaddr=row.macaddr,
+                                           vlan=str(row.vlan),
+                                           columns=['namespace', 'hostname',
+                                                    'vlan', 'macaddr', 'oif'])
+                        if macdf.empty:
+                            continue
+                        oif = macdf.oif.unique().tolist()[0]
+                        # On a shared segment the peer may have learnt the
+                        # MAC from us: don't walk back
+                        if (peer_host, oif) not in visited:
+                            next_hop = (peer_host, oif)
+                            break
+                    if next_hop:
+                        match_hostname, match_ifname = next_hop
                     else:
                         break
                 else:

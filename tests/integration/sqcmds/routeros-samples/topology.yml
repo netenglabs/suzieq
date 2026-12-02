@@ -1,0 +1,113 @@
+description: 'Testing verbs for topology: show summarize'
+tests:
+- command: topology show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether7", "peerHostname": "a7:eb:fb:5b:a8:7c", "vrf": "-", "area": "", "bgp":
+    false, "lldp": true, "ospf": "", "polled": false}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether23", "peerHostname": "desktop-21.stone.info",
+    "vrf": "-", "area": "", "bgp": false, "lldp": true, "ospf": "", "polled": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether24", "peerHostname": "ap01", "vrf": "-", "area": "", "bgp": false, "lldp":
+    true, "ospf": "", "polled": false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus1", "peerHostname": "hv01.lan", "vrf": "-", "area": "",
+    "bgp": false, "lldp": true, "ospf": "", "polled": false}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus3", "peerHostname":
+    "4f:77:99:d8:6a:7f", "vrf": "-", "area": "", "bgp": false, "lldp": true, "ospf":
+    "", "polled": false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "BR0V0500-OOB", "peerHostname": "desktop-21.stone.info", "vrf": "default",
+    "area": "", "bgp": false, "lldp": true, "ospf": "", "polled": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether9", "peerHostname":
+    "email-53.allen-mendoza.com", "vrf": "-", "area": "", "bgp": false, "lldp": true,
+    "ospf": "", "polled": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0500_MGMT", "peerHostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "area": "", "bgp": false, "lldp": true, "ospf": "", "polled": true}]'
+- command: topology show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"}]'
+- command: topology show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether7", "peerHostname": "a7:eb:fb:5b:a8:7c", "vrf": "-", "area": "", "bgp":
+    false, "lldp": true, "ospf": "", "polled": false}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether23", "peerHostname": "desktop-21.stone.info",
+    "vrf": "-", "area": "", "bgp": false, "lldp": true, "ospf": "", "polled": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether24", "peerHostname": "ap01", "vrf": "-", "area": "", "bgp": false, "lldp":
+    true, "ospf": "", "polled": false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus1", "peerHostname": "hv01.lan", "vrf": "-", "area": "",
+    "bgp": false, "lldp": true, "ospf": "", "polled": false}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus3", "peerHostname":
+    "4f:77:99:d8:6a:7f", "vrf": "-", "area": "", "bgp": false, "lldp": true, "ospf":
+    "", "polled": false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "BR0V0500-OOB", "peerHostname": "desktop-21.stone.info", "vrf": "default",
+    "area": "", "bgp": false, "lldp": true, "ospf": "", "polled": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether9", "peerHostname":
+    "email-53.allen-mendoza.com", "vrf": "-", "area": "", "bgp": false, "lldp": true,
+    "ospf": "", "polled": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0500_MGMT", "peerHostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "area": "", "bgp": false, "lldp": true, "ospf": "", "polled": true}]'
+- command: topology summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology summarize routeros
+  output: '{"routeros": {"bgp_center": null, "bgp_degree_histogram": null, "bgp_is_fully_connected":
+    null, "bgp_number_of_disjoint_sets": null, "bgp_number_of_edges": null, "bgp_number_of_nodes":
+    null, "bgp_self_loops": null, "lldp_center": ["email-53.allen-mendoza.com"], "lldp_degree_histogram":
+    [0, 5, 0, 0, 0, 1], "lldp_is_fully_connected": true, "lldp_number_of_disjoint_sets":
+    1, "lldp_number_of_edges": 5, "lldp_number_of_nodes": 6, "lldp_self_loops": [],
+    "ospf_center": null, "ospf_degree_histogram": null, "ospf_is_fully_connected":
+    null, "ospf_number_of_disjoint_sets": null, "ospf_number_of_edges": null, "ospf_number_of_nodes":
+    null, "ospf_self_loops": null}}'
+- command: topology unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: topology unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology unique routeros
+  output: '[{"hostname": "desktop-21.stone.info", "numRows": 2}, {"hostname": "email-53.allen-mendoza.com",
+    "numRows": 6}]'
+- command: topology unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: topology show --via=lldp --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether7", "peerHostname": "a7:eb:fb:5b:a8:7c", "vrf": "-", "lldp": true, "polled":
+    false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether23", "peerHostname": "desktop-21.stone.info", "vrf": "-", "lldp": true,
+    "polled": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether24", "peerHostname": "ap01", "vrf": "-", "lldp": true, "polled":
+    false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "sfp-sfpplus1", "peerHostname": "hv01.lan", "vrf": "-", "lldp": true, "polled":
+    false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "sfp-sfpplus3", "peerHostname": "4f:77:99:d8:6a:7f", "vrf": "-", "lldp": true,
+    "polled": false}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "BR0V0500-OOB", "peerHostname": "desktop-21.stone.info", "vrf": "default",
+    "lldp": true, "polled": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether9", "peerHostname": "email-53.allen-mendoza.com", "vrf": "-",
+    "lldp": true, "polled": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0500_MGMT", "peerHostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "lldp": true, "polled": true}]'
+- command: topology show --polled=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: topology show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether23", "peerHostname": "desktop-21.stone.info", "vrf": "-", "area": "", "bgp":
+    false, "lldp": true, "ospf": "", "polled": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "BR0V0500-OOB", "peerHostname": "desktop-21.stone.info",
+    "vrf": "default", "area": "", "bgp": false, "lldp": true, "ospf": "", "polled":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+    "ether9", "peerHostname": "email-53.allen-mendoza.com", "vrf": "-", "area": "",
+    "bgp": false, "lldp": true, "ospf": "", "polled": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "peerHostname":
+    "email-53.allen-mendoza.com", "vrf": "default", "area": "", "bgp": false, "lldp":
+    true, "ospf": "", "polled": true}]'

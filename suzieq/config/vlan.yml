@@ -90,3 +90,36 @@ apply:
 
   junos-evo:
     copy: junos-qfx
+
+  # RouterOS has no single VLAN table. Three models are merged in
+  # _clean_routeros_data (see services/vlan.py): bridge vlan-filtering tables,
+  # VLAN interfaces, and bridges without vlan-filtering (no VLANs emitted).
+  # Records are concatenated; each command's rows are told apart in Python by
+  # which scratch fields they carry.
+  routeros:
+    version: all
+    merge: False
+    command:
+      - command: interface/bridge
+        normalize: '*/[
+          "name: _brName",
+          "vlan-filtering: _vlanFiltering?|false",
+        ]'
+
+      - command: interface/bridge/vlan
+        normalize: '*/[
+          "bridge: _bvBridge",
+          "vlan-ids: _bvIds",
+          "tagged: _bvTagged?|",
+          "untagged: _bvUntagged?|",
+          "current-tagged: _bvCurTagged?|",
+          "current-untagged: _bvCurUntagged?|",
+          "disabled: _bvDisabled?|false",
+        ]'
+
+      - command: interface/vlan
+        normalize: '*/[
+          "name: _vifName",
+          "vlan-id: _vifVid",
+          "disabled: _vifDisabled?|false",
+        ]'

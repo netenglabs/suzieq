@@ -222,7 +222,8 @@ class RoutesObj(SqPandasEngine):
                 .drop_duplicates(['namespace', 'hostname', 'vrf'])
         else:
             selected_entries = {}
-            max_plens = defaultdict(int)
+            # -1 so that a default route (::/0) can be selected too
+            max_plens = defaultdict(lambda: -1)
             for row in df.itertuples():
                 rtentry = ip_network(row.prefix)
                 if ipaddr in rtentry:

@@ -1,7 +1,7 @@
 import re
 import numpy as np
 
-from suzieq.shared.utils import expand_ios_ifname
+from suzieq.shared.utils import expand_ios_ifname, routeros_bool
 from suzieq.poller.worker.services.service import Service
 
 
@@ -261,3 +261,100 @@ class InventoryService(Service):
             entry['status'] = 'present'
 
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Build chassis, fan, power and xcvr entries from REST endpoints
+
+        Transceivers come from the ethernet monitor action: ports with an
+        SFP cage carry sfp-module-present, the others don't.
+        """
+        board = {}
+        resource = {}
+        sensors = {}
+        xcvrs = []
+        for entry in processed_data:
+            if '_port' in entry:
+                if entry['_sfpPresent']:
+                    xcvrs.append(self._routeros_xcvr(entry))
+            elif '_routerboard' in entry:
+                board = entry
+            elif '_board' in entry:
+                resource = entry
+            elif entry.get('_sensor'):
+                sensors[entry['_sensor']] = entry.get('_value', '')
+
+        new_data = []
+        # CHR and other non-RouterBOARD systems have no routerboard model
+        model = board.get('model') or resource.get('_board', '')
+        if model:
+            new_data.append({
+                'name': 'chassis',
+                'type': 'chassis',
+                'model': model,
+                'serial': board.get('serial', ''),
+                'version': board.get('version', ''),
+                'vendor': 'MikroTik',
+                'status': 'present',
+            })
+
+        fans = {}
+        psus = {}
+        for name, value in sensors.items():
+            match = re.fullmatch(r'fan(\d+)-(speed|state)', name)
+            if match:
+                fans.setdefault(match.group(1), {})[match.group(2)] = value
+                continue
+            match = re.fullmatch(r'psu(\d+)-(voltage|state)', name)
+            # only psuN-* sensors identify supplies: a plain 'voltage' is
+            # the board input voltage (e.g. RB3011), not a PSU
+            if match:
+                psus.setdefault(match.group(1), {})[match.group(2)] = value
+
+        for num, vals in sorted(fans.items(), key=lambda x: int(x[0])):
+            if 'state' in vals:
+                status = 'present' if vals['state'] == 'ok' else vals['state']
+            else:
+                status = 'present' if self._positive(
+                    vals.get('speed')) else 'failed'
+            new_data.append({
+                'name': f'fan-{num}', 'type': 'fan', 'status': status,
+                'vendor': 'MikroTik'})
+
+        for num, vals in sorted(psus.items(), key=lambda x: int(x[0])):
+            if 'state' in vals:
+                status = 'present' if vals['state'] == 'ok' else vals['state']
+            else:
+                status = 'present' if self._positive(
+                    vals.get('voltage')) else 'absent'
+            new_data.append({
+                'name': f'power-{num}', 'type': 'power', 'status': status,
+                'vendor': 'MikroTik'})
+
+        return new_data + xcvrs
+
+    @staticmethod
+    def _routeros_xcvr(entry: dict) -> dict:
+        """Ethernet monitor row of an SFP cage -> xcvr entry, named by the
+        exact ifname as NXOS does: the engine's port-<n> to ifname matching
+        splits on '-' and cannot map names like sfp-sfpplus1"""
+        if not routeros_bool(entry['_sfpPresent']):
+            return {'name': entry['_port'], 'type': 'xcvr',
+                    'status': 'absent'}
+        return {
+            'name': entry['_port'],
+            'type': 'xcvr',
+            'status': 'present',
+            'vendor': entry['_sfpVendor'],
+            'model': entry['_sfpPartNum'],
+            'partNum': entry['_sfpPartNum'],
+            'partType': entry['_sfpType'],
+            'serial': entry['_sfpSerial'],
+            'version': entry['_sfpRev'],
+        }
+
+    @staticmethod
+    def _positive(value) -> bool:
+        try:
+            return float(value) > 0
+        except (TypeError, ValueError):
+            return False

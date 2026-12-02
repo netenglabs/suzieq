@@ -22,7 +22,8 @@ import aiohttp
 
 from suzieq.poller.worker.services.service import RsltToken
 from suzieq.shared.utils import get_timestamp_from_junos_time, \
-    known_devtypes, parse_relative_timestamp
+    known_devtypes, parse_relative_timestamp, parse_routeros_duration, \
+    routeros_bool
 from suzieq.shared.exceptions import (PollingError, SqPollerConfError,
                                       UnknownDevtypeError)
 
@@ -198,8 +199,8 @@ class Node:
             # open and close it in the case of 'iosxe', 'ios', 'iosxr'.
             if not self.devtype:
                 await self._init_ssh(init_dev_data=False)
-        elif self.transport == "https":
-            self.port = self.port or 443
+        elif self.transport in ("http", "https"):
+            self.port = self.port or (443 if self.transport == "https" else 80)
             if self.devtype:
                 # Checking devtype to ensure we didn't get a REST transport
                 # without also providing the device type.
@@ -271,7 +272,7 @@ class Node:
             if self.transport == 'ssh':
                 self._conn.close()
                 await self._conn.wait_closed()
-            elif self.transport == 'https':
+            elif self.transport in ('http', 'https'):
                 await self._conn.close()
         if self._tunnel:
             self._tunnel.close()
@@ -303,8 +304,8 @@ class Node:
         return self._create_result(cmd, status, data)
 
     def _create_result(self, cmd, status, data, cmd_timestamp=None) -> dict:
-        if self.port in [22, 443]:
-            # Ignore port if defaults (SSH or HTTPS)
+        if self.port in [22, 80, 443]:
+            # Ignore port if defaults (SSH, HTTP or HTTPS)
             addrstr = self.address
         else:
             addrstr = f'{self.address}:{self.port}'
@@ -547,6 +548,8 @@ class Node:
                 self.__class__ = SonicNode
             elif self.devtype == "panos":
                 self.__class__ = PanosNode
+            elif self.devtype == "routeros":
+                self.__class__ = RouterosNode
             elif self.devtype == "linux":
                 self.__class__ = LinuxNode
 
@@ -992,7 +995,7 @@ class Node:
         if self.transport == "ssh":
             await self._ssh_gather(service_callback, cmd_list, cb_token,
                                    oformat, timeout, reconnect, only_one)
-        elif self.transport == "https":
+        elif self.transport in ("http", "https"):
             await self._rest_gather(service_callback, cmd_list,
                                     cb_token, oformat, timeout, reconnect)
         elif self.transport == "local":
@@ -2294,3 +2297,279 @@ class PanosNode(Node):
                     f"Unable to communicate due to {str(e)}")
 
         await self._post_result(service_callback, result, cb_token)
+
+
+class RouterosNode(Node):
+    '''Node object representing access to a MikroTik RouterOS v7 device.
+
+    Data is gathered via the RouterOS REST API (/rest/<menu path>), served
+    by the www-ssl (https) or www (http) IP service. Each "command" in the
+    service config is a REST menu path, optionally with a query string,
+    e.g. "ip/route" or "interface?.proplist=name,type".
+
+    "monitor:<menu path>" runs the menu's read-only monitor action once on
+    all its enabled entries (see _rest_monitor), for state RouterOS reports
+    only there, such as ethernet link rate and SFP module data.
+    '''
+
+    # RouterOS CLI commands run over SSH on the standard port: the inventory
+    # has no separate SSH port for REST (http/https) devices.
+    SSH_PORT = 22
+
+    # Menus that answer HTTP 500 (no detail) on hardware lacking the feature,
+    # e.g. bridge MLAG on RB3011. Kept to an explicit list so that any other
+    # 500 still surfaces as a failure.
+    _EMPTY_ON_500 = ('interface/bridge/mlag',)
+
+    MONITOR_PREFIX = 'monitor:'
+
+    async def _rest_connect(self):
+        if self._conn:
+            return
+        async with self._cmd_pacer.wait(self.per_cmd_auth):
+            timeout = aiohttp.ClientTimeout(total=self.connect_timeout)
+            self._conn = aiohttp.ClientSession(
+                auth=aiohttp.BasicAuth(self.username, self.password),
+                timeout=timeout,
+                # RouterOS ships self-signed certs by default
+                connector=aiohttp.TCPConnector(ssl=False),
+            )
+
+    async def _fetch_init_dev_data_devtype(self, reconnect: bool):
+        await self._rest_gather(self._parse_init_dev_data,
+                                ['system/resource', 'system/identity'],
+                                None, reconnect=reconnect)
+
+    async def _parse_init_dev_data_devtype(self, output, cb_token) -> None:
+        resource = json.loads(output[0]['data'])
+        identity = json.loads(output[1]['data'])
+
+        upsecs = parse_routeros_duration(resource['uptime'])
+        self.bootupTimestamp = int(
+            output[0]['cmd_timestamp'] / 1000 - upsecs)
+        self.hostname = identity['name']
+        self._extract_nos_version(resource['version'])
+
+    def _extract_nos_version(self, data: str) -> None:
+        # "7.20 (stable)", "7.21beta2 (testing)"
+        vmatch = re.match(r'\s*(\d+\.\d+(?:\.\d+)?)', data)
+        if vmatch:
+            self.version = vmatch.group(1)
+        else:
+            self.logger.warning(
+                f'Cannot parse version from {self.address}:{self.port}: '
+                f'{data}')
+            self.version = "all"
+
+    async def _rest_gather(self, service_callback, cmd_list, cb_token,
+                           oformat="json", timeout=None, reconnect=True):
+        """Run the commands and post the results.
+
+        A command starting with "/" is a RouterOS CLI command (e.g.
+        "/export terse") which REST cannot serve; it is run over SSH.
+        Anything else is a REST menu path. Results keep the order of
+        cmd_list.
+        """
+        result = []
+        if not cmd_list:
+            return result
+
+        rest_cmds = [c for c in cmd_list if not self._is_cli_cmd(c)]
+        cli_cmds = [c for c in cmd_list if self._is_cli_cmd(c)]
+        rest_res = iter(await self._rest_run(rest_cmds, timeout, reconnect)
+                        if rest_cmds else [])
+        cli_res = iter(await self._cli_run(cli_cmds, timeout)
+                       if cli_cmds else [])
+        for cmd in cmd_list:
+            result.append(next(cli_res if self._is_cli_cmd(cmd)
+                               else rest_res))
+
+        await self._post_result(service_callback, result, cb_token)
+        return result
+
+    @staticmethod
+    def _is_missing_menu(body: str) -> bool:
+        '''True if a RouterOS 400 reply says the menu path doesn't exist'''
+        try:
+            detail = json.loads(body).get('detail', '')
+        except (json.JSONDecodeError, AttributeError):
+            return False
+        return detail.startswith(('no such command prefix',
+                                  'no such command or directory'))
+
+    @staticmethod
+    def _is_cli_cmd(cmd: str) -> bool:
+        return isinstance(cmd, str) and cmd.startswith('/')
+
+    async def _cli_run(self, cmd_list, timeout=None) -> list:
+        """Run RouterOS CLI commands over a short-lived SSH connection.
+
+        Used for data REST cannot provide (e.g. /export). The connection is
+        opened per call and closed afterwards: such commands run rarely.
+        """
+        result = []
+        run_timeout = timeout or self.cmd_timeout
+        options = self._init_ssh_options()
+        conn = None
+        try:
+            async with self._cmd_pacer.wait(self.per_cmd_auth):
+                if self.jump_host and not self._tunnel:
+                    await self._init_jump_host_connection(options)
+                    if not self._tunnel:
+                        raise ConnectionError('jump host not reachable')
+                if self._tunnel:
+                    conn = await self._tunnel.connect_ssh(
+                        self.address, port=self.SSH_PORT,
+                        username=self.username, options=options)
+                else:
+                    conn = await asyncssh.connect(
+                        self.address, port=self.SSH_PORT,
+                        username=self.username, options=options)
+            for cmd in cmd_list:
+                self.logger.info(f'{self.address}:{self.SSH_PORT} ssh '
+                                 f'exec: {cmd}')
+                cmd_timestamp = time.time()
+                try:
+                    proc = await conn.run(cmd, timeout=run_timeout)
+                except (asyncssh.Error, OSError, asyncio.TimeoutError) as e:
+                    self.current_exception = e
+                    self.logger.error(
+                        f'{self.address}:{self.SSH_PORT}: {cmd} failed: '
+                        f'{type(e).__name__} {e}')
+                    result.append(self._create_error(cmd))
+                    continue
+                if proc.exit_status == 0:
+                    self.current_exception = None
+                    result.append(self._create_result(
+                        cmd, 0, str(proc.stdout), cmd_timestamp))
+                else:
+                    self.logger.error(
+                        f'{self.address}:{self.SSH_PORT}: {cmd} exited '
+                        f'with {proc.exit_status}')
+                    status = (proc.exit_status
+                              if proc.exit_status is not None else -1)
+                    result.append(self._create_result(
+                        cmd, status,
+                        {'error': str(proc.stderr or proc.stdout)},
+                        cmd_timestamp))
+        except (asyncssh.Error, OSError, asyncio.TimeoutError) as e:
+            self.current_exception = e
+            self.logger.error(
+                f'ssh://{self.address}:{self.SSH_PORT}: connection failed: '
+                f'{type(e).__name__} {e}')
+            if isinstance(e, asyncssh.HostKeyNotVerifiable):
+                self.logger.error(
+                    f'{self.address}: SSH host key is unknown (needed for '
+                    'CLI-only data such as devconfig). If you do not need to '
+                    'verify the host identity, add "ignore-known-hosts: '
+                    'True" in the device section of the inventory')
+            # Already collected results stay; the rest are errors
+            for cmd in cmd_list[len(result):]:
+                result.append(self._create_error(cmd))
+        finally:
+            if conn:
+                conn.close()
+                await conn.wait_closed()
+        return result
+
+    async def _rest_run(self, cmd_list, timeout=None, reconnect=True) -> list:
+        result = []
+        if not self.is_connected or self._is_connecting:
+            if reconnect:
+                await self._init_rest()
+            if not self.is_connected:
+                self.logger.error(
+                    f'Unable to connect to node {self.address}:{self.port}'
+                    f'. While executing: {cmd_list}')
+                for cmd in cmd_list:
+                    result.append(self._create_error(cmd))
+                return result
+
+        req_timeout = aiohttp.ClientTimeout(
+            total=timeout or self.cmd_timeout)
+        base_url = f'{self.transport}://{self.address}:{self.port}/rest'
+
+        async with self._cmd_pacer.wait(self.per_cmd_auth):
+            for cmd in cmd_list:
+                self.logger.info(f'{self.address}:{self.port} exec: {cmd}')
+                cmd_timestamp = time.time()
+                try:
+                    if cmd.startswith(self.MONITOR_PREFIX):
+                        status, body = await self._rest_monitor(
+                            base_url, cmd[len(self.MONITOR_PREFIX):],
+                            req_timeout)
+                    else:
+                        status, body = await self._rest_get(
+                            f'{base_url}/{cmd}', req_timeout)
+                except (aiohttp.ClientError, asyncio.TimeoutError,
+                        ValueError) as e:
+                    self.current_exception = e
+                    self.logger.error(
+                        f'{self.transport}://{self.address}:{self.port}: '
+                        f'{cmd} failed: {type(e).__name__} {e}')
+                    result.append(self._create_error(cmd))
+                    continue
+
+                if status == 200:
+                    self.current_exception = None
+                    result.append(self._create_result(
+                        cmd, status, body, cmd_timestamp))
+                    continue
+
+                if status == 400 and self._is_missing_menu(body):
+                    # The menu doesn't exist on this model/version (e.g.
+                    # system/routerboard on CHR): no data, not a failure
+                    self.logger.debug(
+                        f'{self.address}:{self.port}: {cmd} not present on '
+                        'this device, treating as empty')
+                    result.append(self._create_result(
+                        cmd, 200, '[]', cmd_timestamp))
+                    continue
+
+                if (status == 500 and
+                        cmd.split('?', 1)[0] in self._EMPTY_ON_500):
+                    self.logger.debug(
+                        f'{self.address}:{self.port}: {cmd} not supported '
+                        'on this model, treating as empty')
+                    result.append(self._create_result(
+                        cmd, 200, '[]', cmd_timestamp))
+                    continue
+
+                if status == 401:
+                    self.logger.error(
+                        f'{self.address}:{self.port}: invalid credentials')
+                    self._retry -= 1
+                else:
+                    # RouterOS returns {"error":..,"message":..,"detail":..}
+                    self.logger.error(
+                        f'{self.transport}://{self.address}:{self.port}: '
+                        f'{cmd} failed with status {status}: {body[:200]}')
+                result.append(self._create_result(
+                    cmd, status, {'error': body}, cmd_timestamp))
+
+        return result
+
+    async def _rest_get(self, url: str, timeout) -> tuple:
+        async with self._conn.get(url, timeout=timeout) as response:
+            return response.status, await response.text()
+
+    async def _rest_monitor(self, base_url: str, menu: str, timeout) -> tuple:
+        """POST <menu>/monitor once for every enabled entry of the menu.
+
+        The monitor action needs explicit entries ("numbers"): "[find]" or
+        "all" are rejected, so the entries are listed first. Returns
+        (status, body) of the failing request, or of the monitor call.
+        """
+        status, body = await self._rest_get(
+            f'{base_url}/{menu}?.proplist=.id,disabled', timeout)
+        if status != 200:
+            return status, body
+        ids = [e['.id'] for e in json.loads(body)
+               if '.id' in e and not routeros_bool(e.get('disabled'))]
+        if not ids:
+            return status, '[]'
+        async with self._conn.post(
+                f'{base_url}/{menu}/monitor',
+                json={'numbers': ','.join(ids), 'once': ''},
+                timeout=timeout) as response:
+            return response.status, await response.text()

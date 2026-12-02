@@ -452,6 +452,8 @@ def cons_recs_from_json_template(tmplt_str, in_data):
             if per_entry_defval and def_val is not None:
                 loopdef_val = x.get(def_val, '')
 
+            # a non-dict 'rest' (e.g. a bare string) has no such field
+            value = None
             if "/" in lval:
                 subflds = lval.split("/")
                 tmpval = x["rest"]

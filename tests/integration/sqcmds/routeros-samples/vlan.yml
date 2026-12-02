@@ -1,0 +1,134 @@
+description: 'Testing verbs for vlan: show summarize unique'
+tests:
+- command: vlan show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName":
+    "vlan1", "state": "active", "interfaces": ["ether9"], "vlan": 1, "timestamp":
+    1796221460548}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlanName": "vlan2", "state": "active", "interfaces": ["ether9", "br0v0002_WAN_OUT"],
+    "vlan": 2, "timestamp": 1796221460548}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vlanName": "vlan3", "state": "active", "interfaces":
+    ["ether9", "BR0V0003-GUEST"], "vlan": 3, "timestamp": 1796221460548}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlanName": "vlan10", "state":
+    "active", "interfaces": ["ether9", "br0v0010_IOT"], "vlan": 10, "timestamp": 1796221460548},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName": "vlan190",
+    "state": "active", "interfaces": ["ether9", "br0v0190_LAB1"], "vlan": 190, "timestamp":
+    1796221460548}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlanName": "vlan225", "state": "active", "interfaces": ["ether9", "BR0V0225-DMZ"],
+    "vlan": 225, "timestamp": 1796221460548}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vlanName": "vlan250", "state": "active", "interfaces":
+    ["ether9", "br0v0250_SERVERS"], "vlan": 250, "timestamp": 1796221460548}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlanName": "vlan300", "state":
+    "active", "interfaces": ["ether9", "br0v0300_LAB2"], "vlan": 300, "timestamp":
+    1796221460548}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlanName": "vlan500", "state": "active", "interfaces": ["ether9", "br0v0500_MGMT"],
+    "vlan": 500, "timestamp": 1796221460548}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlanName": "vlan1", "state": "active", "interfaces":
+    ["sfp-sfpplus3", "ether23", "ether24", "ether3", "ether2", "sfp-sfpplus1", "sfp-sfpplus2",
+    "ether17", "ether18"], "vlan": 1, "timestamp": 1796221460548}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlanName": "vlan2", "state": "active",
+    "interfaces": ["ether23", "ether7"], "vlan": 2, "timestamp": 1796221460548}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlanName": "vlan10", "state":
+    "active", "interfaces": ["ether23", "ether24", "ether8"], "vlan": 10, "timestamp":
+    1796221460548}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlanName": "vlan12", "state": "active", "interfaces": ["sfp-sfpplus3", "ether3",
+    "ether5", "ether4", "ether6", "ether2", "sfp-sfpplus1", "sfp-sfpplus2"], "vlan":
+    12, "timestamp": 1796221460548}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlanName": "vlan225", "state": "active", "interfaces": ["ether23", "sfp-sfpplus2",
+    "sfp-sfpplus3", "sfp-sfpplus1"], "vlan": 225, "timestamp": 1796221460548}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlanName": "vlan500", "state":
+    "active", "interfaces": ["ether23", "ether24", "ether4", "ether5", "ether6", "ether8",
+    "BR0V0500-OOB"], "vlan": 500, "timestamp": 1796221460548}]'
+- command: vlan show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan show routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}]'
+- command: vlan show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan show routeros all
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName":
+    "vlan1", "state": "active", "interfaces": ["ether9"], "vlan": 1, "timestamp":
+    1796221460548, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlanName": "vlan2", "state": "active", "interfaces": ["ether9", "br0v0002_WAN_OUT"],
+    "vlan": 2, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlanName": "vlan3", "state": "active", "interfaces":
+    ["ether9", "BR0V0003-GUEST"], "vlan": 3, "timestamp": 1796221460548, "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName":
+    "vlan10", "state": "active", "interfaces": ["ether9", "br0v0010_IOT"], "vlan":
+    10, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vlanName": "vlan190", "state": "active", "interfaces":
+    ["ether9", "br0v0190_LAB1"], "vlan": 190, "timestamp": 1796221460548, "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName":
+    "vlan225", "state": "active", "interfaces": ["ether9", "BR0V0225-DMZ"], "vlan":
+    225, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vlanName": "vlan250", "state": "active", "interfaces":
+    ["ether9", "br0v0250_SERVERS"], "vlan": 250, "timestamp": 1796221460548, "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName":
+    "vlan300", "state": "active", "interfaces": ["ether9", "br0v0300_LAB2"], "vlan":
+    300, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vlanName": "vlan500", "state": "active", "interfaces":
+    ["ether9", "br0v0500_MGMT"], "vlan": 500, "timestamp": 1796221460548, "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlanName":
+    "vlan1", "state": "active", "interfaces": ["sfp-sfpplus3", "ether23", "ether24",
+    "ether3", "ether2", "sfp-sfpplus1", "sfp-sfpplus2", "ether17", "ether18"], "vlan":
+    1, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlanName": "vlan2", "state": "active", "interfaces":
+    ["ether23", "ether7"], "vlan": 2, "timestamp": 1796221460548, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlanName":
+    "vlan10", "state": "active", "interfaces": ["ether23", "ether24", "ether8"], "vlan":
+    10, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlanName": "vlan12", "state": "active", "interfaces":
+    ["sfp-sfpplus3", "ether3", "ether5", "ether4", "ether6", "ether2", "sfp-sfpplus1",
+    "sfp-sfpplus2"], "vlan": 12, "timestamp": 1796221460548, "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlanName": "vlan225", "state":
+    "active", "interfaces": ["ether23", "sfp-sfpplus2", "sfp-sfpplus3", "sfp-sfpplus1"],
+    "vlan": 225, "timestamp": 1796221460548, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlanName": "vlan500", "state": "active",
+    "interfaces": ["ether23", "ether24", "ether4", "ether5", "ether6", "ether8", "BR0V0500-OOB"],
+    "vlan": 500, "timestamp": 1796221460548, "active": true}]'
+- command: vlan summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "uniqueVlanCnt": 10, "activeVlanCnt": 10,
+    "suspendedVlanCnt": 0, "vlanPerDeviceStat": [6, 9, 7.5], "ifPerVlanStat": [1,
+    2, 1.5]}}'
+- command: vlan unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan unique routeros
+  output: '[{"vlan": 1}, {"vlan": 2}, {"vlan": 3}, {"vlan": 10}, {"vlan": 12}, {"vlan":
+    190}, {"vlan": 225}, {"vlan": 250}, {"vlan": 300}, {"vlan": 500}]'
+- command: vlan unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan unique routeros
+  output: '[{"vlan": 3, "numRows": 1}, {"vlan": 12, "numRows": 1}, {"vlan": 190, "numRows":
+    1}, {"vlan": 250, "numRows": 1}, {"vlan": 300, "numRows": 1}, {"vlan": 1, "numRows":
+    2}, {"vlan": 2, "numRows": 2}, {"vlan": 10, "numRows": 2}, {"vlan": 225, "numRows":
+    2}, {"vlan": 500, "numRows": 2}]'
+- command: vlan unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: vlan show --vlan=500 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlanName":
+    "vlan500", "state": "active", "interfaces": ["ether9", "br0v0500_MGMT"], "vlan":
+    500, "timestamp": 1796221460548}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlanName": "vlan500", "state": "active", "interfaces": ["ether23", "ether24",
+    "ether4", "ether5", "ether6", "ether8", "BR0V0500-OOB"], "vlan": 500, "timestamp":
+    1796221460548}]'
+- command: vlan unique --columns=vlan --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: vlan unique routeros
+  output: '[{"vlan": 3, "numRows": 1}, {"vlan": 12, "numRows": 1}, {"vlan": 190, "numRows":
+    1}, {"vlan": 250, "numRows": 1}, {"vlan": 300, "numRows": 1}, {"vlan": 1, "numRows":
+    2}, {"vlan": 2, "numRows": 2}, {"vlan": 10, "numRows": 2}, {"vlan": 225, "numRows":
+    2}, {"vlan": 500, "numRows": 2}]'

@@ -1,5 +1,8 @@
+import re
+
 import numpy as np
-from suzieq.shared.utils import expand_ios_ifname, expand_nxos_ifname
+from suzieq.shared.utils import (expand_ios_ifname, expand_nxos_ifname,
+                                 routeros_bool)
 from suzieq.poller.worker.services.service import Service
 
 
@@ -184,3 +187,89 @@ class VlanService(Service):
 
     def _clean_iosxe_data(self, processed_data, raw_data):
         return self._clean_ios_data(processed_data, raw_data)
+
+    @staticmethod
+    def _routeros_ids(spec):
+        """Expand a RouterOS vlan-ids spec like '2-3,10,20-25' to ints"""
+        vids = []
+        for item in str(spec or '').split(','):
+            item = item.strip()
+            if not item:
+                continue
+            try:
+                if '-' in item:
+                    lo, hi = item.split('-', 1)
+                    vids.extend(range(int(lo), int(hi) + 1))
+                else:
+                    vids.append(int(item))
+            except ValueError:
+                continue
+        return [v for v in vids if 0 < v < 4095]
+
+    @staticmethod
+    def _routeros_ports(spec):
+        """Split a comma list of interfaces, dropping unresolved '*XX' ids"""
+        return [x.strip() for x in str(spec or '').split(',')
+                if x.strip() and not re.fullmatch(r'\*[0-9A-Fa-f]+',
+                                                  x.strip())]
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Merge the RouterOS VLAN models into one record per VLAN id.
+
+        Models handled:
+        1. Bridge VLAN filtering: interface/bridge/vlan rows, trusted only if
+           the row's bridge exists and has vlan-filtering=yes (otherwise the
+           rows are inert config). Operational current-tagged/current-untagged
+           are preferred over configured tagged/untagged (the latter lack the
+           dynamic 'added by pvid' membership and may list absent ports); the
+           configured lists are used only if the current-* keys are missing.
+           The bridge itself (CPU port) is left out of the members, as the
+           Cumulus/Linux parser drops the bridge device.
+        2. VLAN interfaces (interface/vlan): the vlan interface name is added
+           to the VLAN's interfaces; works with or without bridge filtering.
+        3. Bridge without vlan-filtering: nothing emitted (no VLAN database;
+           tags are passed through transparently, so inventing VLAN 1 would be
+           fabricated).
+        """
+        filtering = {}
+        for rec in processed_data:
+            if '_brName' in rec:
+                filtering[rec['_brName']] = (
+                    routeros_bool(rec.get('_vlanFiltering')))
+
+        vlans = {}
+
+        def _add(vid, ifnames, active):
+            ent = vlans.setdefault(vid, {'ifs': [], 'active': False})
+            for ifn in ifnames:
+                if ifn not in ent['ifs']:
+                    ent['ifs'].append(ifn)
+            ent['active'] = ent['active'] or active
+
+        for rec in processed_data:
+            if '_bvIds' in rec:
+                if not filtering.get(rec.get('_bvBridge'), False):
+                    continue
+                if routeros_bool(rec.get('_bvDisabled')):
+                    continue
+                if '_bvCurTagged' in rec or '_bvCurUntagged' in rec:
+                    ports = (self._routeros_ports(rec.get('_bvCurTagged')) +
+                             self._routeros_ports(rec.get('_bvCurUntagged')))
+                else:
+                    ports = (self._routeros_ports(rec.get('_bvTagged')) +
+                             self._routeros_ports(rec.get('_bvUntagged')))
+                # the bridge itself (its CPU port) is not a member, as for
+                # Cumulus/Linux where the bridge device is dropped
+                ports = [p for p in ports if p != rec.get('_bvBridge')]
+                for vid in self._routeros_ids(rec['_bvIds']):
+                    _add(vid, ports, bool(ports))
+            elif '_vifVid' in rec:
+                off = routeros_bool(rec.get('_vifDisabled'))
+                for vid in self._routeros_ids(rec['_vifVid']):
+                    _add(vid, [rec['_vifName']], not off)
+
+        return [{'vlan': vid,
+                 'vlanName': f'vlan{vid}',
+                 'state': 'active' if ent['active'] else 'suspended',
+                 'interfaces': ent['ifs']}
+                for vid, ent in sorted(vlans.items())]

@@ -1,0 +1,397 @@
+description: 'Testing verbs for arpnd: show summarize unique'
+tests:
+- command: arpnd show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:8c6f:5e4c:33df:c028", "oif": "bridge", "macaddr": "2d:da:81:72:65:4e",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "37.112.78.195",
+    "oif": "BR0V0500-OOB", "macaddr": "2c:05:b1:a8:dc:2b", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9", "oif": "BR0V0500-OOB", "macaddr":
+    "2c:05:b1:a8:dc:2b", "state": "reachable", "remote": false, "timestamp": 1796221461359},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "oif": "bridge", "macaddr": "91:19:88:f8:1a:01",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "BR0V0500-OOB", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9", "oif": "bridge", "macaddr":
+    "2c:05:b1:a8:dc:2b", "state": "reachable", "remote": false, "timestamp": 1796221461359},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:edef:23e3:7140:a6d7", "oif": "bridge", "macaddr": "4a:90:d5:e1:2a:81",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:284:e88b:58aa:2fa9",
+    "oif": "bridge", "macaddr": "95:06:ad:58:a1:42", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:9683:d00d:8458:52a6", "oif": "BR0V0500-OOB",
+    "macaddr": "5a:6e:6b:3c:bc:0e", "state": "reachable", "remote": false, "timestamp":
+    1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:77cb:60c8:9e3b:e54e", "oif": "BR0V0500-OOB",
+    "macaddr": "f0:0f:8c:04:00:09", "state": "reachable", "remote": false, "timestamp":
+    1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:a31:f422:e77:ea97", "oif": "bridge", "macaddr":
+    "85:74:e0:cc:3f:27", "state": "reachable", "remote": false, "timestamp": 1796221461359},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:501f:2868:703a:70be", "oif": "BR0V0500-OOB", "macaddr": "d2:83:e4:7b:35:89",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:af8e:8f4d:c967:46c9",
+    "oif": "bridge", "macaddr": "30:1f:21:dd:a2:b1", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:6049:ab72:c30:aeec", "oif": "bridge", "macaddr":
+    "e0:86:b7:7f:29:74", "state": "reachable", "remote": false, "timestamp": 1796221461359},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:8ebb:d303:bfe6:fb80", "oif": "bridge", "macaddr": "b8:96:27:95:2b:7e",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3367:21af",
+    "oif": "bridge", "macaddr": "3d:4a:0c:85:9d:53", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3376:64fd", "oif": "bridge", "macaddr":
+    "f5:97:b2:86:a4:ff", "state": "reachable", "remote": false, "timestamp": 1796221461359},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:19bf:e32:a03c:3a84", "oif": "bridge", "macaddr": "2a:e3:63:c0:5a:1d",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:337f:7622",
+    "oif": "bridge", "macaddr": "23:03:61:1c:38:6a", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3317:2d13", "oif": "bridge", "macaddr":
+    "7a:0d:e0:eb:28:81", "state": "reachable", "remote": false, "timestamp": 1796221461359},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:337f:7622",
+    "oif": "bridge", "macaddr": "23:03:61:1c:38:6a", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:33df:c028", "oif": "bridge", "macaddr":
+    "2d:da:81:72:65:4e", "state": "reachable", "remote": false, "timestamp": 1796221461490},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3317:2d13",
+    "oif": "bridge", "macaddr": "7a:0d:e0:eb:28:81", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3367:21af", "oif": "bridge", "macaddr":
+    "3d:4a:0c:85:9d:53", "state": "reachable", "remote": false, "timestamp": 1796221461490},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:af8e:8f4d:c967:46c9",
+    "oif": "bridge", "macaddr": "30:1f:21:dd:a2:b1", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:6049:ab72:c30:aeec", "oif": "bridge", "macaddr":
+    "e0:86:b7:7f:29:74", "state": "reachable", "remote": false, "timestamp": 1796221461490},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8ebb:d303:bfe6:fb80",
+    "oif": "bridge", "macaddr": "b8:96:27:95:2b:7e", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.217.37", "oif": "ether9", "macaddr": "87:d5:eb:d0:71:2b",
+    "state": "failed", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:a31:f422:e77:ea97",
+    "oif": "bridge", "macaddr": "85:74:e0:cc:3f:27", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.217.39", "oif": "ether9", "macaddr": "15:72:c7:aa:55:35",
+    "state": "failed", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.204.127",
+    "oif": "loopback", "macaddr": "52:fa:8e:67:11:1c", "state": "failed", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "253.33.141.37", "oif": "br0v0010_IOT", "macaddr": "31:22:95:ef:93:6e",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.83",
+    "oif": "bridge", "macaddr": "54:b4:72:41:0f:17", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.145", "oif": "bridge", "macaddr": "e0:86:b7:7f:29:74",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "253.33.141.38",
+    "oif": "br0v0010_IOT", "macaddr": "2d:db:cb:c0:05:f7", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.135", "oif": "bridge", "macaddr": "7a:0d:e0:eb:28:81",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.133",
+    "oif": "bridge", "macaddr": "bc:d8:7c:20:bb:48", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.149", "oif": "bridge", "macaddr": "39:e4:17:d8:99:ab",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.153",
+    "oif": "bridge", "macaddr": "95:06:ad:58:a1:42", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.148", "oif": "bridge", "macaddr": "ac:f7:46:8e:4e:5b",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:19bf:e32:a03c:3a84",
+    "oif": "bridge", "macaddr": "2a:e3:63:c0:5a:1d", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.150", "oif": "bridge", "macaddr": "fa:69:73:3d:be:5e",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.188",
+    "oif": "bridge", "macaddr": "f5:97:b2:86:a4:ff", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.78.200", "oif": "br0v0500_MGMT", "macaddr": "91:19:88:f8:1a:01",
+    "state": "reachable", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.78.197",
+    "oif": "br0v0500_MGMT", "macaddr": "c2:10:b3:35:18:1a", "state": "reachable",
+    "remote": false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ipAddress": "37.112.210.152", "oif": "bridge", "macaddr":
+    "fa:49:7a:c9:69:a2", "state": "reachable", "remote": false, "timestamp": 1796221461490},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "bridge", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "oif": "br0v0500_MGMT",
+    "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote": false, "timestamp":
+    1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:77cb:60c8:9e3b:e54e", "oif": "br0v0500_MGMT",
+    "macaddr": "f0:0f:8c:04:00:09", "state": "reachable", "remote": false, "timestamp":
+    1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:edef:23e3:7140:a6d7", "oif": "bridge", "macaddr":
+    "4a:90:d5:e1:2a:81", "state": "reachable", "remote": false, "timestamp": 1796221461490},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:284:e88b:58aa:2fa9",
+    "oif": "bridge", "macaddr": "95:06:ad:58:a1:42", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:9683:d00d:8458:52a6", "oif": "br0v0500_MGMT",
+    "macaddr": "5a:6e:6b:3c:bc:0e", "state": "reachable", "remote": false, "timestamp":
+    1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:501f:2868:703a:70be", "oif": "br0v0500_MGMT",
+    "macaddr": "d2:83:e4:7b:35:89", "state": "reachable", "remote": false, "timestamp":
+    1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.164", "oif": "bridge", "macaddr": "2a:e3:63:c0:5a:1d",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3376:64fd",
+    "oif": "bridge", "macaddr": "f5:97:b2:86:a4:ff", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}]'
+- command: arpnd show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}]'
+- command: arpnd show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:8c6f:5e4c:33df:c028", "oif": "bridge", "macaddr": "2d:da:81:72:65:4e",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "37.112.78.195", "oif": "BR0V0500-OOB", "macaddr": "2c:05:b1:a8:dc:2b", "state":
+    "reachable", "remote": false, "timestamp": 1796221461359, "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9",
+    "oif": "BR0V0500-OOB", "macaddr": "2c:05:b1:a8:dc:2b", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "bridge", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "BR0V0500-OOB", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9",
+    "oif": "bridge", "macaddr": "2c:05:b1:a8:dc:2b", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:edef:23e3:7140:a6d7",
+    "oif": "bridge", "macaddr": "4a:90:d5:e1:2a:81", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:284:e88b:58aa:2fa9",
+    "oif": "bridge", "macaddr": "95:06:ad:58:a1:42", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:9683:d00d:8458:52a6",
+    "oif": "BR0V0500-OOB", "macaddr": "5a:6e:6b:3c:bc:0e", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:77cb:60c8:9e3b:e54e",
+    "oif": "BR0V0500-OOB", "macaddr": "f0:0f:8c:04:00:09", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:a31:f422:e77:ea97",
+    "oif": "bridge", "macaddr": "85:74:e0:cc:3f:27", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:501f:2868:703a:70be",
+    "oif": "BR0V0500-OOB", "macaddr": "d2:83:e4:7b:35:89", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:af8e:8f4d:c967:46c9",
+    "oif": "bridge", "macaddr": "30:1f:21:dd:a2:b1", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:6049:ab72:c30:aeec",
+    "oif": "bridge", "macaddr": "e0:86:b7:7f:29:74", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8ebb:d303:bfe6:fb80",
+    "oif": "bridge", "macaddr": "b8:96:27:95:2b:7e", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3367:21af",
+    "oif": "bridge", "macaddr": "3d:4a:0c:85:9d:53", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3376:64fd",
+    "oif": "bridge", "macaddr": "f5:97:b2:86:a4:ff", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:19bf:e32:a03c:3a84",
+    "oif": "bridge", "macaddr": "2a:e3:63:c0:5a:1d", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:337f:7622",
+    "oif": "bridge", "macaddr": "23:03:61:1c:38:6a", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3317:2d13",
+    "oif": "bridge", "macaddr": "7a:0d:e0:eb:28:81", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:337f:7622",
+    "oif": "bridge", "macaddr": "23:03:61:1c:38:6a", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:33df:c028",
+    "oif": "bridge", "macaddr": "2d:da:81:72:65:4e", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3317:2d13",
+    "oif": "bridge", "macaddr": "7a:0d:e0:eb:28:81", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3367:21af",
+    "oif": "bridge", "macaddr": "3d:4a:0c:85:9d:53", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:af8e:8f4d:c967:46c9",
+    "oif": "bridge", "macaddr": "30:1f:21:dd:a2:b1", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:6049:ab72:c30:aeec",
+    "oif": "bridge", "macaddr": "e0:86:b7:7f:29:74", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:8ebb:d303:bfe6:fb80",
+    "oif": "bridge", "macaddr": "b8:96:27:95:2b:7e", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "37.112.217.37", "oif": "ether9",
+    "macaddr": "87:d5:eb:d0:71:2b", "state": "failed", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:a31:f422:e77:ea97", "oif": "bridge", "macaddr":
+    "85:74:e0:cc:3f:27", "state": "reachable", "remote": false, "timestamp": 1796221461490,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.217.39", "oif": "ether9", "macaddr": "15:72:c7:aa:55:35",
+    "state": "failed", "remote": false, "timestamp": 1796221461490, "active": true},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.204.127",
+    "oif": "loopback", "macaddr": "52:fa:8e:67:11:1c", "state": "failed", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "253.33.141.37", "oif": "br0v0010_IOT",
+    "macaddr": "31:22:95:ef:93:6e", "state": "permanent", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.83", "oif": "bridge", "macaddr": "54:b4:72:41:0f:17",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490, "active": true},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.145",
+    "oif": "bridge", "macaddr": "e0:86:b7:7f:29:74", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "253.33.141.38", "oif": "br0v0010_IOT",
+    "macaddr": "2d:db:cb:c0:05:f7", "state": "permanent", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.135", "oif": "bridge", "macaddr": "7a:0d:e0:eb:28:81",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490, "active": true},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.133",
+    "oif": "bridge", "macaddr": "bc:d8:7c:20:bb:48", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.149", "oif": "bridge",
+    "macaddr": "39:e4:17:d8:99:ab", "state": "permanent", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.153", "oif": "bridge", "macaddr": "95:06:ad:58:a1:42",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490, "active": true},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.148",
+    "oif": "bridge", "macaddr": "ac:f7:46:8e:4e:5b", "state": "permanent", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:19bf:e32:a03c:3a84",
+    "oif": "bridge", "macaddr": "2a:e3:63:c0:5a:1d", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.150", "oif": "bridge",
+    "macaddr": "fa:69:73:3d:be:5e", "state": "permanent", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.188", "oif": "bridge", "macaddr": "f5:97:b2:86:a4:ff",
+    "state": "permanent", "remote": false, "timestamp": 1796221461490, "active": true},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "37.112.78.200",
+    "oif": "br0v0500_MGMT", "macaddr": "91:19:88:f8:1a:01", "state": "reachable",
+    "remote": false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "37.112.78.197", "oif": "br0v0500_MGMT",
+    "macaddr": "c2:10:b3:35:18:1a", "state": "reachable", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.210.152", "oif": "bridge", "macaddr": "fa:49:7a:c9:69:a2",
+    "state": "reachable", "remote": false, "timestamp": 1796221461490, "active": true},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "bridge", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "br0v0500_MGMT", "macaddr": "91:19:88:f8:1a:01", "state": "reachable",
+    "remote": false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:77cb:60c8:9e3b:e54e",
+    "oif": "br0v0500_MGMT", "macaddr": "f0:0f:8c:04:00:09", "state": "reachable",
+    "remote": false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:edef:23e3:7140:a6d7",
+    "oif": "bridge", "macaddr": "4a:90:d5:e1:2a:81", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:284:e88b:58aa:2fa9",
+    "oif": "bridge", "macaddr": "95:06:ad:58:a1:42", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:9683:d00d:8458:52a6",
+    "oif": "br0v0500_MGMT", "macaddr": "5a:6e:6b:3c:bc:0e", "state": "reachable",
+    "remote": false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:501f:2868:703a:70be",
+    "oif": "br0v0500_MGMT", "macaddr": "d2:83:e4:7b:35:89", "state": "reachable",
+    "remote": false, "timestamp": 1796221461490, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "37.112.210.164", "oif": "bridge",
+    "macaddr": "2a:e3:63:c0:5a:1d", "state": "permanent", "remote": false, "timestamp":
+    1796221461490, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:8c6f:5e4c:3376:64fd", "oif": "bridge", "macaddr":
+    "f5:97:b2:86:a4:ff", "state": "reachable", "remote": false, "timestamp": 1796221461490,
+    "active": true}]'
+- command: arpnd summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "arpNdEntriesCnt": 55, "uniqueArpEntriesCnt":
+    36, "uniqueOifCnt": 6, "arpEntriesCnt": 19, "v6NDEntriesCnt": 36, "v6NDGlobalEntriesCnt":
+    0, "v6NDLLAEntriesCnt": 36, "remoteV4EntriesCnt": 0, "staticV4EntriesCnt": 12,
+    "remoteV6EntriesCnt": 0, "staticV6EntriesCnt": 0, "failedEntriesCnt": 3, "failedV4EntriesCnt":
+    3, "failedV6EntriesCnt": 0}}'
+- command: arpnd unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: arpnd unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd unique routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com", "numRows": 20}, {"hostname":
+    "desktop-21.stone.info", "numRows": 35}]'
+- command: arpnd unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: arpnd show --address="37.112.78.197" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd show routeros filter
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "ipAddress":
+    "37.112.78.197", "oif": "br0v0500_MGMT", "macaddr": "c2:10:b3:35:18:1a", "state":
+    "reachable", "remote": false, "timestamp": 1796221461490}]'
+- command: arpnd show --prefix="37.112.78.0/24" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd show routeros filter
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "37.112.78.195", "oif": "BR0V0500-OOB", "macaddr": "2c:05:b1:a8:dc:2b", "state":
+    "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ipAddress": "37.112.78.200", "oif": "br0v0500_MGMT",
+    "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote": false, "timestamp":
+    1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.78.197", "oif": "br0v0500_MGMT", "macaddr": "c2:10:b3:35:18:1a",
+    "state": "reachable", "remote": false, "timestamp": 1796221461490}]'
+- command: arpnd show --macaddr="91:19:88:f8:1a:01" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: arpnd show routeros filter
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "oif": "bridge", "macaddr": "91:19:88:f8:1a:01",
+    "state": "reachable", "remote": false, "timestamp": 1796221461359}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "BR0V0500-OOB", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461359}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "37.112.78.200", "oif": "br0v0500_MGMT", "macaddr": "91:19:88:f8:1a:01",
+    "state": "reachable", "remote": false, "timestamp": 1796221461490}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab",
+    "oif": "bridge", "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote":
+    false, "timestamp": 1796221461490}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "oif": "br0v0500_MGMT",
+    "macaddr": "91:19:88:f8:1a:01", "state": "reachable", "remote": false, "timestamp":
+    1796221461490}]'

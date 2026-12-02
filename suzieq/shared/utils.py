@@ -9,7 +9,8 @@ import re
 import sys
 from datetime import datetime
 from importlib.util import find_spec
-from ipaddress import ip_network
+from ipaddress import ip_address, ip_interface, ip_network
+from collections import namedtuple
 from itertools import groupby
 from logging.handlers import RotatingFileHandler
 from os import getenv
@@ -44,7 +45,7 @@ SUPPORTED_ENGINES = ['pandas', 'rest']
 DATA_FORMATS = ["text", "json", "csv", "markdown"]
 
 
-PollerTransport = Literal['ssh', 'https']
+PollerTransport = Literal['ssh', 'http', 'https']
 
 
 def validate_sq_config(cfg):
@@ -547,6 +548,168 @@ def get_timestamp_from_junos_time(in_data: Union[str, Dict[str, str]],
     return int(secs * conversion_unit)
 
 
+_ROUTEROS_DURATION_UNITS = {
+    'w': 604800, 'd': 86400, 'h': 3600, 'm': 60, 's': 1,
+    'ms': 0.001, 'us': 0.000001}
+
+
+def parse_routeros_duration(duration: str) -> float:
+    """Convert a RouterOS duration such as '9w3m53s' or '1d2h3m4s500ms'
+    into seconds. Raises ValueError on anything it cannot fully parse, so
+    that a format change on the device is noticed instead of silently
+    producing a zero.
+    """
+    duration = duration.strip()
+    # RouterOS prints durations < 1 day as HH:MM:SS in some places
+    hms = re.fullmatch(r'(\d+):(\d{2}):(\d{2})', duration)
+    if hms:
+        hrs, mins, secs = (int(x) for x in hms.groups())
+        return float(hrs * 3600 + mins * 60 + secs)
+    parts = re.findall(r'(\d+(?:\.\d+)?)(ms|us|[wdhms])', duration)
+    if not parts or ''.join(n + u for n, u in parts) != duration:
+        raise ValueError(f'Unparseable RouterOS duration: {duration!r}')
+    return float(sum(float(n) * _ROUTEROS_DURATION_UNITS[u]
+                     for n, u in parts))
+
+
+def routeros_seconds(duration: str,
+                     default: Optional[int] = 0) -> Optional[int]:
+    """Like parse_routeros_duration, but returns whole seconds and
+    `default` for values that cannot be parsed"""
+    try:
+        return int(parse_routeros_duration(duration))
+    except (ValueError, AttributeError, TypeError):
+        return default
+
+
+def routeros_int(val, default: int = 0) -> int:
+    """RouterOS REST value (always a string) to int, `default` if it is
+    missing, empty or not a number"""
+    try:
+        return int(val)
+    except (ValueError, TypeError):
+        return default
+
+
+def routeros_bool(val, default: bool = False) -> bool:
+    """RouterOS REST booleans are the strings 'true' and 'false'"""
+    if val is None or val == '':
+        return default
+    return str(val).strip().lower() == 'true'
+
+
+def routeros_ospf_split(processed_data: list) -> tuple:
+    """Split merged RouterOS OSPF records by origin command, using the
+    scratch fields that only that endpoint provides.
+
+    Returns (interfaces, instances, areas, neighbors).
+    """
+    ifs, insts, areas, nbrs = [], [], [], []
+    for ent in processed_data:
+        if ent.get('_areaId'):
+            areas.append(ent)
+        elif ent.get('_iver'):
+            insts.append(ent)
+        elif ent.get('_ntype') or ent.get('_addr'):
+            ifs.append(ent)
+        else:
+            nbrs.append(ent)
+    return ifs, insts, areas, nbrs
+
+
+def routeros_ospf_lookup(insts: list, areas: list,
+                         ids: Optional[Dict[str, str]] = None) -> tuple:
+    """Return the (inst_info, area_id) resolvers for RouterOS OSPF data.
+
+    inst_info(name) -> (vrf, routerId); with a single instance the name
+    need not match (interface/neighbor records may have no instance field).
+    The instance router-id may be the name of a /routing/id entry, which
+    `ids` (name -> id) resolves.
+    area_id(name, inst) -> dotted area id.
+    """
+    ids = ids or {}
+
+    def inst_info(name):
+        cand = [i for i in insts if i.get('_iname') == name]
+        if not cand and len(insts) == 1:
+            cand = insts
+        if not cand:
+            return 'default', ''
+        vrf = cand[0].get('_ivrf') or 'main'
+        rid = cand[0].get('routerId', '')
+        return ('default' if vrf == 'main' else vrf, ids.get(rid, rid))
+
+    def area_id(name, inst=''):
+        for ar in areas:
+            if ar.get('_aname') == name and (
+                    not inst or not ar.get('_ainst') or
+                    ar.get('_ainst') == inst):
+                return ar['_areaId']
+        return '0.0.0.0' if name in ('backbone', '') else name
+    return inst_info, area_id
+
+
+RouterosOspf = namedtuple('RouterosOspf', [
+    'ifs', 'nbrs', 'inst_info', 'area_id', 'inst_of', 'nbr_if'])
+
+
+def routeros_ospf_context(processed_data: list) -> RouterosOspf:
+    """Digest the merged records of the RouterOS ospf commands (instance,
+    area, interface, neighbor, ip/address and routing/id).
+
+    OSPFv3 (instance version 3) interfaces and neighbors are dropped: like
+    for the other NOS, the ospf tables only describe OSPFv2.
+    nbr_if(nbr) returns (ifname, local address/len) of the interface a
+    neighbor sits on: from the 'addr%ifname' suffix (v3), otherwise the
+    interface whose subnet contains the neighbor address.
+    """
+    ids, addrs, rest = {}, [], []
+    for ent in processed_data:
+        if '_ridname' in ent:
+            ids[ent['_ridname']] = ent.get('_rid') or ent.get('_rdid', '')
+        elif '_ipif' in ent:
+            addrs.append(ent)
+        else:
+            rest.append(ent)
+    ifs, insts, areas, nbrs = routeros_ospf_split(rest)
+    inst_info, area_id = routeros_ospf_lookup(insts, areas, ids)
+    v3_insts = {i.get('_iname') for i in insts if i.get('_iver') == '3'}
+
+    def inst_of(ent):
+        """Instance name; interface records have none, so use the area's"""
+        inst = ent.get('_inst')
+        if not inst:
+            inst = next((a.get('_ainst') for a in areas
+                         if a.get('_aname') == ent.get('_area')
+                         and a.get('_ainst')), '')
+        if not inst and len(insts) == 1:
+            inst = insts[0].get('_iname', '')
+        return inst
+
+    ifs = [e for e in ifs if inst_of(e) not in v3_insts]
+    nbrs = [e for e in nbrs if inst_of(e) not in v3_insts]
+
+    def nbr_if(nbr):
+        naddr, _, ifname = nbr.get('peerIP', '').partition('%')
+        if ifname:
+            return ifname, ''
+        try:
+            nip = ip_address(naddr)
+        except ValueError:
+            return '', ''
+        for oif in ifs:
+            laddr, _, oifname = oif['_addr'].partition('%')
+            for rec in addrs:
+                ipaddr, _, plen = rec['_ipaddr'].partition('/')
+                if (ipaddr != laddr or rec['_ipif'] != oifname
+                        or not plen.isdigit()):
+                    continue
+                if nip in ip_interface(rec['_ipaddr']).network:
+                    return oifname, f'{ipaddr}/{plen}'
+        return '', ''
+    return RouterosOspf(ifs, nbrs, inst_info, area_id, inst_of, nbr_if)
+
+
 def convert_macaddr_format_to_colon(macaddr: str) -> str:
     """Convert various macaddr forms to standard ':' format, lowecase
 
@@ -905,7 +1068,7 @@ def known_devtypes() -> list:
     """Returns the list of known dev types"""
     return (['cumulus', 'eos', 'iosxe', 'iosxr', 'ios', 'junos-mx',
              'junos-qfx', 'junos-qfx10k', 'junos-ex', 'junos-es', 'junos-evo',
-             'linux', 'nxos', 'sonic', 'panos'])
+             'linux', 'nxos', 'sonic', 'panos', 'routeros'])
 
 
 def humanize_timestamp(field: pd.Series, tz=None) -> pd.Series:

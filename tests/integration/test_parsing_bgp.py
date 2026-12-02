@@ -51,7 +51,8 @@ def _validate_estd_bgp_data(df: pd.DataFrame):
 def _validate_notestd_bgp_data(df: pd.DataFrame):
     '''Validate the fields in established sessions'''
     assert(
-        df.query('~os.isin(["junos", "iosxe", "ios"])').keepaliveTime != 0) \
+        df.query('~os.isin(["junos", "iosxe", "ios", "routeros"])')
+        .keepaliveTime != 0) \
         .all()
 
 

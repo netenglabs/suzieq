@@ -1,0 +1,330 @@
+description: 'Testing verbs for sqPoller: show summarize unique'
+tests:
+- command: sqPoller show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "service":
+    "bgp", "statusStr": "OK", "gatherTime": [1.0, 1.0, 1.0], "totalTime": [52.0, 52.0,
+    52.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [1.0, 1.0, 1.0], "nodeQsize": [1.0,
+    1.0, 1.0], "rxBytes": [3435.0, 3435.0, 3435.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221611960}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "bgp", "statusStr": "OK", "gatherTime": [52.0, 52.0, 52.0], "totalTime":
+    [88.0, 88.0, 88.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [2.0, 2.0, 2.0], "nodeQsize":
+    [1.0, 1.0, 1.0], "rxBytes": [1547.0, 1547.0, 1547.0], "pollExcdPeriodCount": 0,
+    "timestamp": 1796221611996}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "ospfNbr", "statusStr": "OK", "gatherTime": [88.0, 88.0, 88.0], "totalTime":
+    [105.0, 105.0, 105.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [3.0, 3.0, 3.0],
+    "nodeQsize": [2.0, 2.0, 2.0], "rxBytes": [4797.0, 4797.0, 4797.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612013}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "ospfNbr", "statusStr": "OK", "gatherTime": [105.0, 105.0, 105.0],
+    "totalTime": [122.0, 122.0, 122.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [4.0,
+    4.0, 4.0], "nodeQsize": [2.0, 2.0, 2.0], "rxBytes": [1904.0, 1904.0, 1904.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612030}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "service": "mlag", "statusStr": "OK", "gatherTime":
+    [123.0, 123.0, 123.0], "totalTime": [142.0, 142.0, 142.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [5.0, 5.0, 5.0], "nodeQsize": [3.0, 3.0, 3.0], "rxBytes": [3196.0,
+    3196.0, 3196.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612050}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "service": "mlag", "statusStr":
+    "OK", "gatherTime": [142.0, 142.0, 142.0], "totalTime": [162.0, 162.0, 162.0],
+    "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [6.0, 6.0, 6.0], "nodeQsize": [3.0, 3.0,
+    3.0], "rxBytes": [3661.0, 3661.0, 3661.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612070}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "vlan", "statusStr": "OK", "gatherTime": [162.0, 162.0, 162.0], "totalTime":
+    [173.0, 173.0, 173.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [8.0, 8.0, 8.0],
+    "nodeQsize": [4.0, 4.0, 4.0], "rxBytes": [5988.0, 5988.0, 5988.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612081}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "vlan", "statusStr": "OK", "gatherTime": [173.0, 173.0, 173.0], "totalTime":
+    [183.0, 183.0, 183.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [10.0, 10.0, 10.0],
+    "nodeQsize": [4.0, 4.0, 4.0], "rxBytes": [3599.0, 3599.0, 3599.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612091}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "evpnVni", "statusStr": "OK", "gatherTime": [182.0, 182.0, 182.0],
+    "totalTime": [200.0, 200.0, 200.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [11.0,
+    11.0, 11.0], "nodeQsize": [5.0, 5.0, 5.0], "rxBytes": [29658.0, 29658.0, 29658.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612109}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "service": "evpnVni", "statusStr": "OK",
+    "gatherTime": [200.0, 200.0, 200.0], "totalTime": [217.0, 217.0, 217.0], "svcQsize":
+    [0.0, 0.0, 0.0], "wrQsize": [12.0, 12.0, 12.0], "nodeQsize": [5.0, 5.0, 5.0],
+    "rxBytes": [12377.0, 12377.0, 12377.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612126}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "inventory", "statusStr": "OK", "gatherTime": [217.0, 217.0, 217.0],
+    "totalTime": [230.0, 230.0, 230.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [14.0,
+    14.0, 14.0], "nodeQsize": [6.0, 6.0, 6.0], "rxBytes": [5550.0, 5550.0, 5550.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612139}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "service": "inventory", "statusStr":
+    "OK", "gatherTime": [230.0, 230.0, 230.0], "totalTime": [242.0, 242.0, 242.0],
+    "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [16.0, 16.0, 16.0], "nodeQsize": [6.0,
+    6.0, 6.0], "rxBytes": [15542.0, 15542.0, 15542.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612151}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "lldp", "statusStr": "OK", "gatherTime": [242.0, 242.0, 242.0], "totalTime":
+    [254.0, 254.0, 254.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [18.0, 18.0, 18.0],
+    "nodeQsize": [7.0, 7.0, 7.0], "rxBytes": [1399.0, 1399.0, 1399.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612163}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "lldp", "statusStr": "OK", "gatherTime": [254.0, 254.0, 254.0], "totalTime":
+    [265.0, 265.0, 265.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [20.0, 20.0, 20.0],
+    "nodeQsize": [7.0, 7.0, 7.0], "rxBytes": [2779.0, 2779.0, 2779.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612174}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "macs", "statusStr": "OK", "gatherTime": [265.0, 265.0, 265.0], "totalTime":
+    [281.0, 281.0, 281.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [22.0, 22.0, 22.0],
+    "nodeQsize": [8.0, 8.0, 8.0], "rxBytes": [9355.0, 9355.0, 9355.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612190}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "macs", "statusStr": "OK", "gatherTime": [281.0, 281.0, 281.0], "totalTime":
+    [299.0, 299.0, 299.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [24.0, 24.0, 24.0],
+    "nodeQsize": [8.0, 8.0, 8.0], "rxBytes": [18087.0, 18087.0, 18087.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612208}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "ospfIf", "statusStr": "OK", "gatherTime": [300.0, 300.0, 300.0], "totalTime":
+    [319.0, 319.0, 319.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [26.0, 26.0, 26.0],
+    "nodeQsize": [10.0, 10.0, 10.0], "rxBytes": [4797.0, 4797.0, 4797.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612228}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "ospfIf", "statusStr": "OK", "gatherTime": [319.0, 319.0, 319.0], "totalTime":
+    [338.0, 338.0, 338.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [27.0, 27.0, 27.0],
+    "nodeQsize": [10.0, 10.0, 10.0], "rxBytes": [1904.0, 1904.0, 1904.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612247}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "routes", "statusStr": "OK", "gatherTime": [338.0, 338.0, 338.0], "totalTime":
+    [362.0, 362.0, 362.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [29.0, 29.0, 29.0],
+    "nodeQsize": [11.0, 11.0, 11.0], "rxBytes": [11747.0, 11747.0, 11747.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612271}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "routes", "statusStr": "OK", "gatherTime": [362.0, 362.0, 362.0], "totalTime":
+    [380.0, 380.0, 380.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [31.0, 31.0, 31.0],
+    "nodeQsize": [11.0, 11.0, 11.0], "rxBytes": [1993.0, 1993.0, 1993.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612289}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "arpnd", "statusStr": "OK", "gatherTime": [380.0, 380.0, 380.0], "totalTime":
+    [393.0, 393.0, 393.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [33.0, 33.0, 33.0],
+    "nodeQsize": [12.0, 12.0, 12.0], "rxBytes": [8091.0, 8091.0, 8091.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612302}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "arpnd", "statusStr": "OK", "gatherTime": [393.0, 393.0, 393.0], "totalTime":
+    [405.0, 405.0, 405.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [35.0, 35.0, 35.0],
+    "nodeQsize": [12.0, 12.0, 12.0], "rxBytes": [3542.0, 3542.0, 3542.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612314}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "interfaces", "statusStr": "OK", "gatherTime": [405.0, 405.0, 405.0],
+    "totalTime": [436.0, 436.0, 436.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [37.0,
+    37.0, 37.0], "nodeQsize": [13.0, 13.0, 13.0], "rxBytes": [61476.0, 61476.0, 61476.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612345}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "service": "interfaces", "statusStr": "OK",
+    "gatherTime": [436.0, 436.0, 436.0], "totalTime": [465.0, 465.0, 465.0], "svcQsize":
+    [0.0, 0.0, 0.0], "wrQsize": [39.0, 39.0, 39.0], "nodeQsize": [13.0, 13.0, 13.0],
+    "rxBytes": [46152.0, 46152.0, 46152.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612374}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "device", "statusStr": "OK", "gatherTime": [465.0, 465.0, 465.0], "totalTime":
+    [480.0, 480.0, 480.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [41.0, 41.0, 41.0],
+    "nodeQsize": [14.0, 14.0, 14.0], "rxBytes": [1194.0, 1194.0, 1194.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612389}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "device", "statusStr": "OK", "gatherTime": [480.0, 480.0, 480.0], "totalTime":
+    [494.0, 494.0, 494.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [43.0, 43.0, 43.0],
+    "nodeQsize": [14.0, 14.0, 14.0], "rxBytes": [1174.0, 1174.0, 1174.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612403}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "time", "statusStr": "OK", "gatherTime": [494.0, 494.0, 494.0], "totalTime":
+    [505.0, 505.0, 505.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [45.0, 45.0, 45.0],
+    "nodeQsize": [15.0, 15.0, 15.0], "rxBytes": [864.0, 864.0, 864.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612414}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "time", "statusStr": "OK", "gatherTime": [505.0, 505.0, 505.0], "totalTime":
+    [516.0, 516.0, 516.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [47.0, 47.0, 47.0],
+    "nodeQsize": [15.0, 15.0, 15.0], "rxBytes": [768.0, 768.0, 768.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612425}]'
+- command: sqPoller show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller show routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: sqPoller show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller show routeros all
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "service":
+    "bgp", "statusStr": "OK", "gatherTime": [1.0, 1.0, 1.0], "totalTime": [52.0, 52.0,
+    52.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [1.0, 1.0, 1.0], "nodeQsize": [1.0,
+    1.0, 1.0], "rxBytes": [3435.0, 3435.0, 3435.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221611960, "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "bgp", "statusStr": "OK", "gatherTime": [52.0, 52.0, 52.0], "totalTime":
+    [88.0, 88.0, 88.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [2.0, 2.0, 2.0], "nodeQsize":
+    [1.0, 1.0, 1.0], "rxBytes": [1547.0, 1547.0, 1547.0], "pollExcdPeriodCount": 0,
+    "timestamp": 1796221611996, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "ospfNbr", "statusStr": "OK", "gatherTime":
+    [88.0, 88.0, 88.0], "totalTime": [105.0, 105.0, 105.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [3.0, 3.0, 3.0], "nodeQsize": [2.0, 2.0, 2.0], "rxBytes": [4797.0,
+    4797.0, 4797.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612013, "version":
+    "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "service":
+    "ospfNbr", "statusStr": "OK", "gatherTime": [105.0, 105.0, 105.0], "totalTime":
+    [122.0, 122.0, 122.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [4.0, 4.0, 4.0],
+    "nodeQsize": [2.0, 2.0, 2.0], "rxBytes": [1904.0, 1904.0, 1904.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612030, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "mlag", "statusStr": "OK", "gatherTime": [123.0,
+    123.0, 123.0], "totalTime": [142.0, 142.0, 142.0], "svcQsize": [1.0, 1.0, 1.0],
+    "wrQsize": [5.0, 5.0, 5.0], "nodeQsize": [3.0, 3.0, 3.0], "rxBytes": [3196.0,
+    3196.0, 3196.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612050, "version":
+    "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "service":
+    "mlag", "statusStr": "OK", "gatherTime": [142.0, 142.0, 142.0], "totalTime": [162.0,
+    162.0, 162.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [6.0, 6.0, 6.0], "nodeQsize":
+    [3.0, 3.0, 3.0], "rxBytes": [3661.0, 3661.0, 3661.0], "pollExcdPeriodCount": 0,
+    "timestamp": 1796221612070, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "vlan", "statusStr": "OK", "gatherTime": [162.0,
+    162.0, 162.0], "totalTime": [173.0, 173.0, 173.0], "svcQsize": [1.0, 1.0, 1.0],
+    "wrQsize": [8.0, 8.0, 8.0], "nodeQsize": [4.0, 4.0, 4.0], "rxBytes": [5988.0,
+    5988.0, 5988.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612081, "version":
+    "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "service":
+    "vlan", "statusStr": "OK", "gatherTime": [173.0, 173.0, 173.0], "totalTime": [183.0,
+    183.0, 183.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [10.0, 10.0, 10.0], "nodeQsize":
+    [4.0, 4.0, 4.0], "rxBytes": [3599.0, 3599.0, 3599.0], "pollExcdPeriodCount": 0,
+    "timestamp": 1796221612091, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "service": "evpnVni", "statusStr": "OK", "gatherTime":
+    [182.0, 182.0, 182.0], "totalTime": [200.0, 200.0, 200.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [11.0, 11.0, 11.0], "nodeQsize": [5.0, 5.0, 5.0], "rxBytes":
+    [29658.0, 29658.0, 29658.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612109,
+    "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "evpnVni", "statusStr": "OK", "gatherTime": [200.0, 200.0, 200.0],
+    "totalTime": [217.0, 217.0, 217.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [12.0,
+    12.0, 12.0], "nodeQsize": [5.0, 5.0, 5.0], "rxBytes": [12377.0, 12377.0, 12377.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612126, "version": "0.25.0", "status":
+    200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "service": "inventory", "statusStr":
+    "OK", "gatherTime": [217.0, 217.0, 217.0], "totalTime": [230.0, 230.0, 230.0],
+    "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [14.0, 14.0, 14.0], "nodeQsize": [6.0,
+    6.0, 6.0], "rxBytes": [5550.0, 5550.0, 5550.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612139, "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "inventory", "statusStr": "OK", "gatherTime": [230.0, 230.0, 230.0],
+    "totalTime": [242.0, 242.0, 242.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [16.0,
+    16.0, 16.0], "nodeQsize": [6.0, 6.0, 6.0], "rxBytes": [15542.0, 15542.0, 15542.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612151, "version": "0.25.0", "status":
+    200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "service": "lldp", "statusStr":
+    "OK", "gatherTime": [242.0, 242.0, 242.0], "totalTime": [254.0, 254.0, 254.0],
+    "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [18.0, 18.0, 18.0], "nodeQsize": [7.0,
+    7.0, 7.0], "rxBytes": [1399.0, 1399.0, 1399.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612163, "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "lldp", "statusStr": "OK", "gatherTime": [254.0, 254.0, 254.0], "totalTime":
+    [265.0, 265.0, 265.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [20.0, 20.0, 20.0],
+    "nodeQsize": [7.0, 7.0, 7.0], "rxBytes": [2779.0, 2779.0, 2779.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612174, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "macs", "statusStr": "OK", "gatherTime": [265.0,
+    265.0, 265.0], "totalTime": [281.0, 281.0, 281.0], "svcQsize": [1.0, 1.0, 1.0],
+    "wrQsize": [22.0, 22.0, 22.0], "nodeQsize": [8.0, 8.0, 8.0], "rxBytes": [9355.0,
+    9355.0, 9355.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612190, "version":
+    "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "service":
+    "macs", "statusStr": "OK", "gatherTime": [281.0, 281.0, 281.0], "totalTime": [299.0,
+    299.0, 299.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [24.0, 24.0, 24.0], "nodeQsize":
+    [8.0, 8.0, 8.0], "rxBytes": [18087.0, 18087.0, 18087.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612208, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "ospfIf", "statusStr": "OK", "gatherTime":
+    [300.0, 300.0, 300.0], "totalTime": [319.0, 319.0, 319.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [26.0, 26.0, 26.0], "nodeQsize": [10.0, 10.0, 10.0], "rxBytes":
+    [4797.0, 4797.0, 4797.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612228,
+    "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "ospfIf", "statusStr": "OK", "gatherTime": [319.0, 319.0, 319.0], "totalTime":
+    [338.0, 338.0, 338.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [27.0, 27.0, 27.0],
+    "nodeQsize": [10.0, 10.0, 10.0], "rxBytes": [1904.0, 1904.0, 1904.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612247, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "routes", "statusStr": "OK", "gatherTime":
+    [338.0, 338.0, 338.0], "totalTime": [362.0, 362.0, 362.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [29.0, 29.0, 29.0], "nodeQsize": [11.0, 11.0, 11.0], "rxBytes":
+    [11747.0, 11747.0, 11747.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612271,
+    "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "routes", "statusStr": "OK", "gatherTime": [362.0, 362.0, 362.0], "totalTime":
+    [380.0, 380.0, 380.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [31.0, 31.0, 31.0],
+    "nodeQsize": [11.0, 11.0, 11.0], "rxBytes": [1993.0, 1993.0, 1993.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612289, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "arpnd", "statusStr": "OK", "gatherTime":
+    [380.0, 380.0, 380.0], "totalTime": [393.0, 393.0, 393.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [33.0, 33.0, 33.0], "nodeQsize": [12.0, 12.0, 12.0], "rxBytes":
+    [8091.0, 8091.0, 8091.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612302,
+    "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "service": "arpnd", "statusStr": "OK", "gatherTime": [393.0, 393.0, 393.0], "totalTime":
+    [405.0, 405.0, 405.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [35.0, 35.0, 35.0],
+    "nodeQsize": [12.0, 12.0, 12.0], "rxBytes": [3542.0, 3542.0, 3542.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612314, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "service": "interfaces", "statusStr": "OK", "gatherTime":
+    [405.0, 405.0, 405.0], "totalTime": [436.0, 436.0, 436.0], "svcQsize": [1.0, 1.0,
+    1.0], "wrQsize": [37.0, 37.0, 37.0], "nodeQsize": [13.0, 13.0, 13.0], "rxBytes":
+    [61476.0, 61476.0, 61476.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612345,
+    "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "interfaces", "statusStr": "OK", "gatherTime": [436.0, 436.0, 436.0],
+    "totalTime": [465.0, 465.0, 465.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [39.0,
+    39.0, 39.0], "nodeQsize": [13.0, 13.0, 13.0], "rxBytes": [46152.0, 46152.0, 46152.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612374, "version": "0.25.0", "status":
+    200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "service": "device", "statusStr":
+    "OK", "gatherTime": [465.0, 465.0, 465.0], "totalTime": [480.0, 480.0, 480.0],
+    "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [41.0, 41.0, 41.0], "nodeQsize": [14.0,
+    14.0, 14.0], "rxBytes": [1194.0, 1194.0, 1194.0], "pollExcdPeriodCount": 0, "timestamp":
+    1796221612389, "version": "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "device", "statusStr": "OK", "gatherTime": [480.0, 480.0, 480.0], "totalTime":
+    [494.0, 494.0, 494.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [43.0, 43.0, 43.0],
+    "nodeQsize": [14.0, 14.0, 14.0], "rxBytes": [1174.0, 1174.0, 1174.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612403, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "service": "time", "statusStr": "OK", "gatherTime": [494.0,
+    494.0, 494.0], "totalTime": [505.0, 505.0, 505.0], "svcQsize": [1.0, 1.0, 1.0],
+    "wrQsize": [45.0, 45.0, 45.0], "nodeQsize": [15.0, 15.0, 15.0], "rxBytes": [864.0,
+    864.0, 864.0], "pollExcdPeriodCount": 0, "timestamp": 1796221612414, "version":
+    "0.25.0", "status": 200, "nodesPolledCnt": 1, "nodesFailedCnt": 0, "active": true},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "service":
+    "time", "statusStr": "OK", "gatherTime": [505.0, 505.0, 505.0], "totalTime": [516.0,
+    516.0, 516.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [47.0, 47.0, 47.0], "nodeQsize":
+    [15.0, 15.0, 15.0], "rxBytes": [768.0, 768.0, 768.0], "pollExcdPeriodCount": 0,
+    "timestamp": 1796221612425, "version": "0.25.0", "status": 200, "nodesPolledCnt":
+    1, "nodesFailedCnt": 0, "active": true}]'
+- command: sqPoller summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "entriesCnt": 28, "service": 14, "status":
+    {"200": 28}, "pollExcdPeriodStat": [0, 0, 0.0]}}'
+- command: sqPoller unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: sqPoller unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller unique routeros
+  output: '[{"hostname": "desktop-21.stone.info", "numRows": 14}, {"hostname": "email-53.allen-mendoza.com",
+    "numRows": 14}]'
+- command: sqPoller unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: sqPoller show --status=fail --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller show routeros
+  output: '[]'
+- command: sqPoller show --service=interfaces --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: sqPoller show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "service":
+    "interfaces", "statusStr": "OK", "gatherTime": [405.0, 405.0, 405.0], "totalTime":
+    [436.0, 436.0, 436.0], "svcQsize": [1.0, 1.0, 1.0], "wrQsize": [37.0, 37.0, 37.0],
+    "nodeQsize": [13.0, 13.0, 13.0], "rxBytes": [61476.0, 61476.0, 61476.0], "pollExcdPeriodCount":
+    0, "timestamp": 1796221612345}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "service": "interfaces", "statusStr": "OK", "gatherTime": [436.0, 436.0, 436.0],
+    "totalTime": [465.0, 465.0, 465.0], "svcQsize": [0.0, 0.0, 0.0], "wrQsize": [39.0,
+    39.0, 39.0], "nodeQsize": [13.0, 13.0, 13.0], "rxBytes": [46152.0, 46152.0, 46152.0],
+    "pollExcdPeriodCount": 0, "timestamp": 1796221612374}]'

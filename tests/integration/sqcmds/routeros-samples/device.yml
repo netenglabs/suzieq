@@ -1,0 +1,71 @@
+description: 'Testing verbs for device: show summarize unique'
+tests:
+- command: device show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "model":
+    "CRS328-24P-4S+", "version": "7.15.2", "vendor": "MikroTik", "serialNumber": "SN0000000002",
+    "status": "alive", "address": "37.112.78.197", "bootupTimestamp": 1790731023.0,
+    "timestamp": 1796221461561}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "model": "RB3011UiAS", "version": "7.20", "vendor": "MikroTik", "serialNumber":
+    "SN0000000001", "status": "alive", "address": "37.112.210.139", "bootupTimestamp":
+    1790730952.0, "timestamp": 1796221461670}]'
+- command: device show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"}]'
+- command: device show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "model":
+    "CRS328-24P-4S+", "version": "7.15.2", "vendor": "MikroTik", "serialNumber": "SN0000000002",
+    "status": "alive", "address": "37.112.78.197", "bootupTimestamp": 1790731023.0,
+    "timestamp": 1796221461561, "architecture": "arm", "memory": 512, "reason": "",
+    "uptime": 5490438561, "os": "routeros", "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "model": "RB3011UiAS", "version": "7.20",
+    "vendor": "MikroTik", "serialNumber": "SN0000000001", "status": "alive", "address":
+    "37.112.210.139", "bootupTimestamp": 1790730952.0, "timestamp": 1796221461670,
+    "architecture": "arm", "memory": 1024, "reason": "", "uptime": 5490509670, "os":
+    "routeros", "active": true}]'
+- command: device summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "downDeviceCnt": 0, "unpolledDeviceCnt":
+    0, "vendorCnt": {"MikroTik": 2}, "modelCnt": {"CRS328-24P-4S+": 1, "RB3011UiAS":
+    1}, "archCnt": {"arm": 2}, "versionCnt": {"7.15.2": 1, "7.20": 1}, "upTimeStat":
+    [5490438561, 5490509670, 5490474115]}}'
+- command: device unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device unique routeros
+  output: '[{"model": "CRS328-24P-4S+"}, {"model": "RB3011UiAS"}]'
+- command: device unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device unique routeros
+  output: '[{"model": "CRS328-24P-4S+", "numRows": 1}, {"model": "RB3011UiAS", "numRows":
+    1}]'
+- command: device unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: device show --hostname=desktop-21.stone.info --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "model":
+    "RB3011UiAS", "version": "7.20", "vendor": "MikroTik", "serialNumber": "SN0000000001",
+    "status": "alive", "address": "37.112.210.139", "bootupTimestamp": 1790730952.0,
+    "timestamp": 1796221461670}]'
+- command: device show --address='37.112.78.197' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "model":
+    "CRS328-24P-4S+", "version": "7.15.2", "vendor": "MikroTik", "serialNumber": "SN0000000002",
+    "status": "alive", "address": "37.112.78.197", "bootupTimestamp": 1790731023.0,
+    "timestamp": 1796221461561}]'
+- command: device unique --columns=model --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device unique routeros
+  output: '[{"model": "CRS328-24P-4S+"}, {"model": "RB3011UiAS"}]'
+- command: device unique --columns=version --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: device unique routeros
+  output: '[{"version": "7.15.2"}, {"version": "7.20"}]'

@@ -1,0 +1,903 @@
+description: 'Testing verbs for mac: show summarize unique'
+tests:
+- command: mac show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan":
+    1, "macaddr": "8f:4f:0f:38:88:a8", "oif": "ether2", "remoteVtepIp": "", "bd":
+    "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "91:19:88:f8:1a:01",
+    "oif": "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "30:1f:21:dd:a2:b1", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "87:2f:e6:37:a0:84",
+    "oif": "sfp-sfpplus2", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "fa:49:7a:c9:69:a2", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "39:e4:17:d8:99:ab",
+    "oif": "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "dc:13:58:4b:5e:bc", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "71:73:83:97:b4:7f",
+    "oif": "ether17", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "07:2b:89:c1:1e:37", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "fa:69:73:3d:be:5e",
+    "oif": "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "ac:f7:46:8e:4e:5b", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "e0:86:b7:7f:29:74",
+    "oif": "sfp-sfpplus1", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "4f:77:99:d8:6a:7f", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "e2:5d:b7:30:8e:b0",
+    "oif": "sfp-sfpplus3", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "2a:e3:63:c0:5a:1d", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "95:06:ad:58:a1:42",
+    "oif": "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "f4:7e:56:b4:97:e6", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "54:4d:7a:83:71:59",
+    "oif": "sfp-sfpplus3", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "84:77:1d:5f:8a:f9",
+    "oif": "sfp-sfpplus1", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "18:81:0d:3f:94:a3",
+    "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "a7:02:62:73:ff:b1", "oif": "ether18", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "48:ee:48:28:6c:f3",
+    "oif": "ether17", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 2, "macaddr": "15:65:0c:56:14:76", "oif": "ether7", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "6e:ca:6d:74:12:aa",
+    "oif": "ether3", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 2, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 2, "macaddr": "a7:eb:fb:5b:a8:7c",
+    "oif": "ether7", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 500, "macaddr":
+    "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags":
+    "permanent", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "52:6c:c5:6c:08:d7", "oif":
+    "ether8", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp": 1796221460906},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 500,
+    "macaddr": "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp": "", "bd": "",
+    "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "1a:26:16:67:16:b4", "oif":
+    "ether5", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp": 1796221460906},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 500,
+    "macaddr": "a0:c9:78:91:c7:98", "oif": "ether4", "remoteVtepIp": "", "bd": "",
+    "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "c2:10:b3:35:18:1a", "oif":
+    "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp": 1796221460906},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 225,
+    "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp": "", "bd": "",
+    "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 225, "macaddr": "54:4d:7a:83:71:59", "oif":
+    "sfp-sfpplus3", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 225, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 225, "macaddr":
+    "84:77:1d:5f:8a:f9", "oif": "sfp-sfpplus1", "remoteVtepIp": "", "bd": "", "flags":
+    "permanent", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 225, "macaddr": "18:81:0d:3f:94:a3", "oif":
+    "ether23", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp": 1796221460906},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 12,
+    "macaddr": "fa:49:7a:c9:69:a2", "oif": "sfp-sfpplus1", "remoteVtepIp": "", "bd":
+    "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 12, "macaddr": "54:4d:7a:83:71:59",
+    "oif": "sfp-sfpplus3", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 12, "macaddr": "84:77:1d:5f:8a:f9",
+    "oif": "sfp-sfpplus1", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 12, "macaddr": "1a:26:16:67:16:b4",
+    "oif": "ether5", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "a0:c9:78:91:c7:98", "oif": "ether4", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 12, "macaddr": "6e:ca:6d:74:12:aa",
+    "oif": "ether3", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "8f:4f:0f:38:88:a8", "oif": "ether2", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 10, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 10, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 10, "macaddr": "18:81:0d:3f:94:a3",
+    "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 10, "macaddr": "52:6c:c5:6c:08:d7", "oif": "ether8", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 2, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "oif": "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "5c:91:35:06:be:3b", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 1, "macaddr": "c2:10:b3:35:18:1a",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "c2:10:b3:35:18:1a", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "8f:4f:0f:38:88:a8",
+    "oif": "ether2", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "6e:ca:6d:74:12:aa", "oif": "ether3", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "a0:c9:78:91:c7:98",
+    "oif": "ether4", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "15:65:0c:56:14:76",
+    "oif": "ether7", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "52:6c:c5:6c:08:d7", "oif": "ether8", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "1a:26:16:67:16:b4",
+    "oif": "ether5", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "a7:02:62:73:ff:b1", "oif": "ether18", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "18:81:0d:3f:94:a3",
+    "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "84:77:1d:5f:8a:f9",
+    "oif": "sfp-sfpplus1", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "54:4d:7a:83:71:59",
+    "oif": "sfp-sfpplus3", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "99:e4:f7:2f:d3:79", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 0, "macaddr": "48:ee:48:28:6c:f3",
+    "oif": "ether17", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "fa:69:73:3d:be:5e", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "dc:13:58:4b:5e:bc",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "71:73:83:97:b4:7f", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "07:2b:89:c1:1e:37",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "ac:f7:46:8e:4e:5b", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 0, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "e2:5d:b7:30:8e:b0", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "2a:e3:63:c0:5a:1d",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "95:06:ad:58:a1:42", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "f4:7e:56:b4:97:e6",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "5c:91:35:06:be:3b",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "99:e4:f7:2f:d3:79", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "39:e4:17:d8:99:ab",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "e0:86:b7:7f:29:74", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "30:1f:21:dd:a2:b1",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 190, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 2, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "a1:21:7a:a3:25:c3", "oif": "loopback", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 500, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "c2:10:b3:35:18:1a", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 300, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 300, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 250, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 250, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 225, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 225, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 190, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 10, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 10, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 3, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 3, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 2, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "3d:9f:bb:36:8a:8d",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}]'
+- command: mac show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}]'
+- command: mac show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan":
+    1, "macaddr": "8f:4f:0f:38:88:a8", "oif": "ether2", "remoteVtepIp": "", "bd":
+    "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 10, "macaddr": "52:6c:c5:6c:08:d7", "oif": "ether8", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 10, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 10, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 10, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "8f:4f:0f:38:88:a8", "oif": "ether2", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "6e:ca:6d:74:12:aa", "oif": "ether3", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "a0:c9:78:91:c7:98", "oif": "ether4", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "1a:26:16:67:16:b4", "oif": "ether5", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "84:77:1d:5f:8a:f9", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "54:4d:7a:83:71:59", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 12, "macaddr": "fa:49:7a:c9:69:a2", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 225, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 225, "macaddr": "84:77:1d:5f:8a:f9", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 2, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "5c:91:35:06:be:3b", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "c2:10:b3:35:18:1a", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "48:ee:48:28:6c:f3", "oif": "ether17", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "99:e4:f7:2f:d3:79", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "54:4d:7a:83:71:59", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "84:77:1d:5f:8a:f9", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 225, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "a7:02:62:73:ff:b1", "oif": "ether18", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "52:6c:c5:6c:08:d7", "oif": "ether8", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "15:65:0c:56:14:76", "oif": "ether7", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "a0:c9:78:91:c7:98", "oif": "ether4", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "6e:ca:6d:74:12:aa", "oif": "ether3", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "8f:4f:0f:38:88:a8", "oif": "ether2", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "c2:10:b3:35:18:1a", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 0, "macaddr": "1a:26:16:67:16:b4", "oif": "ether5", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 225, "macaddr": "54:4d:7a:83:71:59", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "91:19:88:f8:1a:01", "oif": "ether24", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "c2:10:b3:35:18:1a", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "2a:e3:63:c0:5a:1d", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "e2:5d:b7:30:8e:b0", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "4f:77:99:d8:6a:7f", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "e0:86:b7:7f:29:74", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "ac:f7:46:8e:4e:5b", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "fa:69:73:3d:be:5e", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "71:73:83:97:b4:7f", "oif": "ether17", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "95:06:ad:58:a1:42", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "dc:13:58:4b:5e:bc", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "39:e4:17:d8:99:ab", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "fa:49:7a:c9:69:a2", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "87:2f:e6:37:a0:84", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "30:1f:21:dd:a2:b1", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "91:19:88:f8:1a:01", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 225, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "f4:7e:56:b4:97:e6", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "07:2b:89:c1:1e:37", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "54:4d:7a:83:71:59", "oif": "sfp-sfpplus3", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "1a:26:16:67:16:b4", "oif": "ether5", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "52:6c:c5:6c:08:d7", "oif": "ether8", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 2, "macaddr": "a7:eb:fb:5b:a8:7c", "oif": "ether7", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 2, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "6e:ca:6d:74:12:aa", "oif": "ether3", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "a0:c9:78:91:c7:98", "oif": "ether4", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "48:ee:48:28:6c:f3", "oif": "ether17", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "a7:02:62:73:ff:b1", "oif": "ether18", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "05:e1:6f:cc:9e:3d", "oif": "ether24", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "84:77:1d:5f:8a:f9", "oif": "sfp-sfpplus1", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 1, "macaddr": "35:8e:73:be:4f:46", "oif": "sfp-sfpplus2", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 2, "macaddr": "15:65:0c:56:14:76", "oif": "ether7", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221460906, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "a1:21:7a:a3:25:c3", "oif": "loopback", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "91:19:88:f8:1a:01", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "c2:10:b3:35:18:1a", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 300, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 300, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 250, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 190, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 225, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 225, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 10, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 10, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 3, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 3, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 2, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 250, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 2, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "fa:69:73:3d:be:5e", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "30:1f:21:dd:a2:b1", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "3d:9f:bb:36:8a:8d", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "dc:13:58:4b:5e:bc", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "71:73:83:97:b4:7f", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "07:2b:89:c1:1e:37", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "ac:f7:46:8e:4e:5b", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "e2:5d:b7:30:8e:b0", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "2a:e3:63:c0:5a:1d", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "95:06:ad:58:a1:42", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "f4:7e:56:b4:97:e6", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "5c:91:35:06:be:3b", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "99:e4:f7:2f:d3:79", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "39:e4:17:d8:99:ab", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "e0:86:b7:7f:29:74", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 190, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "",
+    "moveCount": 0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007, "protocol": "", "moveCount":
+    0, "active": true}]'
+- command: mac summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "totalMacsinNSCnt": 115, "uniqueMacCnt":
+    38, "uniqueVlanperHostStat": [6, 9, 7.5]}}'
+- command: mac unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac unique routeros
+  output: '[{"macaddr": "05:e1:6f:cc:9e:3d"}, {"macaddr": "07:2b:89:c1:1e:37"}, {"macaddr":
+    "15:65:0c:56:14:76"}, {"macaddr": "18:81:0d:3f:94:a3"}, {"macaddr": "1a:26:16:67:16:b4"},
+    {"macaddr": "2a:e3:63:c0:5a:1d"}, {"macaddr": "2c:05:b1:a8:dc:2b"}, {"macaddr":
+    "30:1f:21:dd:a2:b1"}, {"macaddr": "35:8e:73:be:4f:46"}, {"macaddr": "39:e4:17:d8:99:ab"},
+    {"macaddr": "3d:9f:bb:36:8a:8d"}, {"macaddr": "48:ee:48:28:6c:f3"}, {"macaddr":
+    "4f:77:99:d8:6a:7f"}, {"macaddr": "52:6c:c5:6c:08:d7"}, {"macaddr": "54:4d:7a:83:71:59"},
+    {"macaddr": "5c:91:35:06:be:3b"}, {"macaddr": "6e:ca:6d:74:12:aa"}, {"macaddr":
+    "71:73:83:97:b4:7f"}, {"macaddr": "84:77:1d:5f:8a:f9"}, {"macaddr": "87:2f:e6:37:a0:84"},
+    {"macaddr": "8f:4f:0f:38:88:a8"}, {"macaddr": "91:19:88:f8:1a:01"}, {"macaddr":
+    "95:06:ad:58:a1:42"}, {"macaddr": "98:54:37:51:ab:06"}, {"macaddr": "99:e4:f7:2f:d3:79"},
+    {"macaddr": "a0:c9:78:91:c7:98"}, {"macaddr": "a1:21:7a:a3:25:c3"}, {"macaddr":
+    "a7:02:62:73:ff:b1"}, {"macaddr": "a7:eb:fb:5b:a8:7c"}, {"macaddr": "ac:f7:46:8e:4e:5b"},
+    {"macaddr": "c2:10:b3:35:18:1a"}, {"macaddr": "dc:13:58:4b:5e:bc"}, {"macaddr":
+    "dc:18:c9:0c:46:30"}, {"macaddr": "e0:86:b7:7f:29:74"}, {"macaddr": "e2:5d:b7:30:8e:b0"},
+    {"macaddr": "f4:7e:56:b4:97:e6"}, {"macaddr": "fa:49:7a:c9:69:a2"}, {"macaddr":
+    "fa:69:73:3d:be:5e"}]'
+- command: mac unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac unique routeros
+  output: '[{"macaddr": "3d:9f:bb:36:8a:8d", "numRows": 1}, {"macaddr": "4f:77:99:d8:6a:7f",
+    "numRows": 1}, {"macaddr": "87:2f:e6:37:a0:84", "numRows": 1}, {"macaddr": "a1:21:7a:a3:25:c3",
+    "numRows": 1}, {"macaddr": "a7:eb:fb:5b:a8:7c", "numRows": 1}, {"macaddr": "07:2b:89:c1:1e:37",
+    "numRows": 2}, {"macaddr": "15:65:0c:56:14:76", "numRows": 2}, {"macaddr": "2a:e3:63:c0:5a:1d",
+    "numRows": 2}, {"macaddr": "30:1f:21:dd:a2:b1", "numRows": 2}, {"macaddr": "39:e4:17:d8:99:ab",
+    "numRows": 2}, {"macaddr": "48:ee:48:28:6c:f3", "numRows": 2}, {"macaddr": "5c:91:35:06:be:3b",
+    "numRows": 2}, {"macaddr": "71:73:83:97:b4:7f", "numRows": 2}, {"macaddr": "95:06:ad:58:a1:42",
+    "numRows": 2}, {"macaddr": "99:e4:f7:2f:d3:79", "numRows": 2}, {"macaddr": "a7:02:62:73:ff:b1",
+    "numRows": 2}, {"macaddr": "ac:f7:46:8e:4e:5b", "numRows": 2}, {"macaddr": "dc:13:58:4b:5e:bc",
+    "numRows": 2}, {"macaddr": "e0:86:b7:7f:29:74", "numRows": 2}, {"macaddr": "e2:5d:b7:30:8e:b0",
+    "numRows": 2}, {"macaddr": "f4:7e:56:b4:97:e6", "numRows": 2}, {"macaddr": "fa:49:7a:c9:69:a2",
+    "numRows": 2}, {"macaddr": "fa:69:73:3d:be:5e", "numRows": 2}, {"macaddr": "1a:26:16:67:16:b4",
+    "numRows": 3}, {"macaddr": "52:6c:c5:6c:08:d7", "numRows": 3}, {"macaddr": "6e:ca:6d:74:12:aa",
+    "numRows": 3}, {"macaddr": "8f:4f:0f:38:88:a8", "numRows": 3}, {"macaddr": "91:19:88:f8:1a:01",
+    "numRows": 3}, {"macaddr": "98:54:37:51:ab:06", "numRows": 3}, {"macaddr": "a0:c9:78:91:c7:98",
+    "numRows": 3}, {"macaddr": "05:e1:6f:cc:9e:3d", "numRows": 4}, {"macaddr": "35:8e:73:be:4f:46",
+    "numRows": 4}, {"macaddr": "54:4d:7a:83:71:59", "numRows": 4}, {"macaddr": "84:77:1d:5f:8a:f9",
+    "numRows": 4}, {"macaddr": "c2:10:b3:35:18:1a", "numRows": 4}, {"macaddr": "18:81:0d:3f:94:a3",
+    "numRows": 7}, {"macaddr": "dc:18:c9:0c:46:30", "numRows": 11}, {"macaddr": "2c:05:b1:a8:dc:2b",
+    "numRows": 15}]'
+- command: mac unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: mac show --vlan=500 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan":
+    500, "macaddr": "c2:10:b3:35:18:1a", "oif": "bridge", "remoteVtepIp": "", "bd":
+    "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "a0:c9:78:91:c7:98",
+    "oif": "ether4", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "1a:26:16:67:16:b4", "oif": "ether5", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 500, "macaddr":
+    "98:54:37:51:ab:06", "oif": "ether6", "remoteVtepIp": "", "bd": "", "flags": "permanent",
+    "timestamp": 1796221460906}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vlan": 500, "macaddr": "52:6c:c5:6c:08:d7", "oif": "ether8", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221460906}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 500, "macaddr":
+    "18:81:0d:3f:94:a3", "oif": "ether23", "remoteVtepIp": "", "bd": "", "flags":
+    "permanent", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "05:e1:6f:cc:9e:3d", "oif":
+    "ether24", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp": 1796221460906},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan": 500,
+    "macaddr": "2c:05:b1:a8:dc:2b", "oif": "ether23", "remoteVtepIp": "", "bd": "",
+    "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "91:19:88:f8:1a:01", "oif":
+    "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp": 1796221460906},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlan": 500, "macaddr":
+    "c2:10:b3:35:18:1a", "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic",
+    "timestamp": 1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 500, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "91:19:88:f8:1a:01", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221461007}]'
+- command: mac show --macaddr="91:19:88:f8:1a:01" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vlan":
+    1, "macaddr": "91:19:88:f8:1a:01", "oif": "ether24", "remoteVtepIp": "", "bd":
+    "", "flags": "dynamic", "timestamp": 1796221460906}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "oif": "ether24", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221460906}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "91:19:88:f8:1a:01", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221461007}]'
+- command: mac show --moveCount=0 --hostname=desktop-21.stone.info --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: mac show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vlan":
+    1, "macaddr": "fa:69:73:3d:be:5e", "oif": "ether9", "remoteVtepIp": "", "bd":
+    "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 500, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 500, "macaddr": "c2:10:b3:35:18:1a", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 300, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 300, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 250, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "a1:21:7a:a3:25:c3", "oif": "loopback", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 250, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 225, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 190, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 10, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 10, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 3, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 3, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 2, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 225, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "3d:9f:bb:36:8a:8d", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 2, "macaddr": "2c:05:b1:a8:dc:2b",
+    "oif": "bridge", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "30:1f:21:dd:a2:b1", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "dc:13:58:4b:5e:bc",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "71:73:83:97:b4:7f", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "07:2b:89:c1:1e:37",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "ac:f7:46:8e:4e:5b", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 0, "macaddr": "dc:18:c9:0c:46:30",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "permanent", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 190, "macaddr": "dc:18:c9:0c:46:30", "oif": "ether9", "remoteVtepIp":
+    "", "bd": "", "flags": "permanent", "timestamp": 1796221461007}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "e2:5d:b7:30:8e:b0",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "95:06:ad:58:a1:42", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "f4:7e:56:b4:97:e6",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "18:81:0d:3f:94:a3", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "5c:91:35:06:be:3b",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "99:e4:f7:2f:d3:79", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "39:e4:17:d8:99:ab",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 1, "macaddr": "e0:86:b7:7f:29:74", "oif": "ether9", "remoteVtepIp": "",
+    "bd": "", "flags": "dynamic", "timestamp": 1796221461007}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vlan": 1, "macaddr": "2a:e3:63:c0:5a:1d",
+    "oif": "ether9", "remoteVtepIp": "", "bd": "", "flags": "dynamic", "timestamp":
+    1796221461007}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vlan": 0, "macaddr": "2c:05:b1:a8:dc:2b", "oif": "bridge", "remoteVtepIp": "",
+    "bd": "", "flags": "permanent", "timestamp": 1796221461007}]'
