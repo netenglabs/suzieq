@@ -98,3 +98,77 @@ async def test_bad_credentials_do_not_initialize(server):
         assert not node.is_connected
     finally:
         await node._close_connection()
+
+
+# ---- CLI (SSH) dispatch -------------------------------------------------
+@pytest.fixture
+async def ssh_server():
+    import asyncssh
+
+    class Srv(asyncssh.SSHServer):
+        def password_auth_supported(self):
+            return True
+
+        def validate_password(self, username, password):
+            return (username, password) == (USER, PASS)
+
+    async def handle(process):
+        cmd = process.command
+        if cmd == '/export terse':
+            process.stdout.write('# 2026-01-01 00:00:00 by RouterOS 7.20\r\n'
+                                 '/system identity set name=edge-1\r\n')
+            process.exit(0)
+        else:
+            process.stderr.write('bad command name\n')
+            process.exit(1)
+
+    srv = await asyncssh.listen(
+        '127.0.0.1', 0, server_factory=Srv, process_factory=handle,
+        server_host_keys=[asyncssh.generate_private_key('ssh-ed25519')])
+    srv.port = srv.sockets[0].getsockname()[1]
+    yield srv
+    srv.close()
+    await srv.wait_closed()
+
+
+@pytest.mark.poller
+async def test_cli_cmd_goes_over_ssh_not_rest(server, ssh_server):
+    node = await _node(server.port)
+    node.SSH_PORT = ssh_server.port
+    node.ignore_known_hosts = True
+    out = []
+
+    async def cb(res, _):
+        out.extend(res)
+    try:
+        seen_before = len(server.seen)
+        await node._exec_cmd(cb, ['/export terse', 'system/identity',
+                                  '/bogus'], None)
+    finally:
+        await node._close_connection()
+
+    # only the REST command reached the REST server
+    assert server.seen[seen_before:] == ['/rest/system/identity']
+    cli, rest, bad = out  # order of cmd_list is preserved
+    assert cli['cmd'] == '/export terse' and cli['status'] == 0
+    assert 'name=edge-1' in cli['data'] and cli['cmd_timestamp']
+    assert cli['hostname'] == 'edge-1' and cli['devtype'] == 'routeros'
+    assert rest['status'] == 200
+    assert bad['status'] == 1 and 'bad command' in bad['data']['error']
+
+
+@pytest.mark.poller
+async def test_cli_connection_failure_is_error_result(server):
+    node = await _node(server.port)
+    node.SSH_PORT = 1  # nothing listens
+    node.ignore_known_hosts = True
+    out = []
+
+    async def cb(res, _):
+        out.extend(res)
+    try:
+        await node._exec_cmd(cb, ['/export terse'], None)
+    finally:
+        await node._close_connection()
+    assert out[0]['cmd'] == '/export terse'
+    assert out[0]['status'] != 0 and 'error' in out[0]['data']

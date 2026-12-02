@@ -2,6 +2,26 @@ import re
 
 from suzieq.poller.worker.services.service import Service
 
+# RouterOS "/export" keys whose values are secrets. A read group with the
+# "sensitive" policy gets them in clear text. Matched case-insensitively
+# against the whole key name. Exact names first, then generic suffixes.
+_RO_SECRET_KEYS = {
+    'password', 'private-key', 'preshared-key', 'secret', 'auth-key',
+    'authentication-key', 'authentication-password', 'encryption-password',
+    'wpa-pre-shared-key', 'wpa2-pre-shared-key', 'passphrase', 'key',
+    'psk', 'tcp-md5-key', 'ipsec-secret', 'key-passphrase',
+}
+_RO_SECRET_SUFFIX = ('password', 'passphrase', 'secret', '-key', 'psk')
+_RO_NOT_SECRET = {'public-key', 'always-allow-password-login'}
+# key=value. Value is "quoted" (may contain \" and line continuations), an
+# escaped-quote \"value\" (as inside quoted scripts) or a bare token.
+_RO_KV = re.compile(
+    r'(?<![\w.-])(?P<key>[A-Za-z][\w.-]*)='
+    r'(?P<val>\\"(?:\\.|[^\\])*?\\"|"(?:\\.|[^"\\])*"|[^\s"\\]+)',
+    re.S)
+_ANSI = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]')
+_RO_TS = re.compile(r'^# .* by RouterOS\b.*$')
+
 
 class ConfigService(Service):
     """config service. Different class because minor munging of output"""
@@ -31,6 +51,38 @@ class ConfigService(Service):
         processed_data = [{'config': '\n'.join(lines)}]
 
         return processed_data
+
+    @staticmethod
+    def _ro_is_secret(key: str) -> bool:
+        key = key.lower()
+        if key in _RO_NOT_SECRET:
+            return False
+        return key in _RO_SECRET_KEYS or key.endswith(_RO_SECRET_SUFFIX)
+
+    @classmethod
+    def _ro_redact(cls, text: str) -> str:
+        def repl(match):
+            if not cls._ro_is_secret(match.group('key')):
+                val = match.group('val')
+                if val.startswith('"'):
+                    # scripts etc: secrets may hide inside a quoted value
+                    val = '"' + cls._ro_redact(val[1:-1]) + '"'
+                return f"{match.group('key')}={val}"
+            return f"{match.group('key')}=<redacted>"
+        return _RO_KV.sub(repl, text)
+
+    def _clean_routeros_data(self, processed_data, raw_data):
+        """RouterOS /export: drop the volatile timestamp, redact secrets"""
+        data = raw_data[0].get('data', '')
+        if not isinstance(data, str):
+            return []
+        data = _ANSI.sub('', data).replace('\r\n', '\n').replace('\r', '\n')
+        lines = data.split('\n')
+        # First line is "# <date> by RouterOS <ver>": changes every poll
+        lines = [x for i, x in enumerate(lines)
+                 if not (i < 3 and _RO_TS.match(x))]
+        config = self._ro_redact('\n'.join(lines)).strip('\n')
+        return [{'config': config}] if config else []
 
     def get_diff(self, old, new, add_all):
         """Compare string hashes for fast matches of config

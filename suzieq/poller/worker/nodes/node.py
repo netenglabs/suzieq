@@ -2307,6 +2307,10 @@ class RouterosNode(Node):
     e.g. "ip/route" or "interface?.proplist=name,type".
     '''
 
+    # RouterOS CLI commands run over SSH on the standard port: the inventory
+    # has no separate SSH port for REST (http/https) devices.
+    SSH_PORT = 22
+
     async def _rest_connect(self):
         if self._conn:
             return
@@ -2347,10 +2351,107 @@ class RouterosNode(Node):
 
     async def _rest_gather(self, service_callback, cmd_list, cb_token,
                            oformat="json", timeout=None, reconnect=True):
+        """Run the commands and post the results.
+
+        A command starting with "/" is a RouterOS CLI command (e.g.
+        "/export terse") which REST cannot serve; it is run over SSH.
+        Anything else is a REST menu path. Results keep the order of
+        cmd_list.
+        """
         result = []
         if not cmd_list:
             return result
 
+        rest_cmds = [c for c in cmd_list if not self._is_cli_cmd(c)]
+        cli_cmds = [c for c in cmd_list if self._is_cli_cmd(c)]
+        rest_res = iter(await self._rest_run(rest_cmds, timeout, reconnect)
+                        if rest_cmds else [])
+        cli_res = iter(await self._cli_run(cli_cmds, timeout)
+                       if cli_cmds else [])
+        for cmd in cmd_list:
+            result.append(next(cli_res if self._is_cli_cmd(cmd)
+                               else rest_res))
+
+        await self._post_result(service_callback, result, cb_token)
+        return result
+
+    @staticmethod
+    def _is_cli_cmd(cmd: str) -> bool:
+        return isinstance(cmd, str) and cmd.startswith('/')
+
+    async def _cli_run(self, cmd_list, timeout=None) -> list:
+        """Run RouterOS CLI commands over a short-lived SSH connection.
+
+        Used for data REST cannot provide (e.g. /export). The connection is
+        opened per call and closed afterwards: such commands run rarely.
+        """
+        result = []
+        run_timeout = timeout or self.cmd_timeout
+        options = self._init_ssh_options()
+        conn = None
+        try:
+            async with self._cmd_pacer.wait(self.per_cmd_auth):
+                if self.jump_host and not self._tunnel:
+                    await self._init_jump_host_connection(options)
+                    if not self._tunnel:
+                        raise ConnectionError('jump host not reachable')
+                if self._tunnel:
+                    conn = await self._tunnel.connect_ssh(
+                        self.address, port=self.SSH_PORT,
+                        username=self.username, options=options)
+                else:
+                    conn = await asyncssh.connect(
+                        self.address, port=self.SSH_PORT,
+                        username=self.username, options=options)
+            for cmd in cmd_list:
+                self.logger.info(f'{self.address}:{self.SSH_PORT} ssh '
+                                 f'exec: {cmd}')
+                cmd_timestamp = time.time()
+                try:
+                    proc = await conn.run(cmd, timeout=run_timeout)
+                except (asyncssh.Error, OSError, asyncio.TimeoutError) as e:
+                    self.current_exception = e
+                    self.logger.error(
+                        f'{self.address}:{self.SSH_PORT}: {cmd} failed: '
+                        f'{type(e).__name__} {e}')
+                    result.append(self._create_error(cmd))
+                    continue
+                if proc.exit_status == 0:
+                    self.current_exception = None
+                    result.append(self._create_result(
+                        cmd, 0, str(proc.stdout), cmd_timestamp))
+                else:
+                    self.logger.error(
+                        f'{self.address}:{self.SSH_PORT}: {cmd} exited '
+                        f'with {proc.exit_status}')
+                    status = (proc.exit_status
+                              if proc.exit_status is not None else -1)
+                    result.append(self._create_result(
+                        cmd, status,
+                        {'error': str(proc.stderr or proc.stdout)},
+                        cmd_timestamp))
+        except (asyncssh.Error, OSError, asyncio.TimeoutError) as e:
+            self.current_exception = e
+            self.logger.error(
+                f'ssh://{self.address}:{self.SSH_PORT}: connection failed: '
+                f'{type(e).__name__} {e}')
+            if isinstance(e, asyncssh.HostKeyNotVerifiable):
+                self.logger.error(
+                    f'{self.address}: SSH host key is unknown (needed for '
+                    'CLI-only data such as devconfig). If you do not need to '
+                    'verify the host identity, add "ignore-known-hosts: '
+                    'True" in the device section of the inventory')
+            # Already collected results stay; the rest are errors
+            for cmd in cmd_list[len(result):]:
+                result.append(self._create_error(cmd))
+        finally:
+            if conn:
+                conn.close()
+                await conn.wait_closed()
+        return result
+
+    async def _rest_run(self, cmd_list, timeout=None, reconnect=True) -> list:
+        result = []
         if not self.is_connected or self._is_connecting:
             if reconnect:
                 await self._init_rest()
@@ -2360,7 +2461,6 @@ class RouterosNode(Node):
                     f'. While executing: {cmd_list}')
                 for cmd in cmd_list:
                     result.append(self._create_error(cmd))
-                await self._post_result(service_callback, result, cb_token)
                 return result
 
         req_timeout = aiohttp.ClientTimeout(
@@ -2403,5 +2503,4 @@ class RouterosNode(Node):
                 result.append(self._create_result(
                     cmd, status, {'error': body}, cmd_timestamp))
 
-        await self._post_result(service_callback, result, cb_token)
         return result
