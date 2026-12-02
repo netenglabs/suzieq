@@ -71,7 +71,7 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 
 | Table | RouterOS source |
 |---|---|
-| device | `system/resource`, `system/routerboard`, `system/identity` |
+| device | `system/resource`, `system/routerboard` (absent on CHR), `system/identity` |
 | interfaces | `interface`, `ip/address`, `ipv6/address`, `interface/vlan`, `interface/bridge/port`, `interface/bonding`, `ip/vrf`, `system/clock` |
 | routes | `ip/route`, `ipv6/route` |
 | lldp | `ip/neighbor` (LLDP, CDP and MNDP discoveries) |
@@ -79,12 +79,12 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 | macs | `interface/bridge/host` |
 | vlan | `interface/bridge`, `interface/bridge/vlan`, `interface/vlan` |
 | bgp | `routing/bgp/connection`, `routing/bgp/session` |
-| ospfIf | `routing/ospf/interface`, `routing/ospf/instance`, `routing/ospf/area` |
-| ospfNbr | `routing/ospf/neighbor` |
-| inventory | `system/routerboard`, `system/resource`, `system/health` |
+| ospfIf | `routing/ospf/interface`, `routing/ospf/instance`, `routing/ospf/area`, `routing/ospf/neighbor`, `routing/id`, `ip/address` |
+| ospfNbr | `routing/ospf/neighbor`, `routing/ospf/interface`, `routing/ospf/instance`, `routing/ospf/area`, `routing/id`, `ip/address` |
+| inventory | `system/routerboard` (absent on CHR), `system/resource`, `system/health` |
 | time | `system/ntp/client`, `system/clock` |
 | mlag | `interface/bridge/mlag` (before 7.22) or `interface/bridge` (7.22+), `interface/bonding`, `interface` |
-| evpnVni | `interface/vxlan`, `interface/vxlan/vteps`, `interface/vxlan/fdb`, `routing/bgp/evpn`, `interface/bridge/vlan` |
+| evpnVni | `interface/vxlan`, `interface/vxlan/vteps`, `interface/vxlan/fdb`, `interface/bridge`, `interface/bridge/port`, `routing/bgp/evpn`, `interface/bridge/vlan` |
 | devconfig | `/export terse` over SSH |
 
 ### Normalization notes
@@ -103,11 +103,37 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 - Interface status change times use `last-link-up-time`/`last-link-down-time`, converted from
   device local time with the current GMT offset from `system/clock`.
 - BGP peers are listed from configured connections, so down and disabled (`adminDown`) peers
-  appear even without a session.
+  appear even without a session. An established session (`routing/bgp/session`, one per address
+  family, reported in `local.afi`) gives one `Established` row for that afi/safi with the
+  session's local/remote router id, `hold-time`, `keepalive-time`, `uptime` (to `estdTime`, the
+  millisecond part is dropped) and `prefix-count` as `pfxRx`. `nhSelf` and `defOriginate` come from
+  `nexthop-choice=force-self` and `output.default-originate`. The VRF is that of the connection
+  (`main` is `default`). Sent prefix counts, update counters and BGP attributes are not available
+  from REST.
+- OSPF: only OSPFv2 is reported, as for other platforms. Instances with `version=3` and their
+  interfaces and neighbors are skipped. RouterOS neighbor rows have no interface field, so
+  `ifname` is the interface of the same instance whose subnet (`ip/address`) contains the neighbor
+  address. Instance router ids that name a `routing/id` entry are resolved to the address.
+  Neighbor `state` is lowercased (`full`), `lastUpTime` and `lastChangeTime` are the time the
+  adjacency (`adjacency` duration) started. Passive `/32` interfaces get network type `loopback`,
+  as the `ospf assert` expects.
+- Routes: the REST `ip/route` and `ipv6/route` rows only carry protocol flags (`bgp`, `ospf`,
+  `static`, ...) and no attributes, so `protocol` is known but `metric` and `asPathList` are not
+  filled (per-protocol attributes are in `routing/route`, which also lists candidate routes and has
+  the same volume, so it is not polled). The requests are trimmed with `.proplist` to the fields
+  used.
+- CHR (x86 virtual routers) has no `system/routerboard`: `device` and `inventory` take the model
+  from `system/resource` `board-name`, and report no serial number or firmware version.
+  `system/health` answers a single object on CHR, which is ignored.
 - Inventory does not include SFP modules: their vendor and serial data are only available
   through the `monitor` command.
 
 ### MLAG and EVPN notes
+
+!!! warning
+    The `mlag` and `evpnVni` tables for RouterOS are **not validated** against a device with MLAG or
+    EVPN configured. They are implemented from the MikroTik documentation and covered by unit tests
+    built from documented output shapes only. Treat their output as beta and report discrepancies.
 
 - MLAG exists only on some hardware (CRS3xx, CCR2116/2216). On other models, such as the RB3011,
   `interface/bridge/mlag` answers HTTP 500; SuzieQ treats that as "no MLAG" rather than a polling
@@ -118,17 +144,32 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   are counted as dual ports when running and error ports otherwise; single ports cannot be
   detected. If a RouterOS release returns `mlag-state`/`mlag-active-role` on `interface/bridge`
   they are used.
-- EVPN was added in RouterOS 7.20beta2; on older versions `routing/bgp/evpn` does not exist and
-  no record is stored. One L2 VNI is reported per local VXLAN interface
-  whose VNI is covered by an enabled `routing/bgp/evpn` entry. The remote VTEPs come from
-  `interface/vxlan/vteps` and `interface/vxlan/fdb`, the VLAN from `bridge-pvid` or `bridge/vlan`
-  membership. RouterOS has no L3 VNI yet.
+- One L2 VNI is reported per enabled local VXLAN interface (`interface/vxlan`), so static VXLAN
+  without EVPN is visible too. A VNI covered by an enabled `routing/bgp/evpn` entry (EVPN exists
+  since RouterOS 7.20beta2; before it the menu is absent) takes that entry's VRF. Like on Linux and
+  EOS, `replicationType` is `ingressBGP` (head-end replication, there is no separate static value)
+  unless the interface has a multicast `group`. The remote VTEPs come from `interface/vxlan/vteps`
+  and `interface/vxlan/fdb`, `numMacs` counts the distinct remote MACs in that FDB and `priVtepIp` is
+  the `local-address`. `state` is `up` when the interface is running; disabled interfaces are not
+  reported. The VLAN is the PVID of the interface's bridge port when that bridge has
+  `vlan-filtering=yes`, else the lowest `bridge/vlan` entry listing the interface, else 0. RouterOS
+  has no L3 VNI.
 - The MLAG and EVPN field names come from the MikroTik documentation; they are not yet validated
   against a device that has MLAG or EVPN configured.
 
 ### Limitations
 
 - RouterOS v6 is not supported.
-- BGP session details and OSPF neighbor fields were implemented from MikroTik documentation and
-  have had limited validation against live sessions.
+- BGP sessions and OSPFv2 adjacencies were validated against a production CHR (RouterOS 7.19.6)
+  with eBGP and iBGP IPv4/IPv6 sessions and four OSPF neighbors. Other session types (VPN,
+  EVPN, route reflector clients, multi-afi sessions) were implemented from the MikroTik
+  documentation only. OSPFv3 is not reported.
+- Full BGP tables: `ip/route` and `ipv6/route` return every route in a single REST reply and
+  RouterOS has no server-side time limit, but it is slow. Measured on a CHR with one IPv6 full
+  table (253,000 prefixes, 60 MB trimmed reply): about 52 s to fetch (57 s in a standalone
+  request; 66 s and 87 MB without `.proplist`), then about 60 s for SuzieQ to process it, 113 s in
+  total. The poller command timeout is the service period minus 5 s, so the default 60 s period
+  is too short for such a router. Use a poller period of at least 180 s (300 s to be
+  comfortable), or exclude the table with `-x routes` (or `-x routes` in the services list) for
+  full-table devices.
 - `devconfig` assumes SSH on port 22.
