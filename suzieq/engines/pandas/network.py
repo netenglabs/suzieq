@@ -168,9 +168,61 @@ class NetworkObj(SqPandasEngine):
             .get(namespace=[namespace], hostname=[hostname], master=[ifname])
 
         if not ifdf.empty:
+            # The ports of a bridge carrying an IP (RouterOS, Linux) have the
+            # bridge as master too, but they aren't bond members
+            brdf = self._get_table_sqobj('interfaces',
+                                         start_time='',
+                                         end_time=timestamp) \
+                .get(namespace=[namespace], hostname=[hostname],
+                     ifname=[ifname], columns=['ifname', 'type'])
+            if (not brdf.empty and 'type' in brdf.columns and
+                    (brdf.type == 'bridge').any()):
+                return [ifname]
             return sorted(ifdf.ifname.unique().tolist())
 
         return [ifname]
+
+    def _has_l3_bridge_if(self, ifdf: pd.DataFrame) -> bool:
+        """Check if any of the interfaces is an L3 interface of a bridge
+
+        An L3 bridge interface is either an SVI (type vlan) or a bridge
+        interface carrying an IP address itself (RouterOS, Linux). A type
+        vlan interface is a routed subinterface, not an SVI, if the host
+        has VLAN data and no other interface carries its VLAN.
+
+        Args:
+            ifdf (pd.DataFrame): interfaces the ARP/ND entries point to
+
+        Returns:
+            bool: True if any of the interfaces is an L3 bridge interface
+        """
+        if ifdf.empty:
+            return False
+        if (ifdf.type == 'bridge').any():
+            return True
+        svidf = ifdf.query('type == "vlan"')
+        if svidf.empty:
+            return False
+
+        vlandf = self._get_table_sqobj('vlan', start_time='') \
+            .get(namespace=svidf.namespace.unique().tolist(),
+                 hostname=svidf.hostname.unique().tolist(),
+                 columns=['namespace', 'hostname', 'vlan', 'interfaces'])
+        if vlandf.empty or 'interfaces' not in vlandf.columns:
+            return True
+
+        for row in svidf.itertuples():
+            host_vlans = vlandf.query(f'namespace=="{row.namespace}" and '
+                                      f'hostname=="{row.hostname}"')
+            if host_vlans.empty:
+                # No VLAN info for this host, assume an SVI
+                return True
+            members = host_vlans.query(f'vlan == {row.vlan}') \
+                .interfaces.explode().dropna().tolist()
+            if any(x != row.ifname for x in members):
+                return True
+
+        return False
 
     # pylint: disable=too-many-statements
     def _find_addr_arp(self, addr: str, **kwargs) -> pd.DataFrame:
@@ -311,7 +363,7 @@ class NetworkObj(SqPandasEngine):
                 # interface address on a routed link, but we cover that above
                 # or via fetching the address table in the code that calls this
                 # function.
-                if 'vlan' not in ifdf.type.unique():
+                if not self._has_l3_bridge_if(ifdf):
                     continue
 
                 # If the entry switched from local to remote, mark it as
