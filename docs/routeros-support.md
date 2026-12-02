@@ -7,6 +7,11 @@ supported. Tested with RouterOS 7.15.2 (CRS328-24P-4S+) and 7.20 (RB3011UiAS).
 The running configuration (`devconfig`) is the one exception: the REST API cannot return
 `/export`, so SuzieQ runs `/export terse` over SSH (port 22) with the same credentials.
 
+Ethernet link rate and SFP module data are only reported by the read-only `monitor` action. SuzieQ
+lists the enabled entries (`GET interface/ethernet`) and then runs the monitor once on all of them
+(`POST interface/ethernet/monitor` with `once`). This needs no write permission. It takes about
+0.1 s on a 28-port CRS328.
+
 ### Device preparation
 
 1. Enable the REST API. HTTPS (`www-ssl`) is recommended; plain HTTP (`www`) also works.
@@ -72,16 +77,16 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 | Table | RouterOS source |
 |---|---|
 | device | `system/resource`, `system/routerboard` (absent on CHR), `system/identity` |
-| interfaces | `interface`, `ip/address`, `ipv6/address`, `interface/vlan`, `interface/bridge/port`, `interface/bonding`, `ip/vrf`, `system/clock` |
+| interfaces | `interface`, `ip/address`, `ipv6/address`, `interface/vlan`, `interface/bridge/port`, `interface/bonding`, `ip/vrf`, `system/clock`, `interface/ethernet/monitor` |
 | routes | `ip/route`, `ipv6/route` |
 | lldp | `ip/neighbor` (LLDP, CDP and MNDP discoveries) |
 | arpnd | `ip/arp`, `ipv6/neighbor` |
 | macs | `interface/bridge/host` |
 | vlan | `interface/bridge`, `interface/bridge/vlan`, `interface/vlan` |
-| bgp | `routing/bgp/connection`, `routing/bgp/session` |
+| bgp | `routing/bgp/connection`, `routing/bgp/session`, `routing/bgp/template`, `routing/bgp/instance` (7.20+), `routing/id` |
 | ospfIf | `routing/ospf/interface`, `routing/ospf/instance`, `routing/ospf/area`, `routing/ospf/neighbor`, `routing/id`, `ip/address` |
 | ospfNbr | `routing/ospf/neighbor`, `routing/ospf/interface`, `routing/ospf/instance`, `routing/ospf/area`, `routing/id`, `ip/address` |
-| inventory | `system/routerboard` (absent on CHR), `system/resource`, `system/health` |
+| inventory | `system/routerboard` (absent on CHR), `system/resource`, `system/health`, `interface/ethernet/monitor` |
 | time | `system/ntp/client`, `system/clock` |
 | mlag | `interface/bridge/mlag` (before 7.22) or `interface/bridge` (7.22+), `interface/bonding`, `interface` |
 | evpnVni | `interface/vxlan`, `interface/vxlan/vteps`, `interface/vxlan/fdb`, `interface/bridge`, `interface/bridge/port`, `routing/bgp/evpn`, `interface/bridge/vlan` |
@@ -98,8 +103,11 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   (`/interface ethernet switch vlan`) are not read.
 - Bridge member ports report `master` as `bridge`, regardless of the bridge's name, like other
   platforms. VLAN interfaces are type `vlan` with their VLAN id.
-- Ethernet speed is not available through REST GET (it needs `monitor`), so physical interfaces
-  report the "missing speed" value.
+- Ethernet `speed` (Mbps) comes from the monitor `rate` (`100Mbps`, `1Gbps`, `2.5Gbps`, `10Gbps`,
+  ...). Ports without link report no rate and keep the "missing speed" value (-1). Virtual NICs
+  on CHR may report `link-ok` with no rate (seen on CHR 7.19.6: one NIC without rate, one at
+  `10Gbps`); they get speed 0 ("no speed"), like other virtual platforms. A bond's speed is the sum
+  of its members that are up.
 - Interface status change times use `last-link-up-time`/`last-link-down-time`, converted from
   device local time with the current GMT offset from `system/clock`.
 - BGP peers are listed from configured connections, so down and disabled (`adminDown`) peers
@@ -108,7 +116,11 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   session's local/remote router id, `hold-time`, `keepalive-time`, `uptime` (to `estdTime`, the
   millisecond part is dropped) and `prefix-count` as `pfxRx`. `nhSelf` and `defOriginate` come from
   `nexthop-choice=force-self` and `output.default-originate`. The VRF is that of the connection
-  (`main` is `default`). Sent prefix counts, update counters and BGP attributes are not available
+  (`main` is `default`). Peers without a session take `routerId` from the configuration, as
+  RouterOS does: the connection's `router-id`, else its instance's (`routing/bgp/instance`,
+  7.20+) or its first template's, else the default `routing/id` of the VRF (`main` for the default
+  VRF; per-VRF dynamic ids are assumed to be named after the VRF). Names of `routing/id` entries
+  are resolved to the address. Sent prefix counts, update counters and BGP attributes are not available
   from REST.
 - OSPF: only OSPFv2 is reported, as for other platforms. Instances with `version=3` and their
   interfaces and neighbors are skipped. RouterOS neighbor rows have no interface field, so
@@ -117,6 +129,9 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   Neighbor `state` is lowercased (`full`), `lastUpTime` and `lastChangeTime` are the time the
   adjacency (`adjacency` duration) started. Passive `/32` interfaces get network type `loopback`,
   as the `ospf assert` expects.
+- Routes: `blackhole` routes have action `drop`, `unreachable` and `prohibit` routes action
+  `reject` (SuzieQ vocabulary, as on other platforms); the RouterOS type is kept as the outgoing
+  interface.
 - Routes: the REST `ip/route` and `ipv6/route` rows only carry protocol flags (`bgp`, `ospf`,
   `static`, ...) and no attributes, so `protocol` is known but `metric` and `asPathList` are not
   filled (per-protocol attributes are in `routing/route`, which also lists candidate routes and has
@@ -125,8 +140,10 @@ The Ansible source maps `ansible_network_os` values `routeros` and
 - CHR (x86 virtual routers) has no `system/routerboard`: `device` and `inventory` take the model
   from `system/resource` `board-name`, and report no serial number or firmware version.
   `system/health` answers a single object on CHR, which is ignored.
-- Inventory does not include SFP modules: their vendor and serial data are only available
-  through the `monitor` command.
+- Inventory lists SFP cages as `xcvr` entries named after the interface (e.g. `sfp-sfpplus1`): `present` with `vendor`
+  (`sfp-vendor-name`), `model` and `partNum` (`sfp-vendor-part-number`), `serial`, `version`
+  (`sfp-vendor-revision`) and `partType` (`sfp-type`), or `absent` for an empty cage. Optical
+  diagnostics (temperature, rx/tx power) are not stored.
 
 ### MLAG and EVPN notes
 
@@ -139,7 +156,7 @@ The Ansible source maps `ansible_network_os` values `routeros` and
   `interface/bridge/mlag` answers HTTP 500; SuzieQ treats that as "no MLAG" rather than a polling
   failure. When MLAG is not configured (bridge or peer-port `none`) no record is stored.
 - The MLAG operational state (`mlag-state`, `mlag-active-role`) is only available through the
-  POST-only `monitor` command, which SuzieQ does not use. Without it the state is inferred: `active`
+  `monitor` action of the bridge, which SuzieQ does not poll for MLAG yet. Without it the state is inferred: `active`
   when the peer-port is running, `dead` otherwise, and `role` stays empty. Bonds with an `mlag-id`
   are counted as dual ports when running and error ports otherwise; single ports cannot be
   detected. If a RouterOS release returns `mlag-state`/`mlag-active-role` on `interface/bridge`
