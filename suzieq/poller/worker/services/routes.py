@@ -1,3 +1,4 @@
+import json
 import re
 from typing import Dict, List
 import numpy as np
@@ -361,6 +362,131 @@ class RoutesService(Service):
 
     def _clean_ios_data(self, processed_data, raw_data):
         return self._clean_iosxe_data(processed_data, raw_data)
+
+    # RouterOS route flag -> SuzieQ protocol, in priority order
+    _ROUTEROS_PROTOS = [('_connect', 'connected'), ('_bgp', 'bgp'),
+                        ('_ospf', 'ospf'), ('_rip', 'rip'), ('_isis', 'isis'),
+                        ('_vpn', 'vpn'), ('_modem', 'modem'),
+                        ('_dhcp', 'dhcp'), ('_static', 'static')]
+
+    @staticmethod
+    def _ros_flag(entry, name):
+        """RouterOS flags are strings; present-but-empty means set"""
+        return str(entry.get(name, 'false')).lower() != 'false'
+
+    @staticmethod
+    def _ros_nexthop(gw: str):
+        """Split RouterOS gateway/immediate-gw into (nexthopIp, oif).
+
+        'addr%iface' -> (addr, iface); 'iface' -> ('', iface);
+        'addr' -> (addr, ''); 'addr@vrf' -> (addr, '') (vrf suffix dropped).
+        """
+        gw = gw.split('@', 1)[0]
+        if '%' in gw:
+            addr, oif = gw.split('%', 1)
+            return addr, oif
+        if ':' in gw or re.fullmatch(r'\d+\.\d+\.\d+\.\d+', gw):
+            return gw, ''
+        return '', gw
+
+    @staticmethod
+    def _ros_action_flags(raw_data) -> Dict[tuple, str]:
+        """Map (ipvers, .id) -> blackhole/unreachable/prohibit.
+
+        These RouterOS flags are present with an empty string value, which
+        the normalizer cannot tell apart from a missing field, so they are
+        read from the raw JSON.
+        """
+        flagmap = {}
+        for raw in raw_data or []:
+            try:
+                rows = json.loads(raw.get('data') or '[]')
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(rows, list):
+                continue
+            ipvers = 6 if str(raw.get('cmd', '')).startswith('ipv6') else 4
+            for row in rows:
+                for name in ('blackhole', 'unreachable', 'prohibit'):
+                    if name in row and str(row[name]).lower() != 'false':
+                        flagmap[(ipvers, row.get('.id'))] = name
+                        break
+        return flagmap
+
+    def _clean_routeros_data(self, processed_data, raw_data):
+        """Clean MikroTik RouterOS ip/route and ipv6/route.
+
+        Only routes that are active (selected into the FIB) are kept, as
+        other NOS only report the selected routes. 'main' routing-table is
+        the default vrf; other table names are kept as is (internal ids such
+        as '*402', which RouterOS reports for unnamed tables, cannot be
+        resolved here). Routes with the same vrf/prefix and best distance
+        are merged into a single ECMP-style entry, as the key is vrf+prefix
+        (this is also how the per-interface fe80::/64 routes get combined).
+        """
+        groups: Dict[tuple, dict] = {}
+        action_flags = self._ros_action_flags(raw_data)
+        for entry in processed_data:
+            if (not self._ros_flag(entry, '_active') or
+                    self._ros_flag(entry, '_inactive') or
+                    self._ros_flag(entry, '_disabled')):
+                continue
+            # switch ipv6 link-local prefixes look like fe80::%bridge/64
+            prefix = re.sub(r'%[^/]*', '', entry['prefix'])
+            if '/' not in prefix:
+                prefix += '/128' if ':' in prefix else '/32'
+            entry['prefix'] = prefix
+            self._fix_ipvers(entry)
+            if entry.get('vrf', 'main') in ('main', ''):
+                entry['vrf'] = 'default'
+            entry['preference'] = int(entry.get('preference') or 0)
+
+            protocol = 'kernel'
+            for flag, name in self._ROUTEROS_PROTOS:
+                if self._ros_flag(entry, flag):
+                    protocol = name
+                    break
+            entry['protocol'] = protocol
+
+            action = action_flags.get((entry['ipvers'], entry.get('_id')),
+                                      'forward')
+            entry['action'] = action
+
+            metric = 0
+            for fld in ('_bgpmed', '_ospfmetric'):
+                try:
+                    metric = int(entry.get(fld) or 0)
+                except ValueError:
+                    metric = 0
+                if metric:
+                    break
+            entry['metric'] = metric
+
+            if action == 'forward':
+                nhip, oif = self._ros_nexthop(
+                    entry.get('_immgw') or entry.get('_gw') or '')
+            else:
+                nhip, oif = '', action
+            entry['nexthopIps'] = [nhip]
+            entry['oifs'] = [oif]
+            entry['hardwareProgrammed'] = 'unknown'
+
+            for key in [k for k in entry if k.startswith('_')]:
+                del entry[key]
+
+            gkey = (entry['vrf'], prefix)
+            old = groups.get(gkey)
+            if old is None or entry['preference'] < old['preference']:
+                groups[gkey] = entry
+            elif entry['preference'] == old['preference']:
+                for nhip, oif in zip(entry['nexthopIps'], entry['oifs']):
+                    if (nhip, oif) not in zip(old['nexthopIps'], old['oifs']):
+                        old['nexthopIps'].append(nhip)
+                        old['oifs'].append(oif)
+
+        for entry in groups.values():
+            entry['weights'] = [1] * len(entry['oifs'])
+        return list(groups.values())
 
     def _clean_panos_data(self, processed_data, raw_data):
         drop_indices = []

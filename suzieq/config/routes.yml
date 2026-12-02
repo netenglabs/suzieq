@@ -165,3 +165,54 @@ apply:
       "age: _age?|0",
       "metric: preference?|0",
     ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      - command: ip/route
+        normalize: '*/[
+          "dst-address: prefix",
+          "routing-table: vrf?|main",
+          "immediate-gw: _immgw?|",
+          "gateway: _gw?|",
+          "distance: preference?|0",
+          "active: _active?|false",
+          "inactive: _inactive?|false",
+          "disabled: _disabled?|false",
+          "connect: _connect?|false",
+          "static: _static?|false",
+          "dhcp: _dhcp?|false",
+          "bgp: _bgp?|false",
+          "ospf: _ospf?|false",
+          "rip: _rip?|false",
+          "isis: _isis?|false",
+          "vpn: _vpn?|false",
+          "modem: _modem?|false",
+          ".id: _id?|",
+          "bgp-med: _bgpmed?|",
+          "ospf-metric: _ospfmetric?|",
+          ]'
+      - command: ipv6/route
+        normalize: '*/[
+          "dst-address: prefix",
+          "routing-table: vrf?|main",
+          "immediate-gw: _immgw?|",
+          "gateway: _gw?|",
+          "distance: preference?|0",
+          "active: _active?|false",
+          "inactive: _inactive?|false",
+          "disabled: _disabled?|false",
+          "connect: _connect?|false",
+          "static: _static?|false",
+          "dhcp: _dhcp?|false",
+          "bgp: _bgp?|false",
+          "ospf: _ospf?|false",
+          "rip: _rip?|false",
+          "isis: _isis?|false",
+          "vpn: _vpn?|false",
+          "modem: _modem?|false",
+          ".id: _id?|",
+          "bgp-med: _bgpmed?|",
+          "ospf-metric: _ospfmetric?|",
+          ]'

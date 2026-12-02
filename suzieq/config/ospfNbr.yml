@@ -109,3 +109,36 @@ apply:
       "transition: numChanges?|0",
       "lastnonhello: lastChangeTime"
       ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      # Field names come from MikroTik v7 docs only (no live neighbors in the
+      # lab): untested hypothesis
+      - command: routing/ospf/neighbor
+        normalize: '*/[
+          "interface: ifname?|",
+          "address: peerIP?|",
+          "router-id: peerRouterId?|",
+          "state: state?|",
+          "priority: nbrPrio?|0",
+          "area: _area?|",
+          "instance: _inst?|",
+          "state-changes: numChanges?|0",
+          "ls-retransmits: lsaRetxCnt?|0",
+          "adjacency: _adjacency?|",
+        ]'
+      - command: routing/ospf/instance
+        normalize: '*/[
+          "name: _iname?|",
+          "router-id: routerId?|",
+          "vrf: _ivrf?|main",
+          "version: _iver?|",
+        ]'
+      - command: routing/ospf/area
+        normalize: '*/[
+          "name: _aname?|",
+          "area-id: _areaId?|",
+          "instance: _ainst?|",
+        ]'

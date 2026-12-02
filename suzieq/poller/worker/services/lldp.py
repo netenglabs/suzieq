@@ -269,3 +269,74 @@ class LldpService(Service):
 
             self._common_cleaner(entry)
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Normalize RouterOS ip/neighbor (MNDP + CDP + LLDP in one table)
+
+        - ifname is the physical port ("ether9,bridge" -> "ether9"); entries
+          learnt on a VLAN/bridge interface keep that interface name.
+        - MNDP reports the peer port as "<bridge>/<port>": keep the port.
+        - The same neighbor is reported once per protocol (with different
+          MACs), so records are merged on (ifname, peer, peer port); the
+          table is keyed on ifname alone, as for other NOS multiple rows per
+          ifname are emitted for point-to-multipoint ports.
+        """
+        merged: Dict[tuple, dict] = {}
+        for entry in processed_data:
+            ifname = entry.get('ifname', '').split(',')[0].strip()
+            if not ifname:
+                continue
+            disc = entry.pop('_discoveredBy', '')
+            platform = entry.pop('_platform', '')
+            version = entry.pop('_version', '')
+            address4 = entry.pop('_address4', '')
+            address = entry.pop('_address', '')
+            peer_if = entry.pop('_peerIfname', '')
+            if '/' in peer_if and (platform == 'MikroTik' or
+                                   'mndp' in disc.split(',')):
+                peer_if = peer_if.split('/', 1)[1]
+
+            mac = entry.get('peerMacaddr', '').lower()
+            if not entry.get('peerHostname'):
+                # no identity (LLDP w/o sysName): use the MAC; with neither
+                # (MNDP over tunnels) the peer cannot be identified, drop it
+                entry['peerHostname'] = mac
+            if not entry['peerHostname']:
+                continue
+            if not address4 and address and \
+                    not address.lower().startswith('fe80:'):
+                address4 = address
+            entry['mgmtIP'] = address4
+            if not entry.get('description') and (platform or version):
+                entry['description'] = f'{platform} {version}'.strip()
+
+            entry['ifname'] = ifname
+            entry['peerMacaddr'] = mac or '00:00:00:00:00:00'
+            entry['peerIfindex'] = 0
+            if peer_if:
+                entry['peerIfname'] = peer_if
+                entry['subtype'] = 'interface name'
+            else:
+                entry['peerIfname'] = '-'
+                entry['subtype'] = 'mac address'
+            entry['_lldp'] = 'lldp' in disc.split(',')
+
+            key = (ifname, entry['peerHostname'], entry['peerIfname'])
+            old = merged.get(key)
+            if old is None:
+                merged[key] = entry
+                continue
+            # prefer the LLDP-learnt record's MAC, fill in what is missing
+            if entry['_lldp'] and not old['_lldp']:
+                old, entry = entry, old
+                merged[key] = old
+            for fld in ('description', 'mgmtIP'):
+                if not old.get(fld):
+                    old[fld] = entry.get(fld, '')
+            if old['peerMacaddr'] == '00:00:00:00:00:00':
+                old['peerMacaddr'] = entry['peerMacaddr']
+
+        result = list(merged.values())
+        for entry in result:
+            entry.pop('_lldp', None)
+        return result

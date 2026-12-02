@@ -8,7 +8,8 @@ from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import (get_timestamp_from_cisco_time,
                                  get_timestamp_from_junos_time,
                                  convert_asndot_to_asn,
-                                 parse_relative_timestamp)
+                                 parse_relative_timestamp,
+                                 parse_routeros_duration)
 
 
 # pylint: disable=too-many-statements
@@ -27,6 +28,155 @@ class BgpService(Service):
         """
         entry['asn'] = convert_asndot_to_asn(entry.get('asn', 0))
         entry['peerAsn'] = convert_asndot_to_asn(entry.get('peerAsn', 0))
+
+    @staticmethod
+    def _routeros_dur(val, default=0):
+        """RouterOS duration string -> int seconds, default if unparseable"""
+        try:
+            return int(parse_routeros_duration(val))
+        except (ValueError, AttributeError):
+            return default
+
+    @staticmethod
+    def _routeros_afisafi(afis: str):
+        """RouterOS connection afi list ('ip,ipv6') -> [(afi, safi)]
+
+        'ip' and 'ipv6' are seen in real data; the rest are an untested
+        hypothesis based on the v7 docs.
+        """
+        table = {'ip': ('ipv4', 'unicast'), 'ipv6': ('ipv6', 'unicast'),
+                 'l2vpn': ('l2vpn', 'evpn'), 'vpnv4': ('ipv4', 'vpn'),
+                 'vpnv6': ('ipv6', 'vpn'), 'l2vpn-cisco': ('l2vpn', 'vpls')}
+        res = []
+        for item in (afis or 'ip').split(','):
+            item = item.strip()
+            if item in table and table[item] not in res:
+                res.append(table[item])
+        return res or [('ipv4', 'unicast')]
+
+    def _clean_routeros_data(self, processed_data, raw_data):
+        """Left join routing/bgp/connection (configured) with
+        routing/bgp/session (established). Down/disabled peers are emitted
+        with afi/safi '' like EOS; established peers get one row per
+        afi/safi of the connection.
+
+        Validated against real data: connection-only output (all down).
+        Untested hypothesis: session field names/formats.
+        """
+        from ipaddress import ip_address, ip_network
+
+        def _noprefix(addr: str) -> str:
+            return addr.split('/')[0].split('%')[0]
+
+        conns = [e for e in processed_data if e.get('_cname')]
+        sessions = [e for e in processed_data if not e.get('_cname')]
+        used = set()
+        ts_ms = raw_data[0]['timestamp']
+        out = []
+
+        def _find_sessions(conn):
+            net = None
+            try:
+                net = ip_network(conn['_caddr'], strict=False)
+            except ValueError:
+                pass
+            res = []
+            for idx, sess in enumerate(sessions):
+                if idx in used:
+                    continue
+                saddr = _noprefix(sess.get('_saddr', ''))
+                if (net is not None and net.num_addresses > 1
+                        and not conn['_caddr'].endswith(('/32', '/128'))):
+                    try:
+                        if ip_address(saddr) in net:
+                            res.append(idx)
+                    except ValueError:
+                        pass
+                elif saddr and saddr == _noprefix(conn['_caddr']):
+                    res.append(idx)
+            return res
+
+        def _base(conn):
+            vrf = conn.get('vrf') or conn.get('_rtable') or 'main'
+            return {
+                'vrf': 'default' if vrf == 'main' else vrf,
+                'asn': int(conn.get('asn') or 0),
+                'peerAsn': int(conn.get('peerAsn') or 0),
+                'routerId': conn.get('routerId', ''),
+                'updateSource': _noprefix(conn.get('_clocal', '')),
+                'holdTime': self._routeros_dur(conn.get('_chold', '')),
+                'keepaliveTime': self._routeros_dur(conn.get('_ckeep', '')),
+                'peerRouterId': '0.0.0.0', 'bfdStatus': 'disabled',
+                'communityTypes': ['standard'], 'numChanges': 0,
+                'estdTime': 0, 'pfxRx': 0, 'pfxTx': 0, 'pfxBestRx': 0,
+                'afi': '', 'safi': '', 'reason': '', 'notificnReason': '',
+                'defOriginate': False, 'rrclient': False,
+            }
+
+        def _est_rows(base, sess, peer, afis):
+            up_s = self._routeros_dur(sess.get('_uptime', ''))
+            base.update({
+                'peer': peer, 'peerIP': peer, 'state': 'Established',
+                'estdTime': int(ts_ms - up_s * 1000),
+                'peerRouterId': sess.get('_speerId') or '0.0.0.0',
+                'routerId': sess.get('_slocalId') or base['routerId'],
+                'updateSource': (_noprefix(sess.get('_slocal', '')) or
+                                 base['updateSource']),
+                'holdTime': (self._routeros_dur(sess.get('_shold', ''))
+                             or base['holdTime']),
+                'keepaliveTime': (self._routeros_dur(sess.get('_skeep', ''))
+                                  or base['keepaliveTime']),
+            })
+            if int(sess.get('_sasn') or 0) and not base['asn']:
+                base['asn'] = int(sess['_sasn'])
+            if int(sess.get('_speerAsn') or 0) and not base['peerAsn']:
+                base['peerAsn'] = int(sess['_speerAsn'])
+            try:
+                pfx = int(sess.get('_pfx') or 0)
+            except ValueError:
+                pfx = 0
+            rows = []
+            for afi, safi in afis:
+                row = dict(base)
+                row.update({'afi': afi, 'safi': safi})
+                # prefix-count is per session, not per afi: only credit it
+                # when there is a single afi/safi (untested hypothesis)
+                row['pfxRx'] = pfx if len(afis) == 1 else 0
+                rows.append(row)
+            return rows
+
+        for conn in conns:
+            base = _base(conn)
+            afis = self._routeros_afisafi(conn.get('_cafi'))
+            peer = _noprefix(conn['_caddr'])
+            matches = _find_sessions(conn)
+            if conn.get('_disabled') == 'true':
+                row = dict(base, peer=peer, peerIP=peer, state='adminDown')
+                out.append(row)
+                continue
+            est = [i for i in matches
+                   if sessions[i].get('_established', 'true') != 'false']
+            if not est:
+                out.append(dict(base, peer=peer, peerIP=peer,
+                                state='NotEstd'))
+                continue
+            for i in est:
+                used.add(i)
+                sess = sessions[i]
+                speer = _noprefix(sess.get('_saddr', '')) or peer
+                out.extend(_est_rows(dict(base), sess, speer, afis))
+
+        # sessions with no configured connection (e.g. dynamic)
+        for idx, sess in enumerate(sessions):
+            if idx in used:
+                continue
+            base = _base({})
+            base['asn'] = int(sess.get('_sasn') or 0)
+            peer = _noprefix(sess.get('_saddr', ''))
+            out.extend(_est_rows(base, sess, peer, [('ipv4', 'unicast')
+                                                    if ':' not in peer else
+                                                    ('ipv6', 'unicast')]))
+        return out
 
     def _clean_eos_data(self, processed_data, raw_data):
 

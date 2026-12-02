@@ -5,7 +5,8 @@ import numpy as np
 from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import (get_timestamp_from_cisco_time,
                                  get_timestamp_from_iosxe_time,
-                                 get_timestamp_from_junos_time)
+                                 get_timestamp_from_junos_time,
+                                 parse_routeros_duration)
 
 
 class OspfNbrService(Service):
@@ -161,3 +162,72 @@ class OspfNbrService(Service):
 
     def _clean_iosxe_data(self, processed_data, raw_data):
         return self._clean_ios_data(processed_data, raw_data)
+
+    @staticmethod
+    def _routeros_ospf_split(processed_data):
+        """Split merged RouterOS records by origin command using the
+        scratch fields only that endpoint provides.
+        Returns (interfaces, instances, areas, neighbors)."""
+        ifs, insts, areas, nbrs = [], [], [], []
+        for ent in processed_data:
+            if ent.get('_areaId'):
+                areas.append(ent)
+            elif ent.get('_iver'):
+                insts.append(ent)
+            elif ent.get('_ntype') or ent.get('_addr'):
+                ifs.append(ent)
+            else:
+                nbrs.append(ent)
+        return ifs, insts, areas, nbrs
+
+    @staticmethod
+    def _routeros_ospf_lookup(insts, areas):
+        """Return (inst_info, area_id) resolvers.
+
+        inst_info(name) -> (vrf, routerId); with a single instance the
+        name need not match (live interface records have no instance
+        field). area_id(name, inst) -> dotted area id.
+        """
+        def inst_info(name):
+            cand = [i for i in insts if i.get('_iname') == name]
+            if not cand and len(insts) == 1:
+                cand = insts
+            if not cand:
+                return 'default', ''
+            vrf = cand[0].get('_ivrf') or 'main'
+            return ('default' if vrf == 'main' else vrf,
+                    cand[0].get('routerId', ''))
+
+        def area_id(name, inst=''):
+            for ar in areas:
+                if ar.get('_aname') == name and (
+                        not inst or not ar.get('_ainst') or
+                        ar.get('_ainst') == inst):
+                    return ar['_areaId']
+            return '0.0.0.0' if name in ('backbone', '') else name
+        return inst_info, area_id
+
+    def _clean_routeros_data(self, processed_data, raw_data):
+        """Untested hypothesis: built from MikroTik v7 docs; the lab has no
+        OSPF neighbors."""
+        _, insts, areas, nbrs = self._routeros_ospf_split(processed_data)
+        inst_info, area_id = self._routeros_ospf_lookup(insts, areas)
+        ts_ms = raw_data[0]['timestamp']
+        for ent in nbrs:
+            vrf, _ = inst_info(ent.get('_inst', ''))
+            ent['vrf'] = vrf
+            ent['area'] = area_id(ent.get('_area', ''), ent.get('_inst', ''))
+            ent['state'] = ent.get('state', '').lower()
+            ent['bfdStatus'] = 'disabled'
+            ent['lastUpTime'] = 0
+            if ent['state'] == 'full' and ent.get('_adjacency'):
+                try:
+                    ent['lastUpTime'] = int(
+                        ts_ms - parse_routeros_duration(ent['_adjacency'])
+                        * 1000)
+                except ValueError:
+                    pass
+            ent['instance'] = ent.get('_inst', '')
+            for key in [k for k in ent if k.startswith('_')]:
+                del ent[key]
+        return nbrs

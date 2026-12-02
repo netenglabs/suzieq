@@ -547,8 +547,9 @@ def get_timestamp_from_junos_time(in_data: Union[str, Dict[str, str]],
     return int(secs * conversion_unit)
 
 
-_ROUTEROS_DURATION_UNITS = {'w': 604800, 'd': 86400, 'h': 3600, 'm': 60,
-                             's': 1, 'ms': 0.001, 'us': 0.000001}
+_ROUTEROS_DURATION_UNITS = {
+    'w': 604800, 'd': 86400, 'h': 3600, 'm': 60, 's': 1,
+    'ms': 0.001, 'us': 0.000001}
 
 
 def parse_routeros_duration(duration: str) -> float:

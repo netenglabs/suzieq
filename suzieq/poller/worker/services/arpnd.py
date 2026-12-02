@@ -125,3 +125,41 @@ class ArpndService(Service):
             else:
                 entry["state"] = "failed"
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Normalize RouterOS ip/arp and ipv6/neighbor
+
+        RouterOS status: reachable, stale, delay, probe, failed, incomplete,
+        permanent, noarp or empty. Like Linux, stale/delay/probe are usable
+        entries and map to reachable; failed/incomplete (and invalid or
+        disabled static entries, which are not installed) map to failed;
+        permanent (static and DHCP-installed ARP entries) stays permanent.
+        """
+        for entry in processed_data:
+            status = entry.pop('_status', '').lower()
+            dynamic = entry.pop('_dynamic', 'false') == 'true'
+            invalid = entry.pop('_invalid', 'false') == 'true'
+            disabled = entry.pop('_disabled', 'false') == 'true'
+            mac = (entry.get('macaddr') or '').lower()
+            entry['remote'] = False
+
+            if status in ('failed', 'incomplete'):
+                state = 'failed'
+            elif invalid or disabled:
+                state = 'failed'
+            elif status in ('permanent', 'noarp'):
+                state = status
+            elif status in ('reachable', 'stale', 'delay', 'probe'):
+                state = 'reachable'
+            elif not dynamic:
+                state = 'permanent'    # static entry without a status
+            else:
+                state = 'reachable' if mac else 'failed'
+
+            if not mac:
+                mac = '00:00:00:00:00:00'
+                if state != 'noarp':
+                    state = 'failed'
+            entry['macaddr'] = mac
+            entry['state'] = state
+        return processed_data

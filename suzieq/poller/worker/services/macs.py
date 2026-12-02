@@ -221,3 +221,31 @@ class MacsService(Service):
 
         processed_data = np.delete(processed_data, drop_indices).tolist()
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Normalize interface/bridge/host rows.
+
+        flags: local=true -> 'permanent' (bridge/port own MACs, like Linux
+        'permanent'); dynamic (including 'external', i.e. switch-chip learned)
+        -> 'dynamic'; otherwise 'static'; entries with a VTEP address ->
+        'remote'. vlan is 'vid', or 0 when the bridge isn't vlan-filtering.
+        """
+        out = []
+        for entry in processed_data:
+            if str(entry.pop('_invalid', 'false')).lower() == 'true':
+                continue
+            local = str(entry.pop('_local', 'false')).lower() == 'true'
+            dynamic = str(entry.pop('_dynamic', 'false')).lower() == 'true'
+            entry.pop('_external', None)
+            entry['macaddr'] = entry.get('macaddr', '').lower()
+            if entry.get('remoteVtepIp'):
+                entry['flags'] = 'remote'
+            elif local:
+                entry['flags'] = 'permanent'
+            elif dynamic:
+                entry['flags'] = 'dynamic'
+            else:
+                entry['flags'] = 'static'
+            self._add_mackey_protocol(entry)
+            out.append(entry)
+        return out

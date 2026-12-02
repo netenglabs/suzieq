@@ -300,3 +300,42 @@ apply:
           "prefix-counter/entry/outgoing-total: pfxTx",
           "last-error: reason?|",
         ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      # Configured peers (present even when the session is down)
+      - command: routing/bgp/connection
+        normalize: '*/[
+          "name: _cname?|",
+          "remote.address: _caddr?|",
+          "remote.as: peerAsn?|0",
+          "as: asn?|0",
+          "vrf: vrf?|",
+          "routing-table: _rtable?|",
+          "disabled: _disabled?|false",
+          "afi: _cafi?|ip",
+          "local.address: _clocal?|",
+          "local.role: _role?|",
+          "router-id: routerId?|",
+          "hold-time: _chold?|",
+          "keepalive-time: _ckeep?|",
+        ]'
+      # Established sessions (empty when nothing is up). Field names are
+      # from MikroTik v7 docs only: untested hypothesis, see services/bgp.py
+      - command: routing/bgp/session
+        normalize: '*/[
+          "name: _sname?|",
+          "remote.address: _saddr?|",
+          "remote.as: _speerAsn?|0",
+          "local.as: _sasn?|0",
+          "local.address: _slocal?|",
+          "local.id: _slocalId?|",
+          "remote.id: _speerId?|",
+          "established: _established?|",
+          "uptime: _uptime?|",
+          "prefix-count: _pfx?|0",
+          "hold-time: _shold?|",
+          "keepalive-time: _skeep?|",
+        ]'
