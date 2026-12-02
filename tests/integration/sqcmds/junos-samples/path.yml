@@ -22,7 +22,7 @@ tests:
     true, "mtuMatch": true, "inMtu": 9200, "outMtu": 9200, "protocol": "ospf", "ipLookup":
     "10.0.0.12", "vtepLookup": "10.0.0.12", "macLookup": "", "nexthopIp": "10.0.0.12",
     "hopError": "Hop MTU < Src Mtu", "timestamp": 1623025802890}, {"pathid": 1, "hopCount":
-    3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/0.0", "oif": "xe-0/0/1.0",
+    3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/0.0", "oif": "irb.20",
     "vrf": "evpn-vrf", "isL2": false, "overlay": true, "mtuMatch": true, "inMtu":
     9200, "outMtu": 9200, "protocol": "connected", "ipLookup": "172.16.2.0/24", "vtepLookup":
     "", "macLookup": "", "nexthopIp": "", "hopError": "Hop MTU < Src Mtu", "timestamp":
@@ -41,8 +41,8 @@ tests:
     9200, "protocol": "ospf", "ipLookup": "10.0.0.12", "vtepLookup": "10.0.0.12",
     "macLookup": "", "nexthopIp": "10.0.0.12", "hopError": "Hop MTU < Src Mtu", "timestamp":
     1623025802688}, {"pathid": 2, "hopCount": 3, "namespace": "junos", "hostname":
-    "leaf02", "iif": "xe-0/0/1.0", "oif": "xe-0/0/1.0", "vrf": "evpn-vrf", "isL2":
-    false, "overlay": true, "mtuMatch": true, "inMtu": 9200, "outMtu": 9200, "protocol":
+    "leaf02", "iif": "xe-0/0/1.0", "oif": "irb.20", "vrf": "evpn-vrf", "isL2": false,
+    "overlay": true, "mtuMatch": true, "inMtu": 9200, "outMtu": 9200, "protocol":
     "connected", "ipLookup": "172.16.2.0/24", "vtepLookup": "", "macLookup": "", "nexthopIp":
     "", "hopError": "Hop MTU < Src Mtu", "timestamp": 1623025802263}]'
 - command: path show --dest=172.16.3.202 --src=172.16.1.104 --format=json --namespace=junos
@@ -308,7 +308,7 @@ tests:
     true, "mtuMatch": true, "inMtu": 9200, "outMtu": 9200, "protocol": "ospf", "ipLookup":
     "10.0.0.12", "vtepLookup": "10.0.0.12", "macLookup": "", "nexthopIp": "10.0.0.12",
     "hopError": "Hop MTU < Src Mtu", "timestamp": 1623025802890}, {"pathid": 1, "hopCount":
-    3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/0.0", "oif": "xe-0/0/1.0",
+    3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/0.0", "oif": "irb.20",
     "vrf": "evpn-vrf", "isL2": false, "overlay": true, "mtuMatch": true, "inMtu":
     9200, "outMtu": 9200, "protocol": "connected", "ipLookup": "172.16.2.0/24", "vtepLookup":
     "", "macLookup": "", "nexthopIp": "", "hopError": "Hop MTU < Src Mtu", "timestamp":
@@ -327,8 +327,8 @@ tests:
     9200, "protocol": "ospf", "ipLookup": "10.0.0.12", "vtepLookup": "10.0.0.12",
     "macLookup": "", "nexthopIp": "10.0.0.12", "hopError": "Hop MTU < Src Mtu", "timestamp":
     1623025802688}, {"pathid": 2, "hopCount": 3, "namespace": "junos", "hostname":
-    "leaf02", "iif": "xe-0/0/1.0", "oif": "xe-0/0/1.0", "vrf": "evpn-vrf", "isL2":
-    false, "overlay": true, "mtuMatch": true, "inMtu": 9200, "outMtu": 9200, "protocol":
+    "leaf02", "iif": "xe-0/0/1.0", "oif": "irb.20", "vrf": "evpn-vrf", "isL2": false,
+    "overlay": true, "mtuMatch": true, "inMtu": 9200, "outMtu": 9200, "protocol":
     "connected", "ipLookup": "172.16.2.0/24", "vtepLookup": "", "macLookup": "", "nexthopIp":
     "", "hopError": "Hop MTU < Src Mtu", "timestamp": 1623025802263}]'
 - command: path show --dest=172.16.2.104 --src=172.16.1.101 --format=json --namespace=junos
@@ -353,7 +353,7 @@ tests:
     false, "overlay": false, "mtuMatch": true, "inMtu": 9216, "outMtu": 9216, "protocol":
     "", "ipLookup": "172.16.0.0/16", "vtepLookup": "", "macLookup": "", "nexthopIp":
     "172.16.1.254", "hopError": "", "timestamp": 1623025795928}, {"pathid": 2, "hopCount":
-    3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/1.0", "oif": "xe-0/0/1.0",
+    3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/1.0", "oif": "irb.20",
     "vrf": "evpn-vrf", "isL2": false, "overlay": true, "mtuMatch": true, "inMtu":
     9200, "outMtu": 9200, "protocol": "connected", "ipLookup": "172.16.2.0/24", "vtepLookup":
     "", "macLookup": "", "nexthopIp": "", "hopError": "Hop MTU < Src Mtu", "timestamp":
@@ -363,7 +363,7 @@ tests:
     "ospf", "ipLookup": "10.0.0.12", "vtepLookup": "10.0.0.12", "macLookup": "", "nexthopIp":
     "10.0.0.12", "hopError": "Hop MTU < Src Mtu", "timestamp": 1623025802688}, {"pathid":
     1, "hopCount": 3, "namespace": "junos", "hostname": "leaf02", "iif": "xe-0/0/0.0",
-    "oif": "xe-0/0/1.0", "vrf": "evpn-vrf", "isL2": false, "overlay": true, "mtuMatch":
+    "oif": "irb.20", "vrf": "evpn-vrf", "isL2": false, "overlay": true, "mtuMatch":
     true, "inMtu": 9200, "outMtu": 9200, "protocol": "connected", "ipLookup": "172.16.2.0/24",
     "vtepLookup": "", "macLookup": "", "nexthopIp": "", "hopError": "Hop MTU < Src
     Mtu", "timestamp": 1623025802263}]'

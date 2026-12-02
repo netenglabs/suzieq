@@ -1139,10 +1139,14 @@ class PathObj(SqPandasEngine):
 
                 devices_iifs[devkey]['vrf'] = ivrf
                 rt_ts = None
+                route_oifs = []
                 if not (is_l2 or ioverlay):
                     rslt = self._rdf.query('hostname == "{}" and vrf == "{}"'
                                            .format(device, ivrf))
                     if not rslt.empty:
+                        route_oifs = [
+                            x for x in rslt.oifs.iloc[0]
+                            if x and not str(x).startswith('_nexthopVrf:')]
                         devices_iifs[devkey]['timestamp'] = \
                             rslt.timestamp.iloc[0]
                         devices_iifs[devkey]['protocol'] = \
@@ -1232,6 +1236,14 @@ class PathObj(SqPandasEngine):
                             'l2_visited_devices': l2_visited_devices.copy()
                         }
 
+                if not newdevices_iifs and route_oifs:
+                    # The path ends here without reaching a polled nexthop
+                    # (destination not polled). The oif of a hop is otherwise
+                    # only filled in from the next hop, so use the outgoing
+                    # interface(s) of the route used for the lookup.
+                    devices_iifs[devkey]['egress_oif'] = ', '.join(
+                        dict.fromkeys(route_oifs))
+
                 if not paths:
                     newpaths.append(
                         [OrderedDict({devkey: devices_iifs[devkey]})])
@@ -1296,7 +1308,8 @@ class PathObj(SqPandasEngine):
                     "namespace": self.namespace,
                     "hostname": item.split('/')[0],
                     "iif": ele[item]["iif"],
-                    "oif": ele[item]['oif'],
+                    "oif": (ele[item].get('egress_oif') or
+                            ele[item]['oif']),
                     "vrf": ele[item]["vrf"],
                     "isL2": ele[item].get("is_l2", False),
                     "overlay": overlay,
@@ -1330,7 +1343,8 @@ class PathObj(SqPandasEngine):
                         # than the true source endpoint, and we're jumping into
                         # VXLAN, its not correct to use the isL2 from nexthop.
                         prev_hop['isL2'] = hop['isL2']
-                    prev_hop['oif'] = hop['oif']
+                    # The oif stored with a hop is the previous hop's oif
+                    prev_hop['oif'] = ele[item]['oif']
                     if isinstance(hop['outMtu'], str) and '/' in hop['outMtu']:
                         prev_hop['outMtu'] = int(hop['outMtu'].split('/')[0])
                     else:
