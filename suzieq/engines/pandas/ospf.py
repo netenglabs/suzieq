@@ -104,12 +104,24 @@ class OspfObj(SqPandasEngine):
                      .get(columns=nbrcols, **kwargs)
         if nbr_df.empty:
             ospf_clmns = ospfschema.get_display_fields(['default'])
-            missing_cols = set(ospf_clmns) - set(df.columns)
-            for col in missing_cols:
+            # list, not set: keep the column order deterministic
+            for col in [c for c in ospf_clmns if c not in df.columns]:
                 df[col] = np.nan
             df = df.fillna({'peerIP': '-', 'peerHostname': '',
                             'lastChangeTime': 0, 'numChanges': 0,
                             'ifState': '', 'adjState': ''})
+            if 'state' in df.columns:
+                # the interface state, ifState in the merged case below
+                df['ifState'] = df.pop('state')
+            # No neighbor anywhere: as in the merged case below, an
+            # interface is 'passive' if configured so, else 'fail'
+            if 'passive' in df.columns and not df.empty:
+                df['adjState'] = np.where(df['passive'].eq(True),
+                                          'passive', 'fail')
+                df.loc[df['adjState'] == 'passive', 'peerIP'] = ''
+                df = df.drop(columns=['passive'])
+            if query_str and not df.empty:
+                df = df.query(query_str).reset_index(drop=True)
             return df
 
         merge_cols = [x for x in ['namespace', 'hostname', 'ifname']
