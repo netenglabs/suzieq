@@ -1,0 +1,39 @@
+description: 'Testing verbs for ospf: show summarize unique assert'
+tests:
+- command: ospf show --columns='hostname vrf ifname area ipAddress nbrCount adjState
+    peerIP' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf show routeros
+  output: '[{"hostname": "desktop-21.stone.info", "vrf": "default", "ifname": "bridge",
+    "area": "0.0.0.0", "ipAddress": "37.112.210.139/24", "nbrCount": 0, "adjState":
+    "passive", "peerIP": ""}]'
+- command: ospf show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf show routeros
+  output: '[{"hostname": "desktop-21.stone.info"}]'
+- command: ospf summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf summarize routeros
+  output: '{"routeros": {"deviceCnt": 1, "peerCnt": 1, "stubbyPeerCnt": 0, "passivePeerCnt":
+    1, "unnumberedPeerCnt": 0, "failedPeerCnt": 0, "area": {"0.0.0.0": 1}, "vrf":
+    {"default": 1}, "helloTime": {"10": 1}, "deadTime": {"40": 1}, "retxTime": {"5":
+    1}, "networkType": {"broadcast": 1}, "adjChangesStat": [0.0, 0.0, 0.0], "upTimeStat":
+    [0, 0, 0]}}'
+- command: ospf unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}]'
+- command: ospf unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf unique routeros
+  output: '[{"hostname": "desktop-21.stone.info", "numRows": 1}]'
+- command: ospf unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}]'
+- command: ospf assert --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: ospf assert routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "default", "ifname": "bridge", "adjState": "passive", "assertReason": [], "result":
+    "pass"}]'

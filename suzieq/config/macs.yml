@@ -102,3 +102,19 @@ apply:
         "vlanId: vlan",
         "flags: flags?|remote",
         ]'
+
+  # Bridge host table (FDB). 'vid' is absent when the bridge is not
+  # vlan-filtering, which maps to vlan 0.
+  routeros:
+    version: all
+    command: interface/bridge/host
+    normalize: '*/[
+      "mac-address: macaddr",
+      "on-interface: oif?|",
+      "vid: vlan?|0",
+      "local: _local?|false",
+      "dynamic: _dynamic?|false",
+      "invalid: _invalid?|false",
+      "remote-ip: remoteVtepIp?|",
+      "remote-address: _remoteAddress?|",
+    ]'

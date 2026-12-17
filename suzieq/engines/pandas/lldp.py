@@ -159,14 +159,22 @@ class LldpObj(SqPandasEngine):
                                                  'default': np.nan,
                                                  '': np.nan}})
 
+        # Member ports of a bond collapse into one row per bond, as before.
+        # Other ports keep one row per neighbor: a port can have several
+        # (shared segments, point-to-multipoint links).
+        nbr_cols = [x for x in ['peerHostname', 'peerIfname', 'peerMacaddr',
+                                'peerIfindex'] if x in df.columns]
+        lldp_df['_nbr'] = np.where(
+            lldp_df.master.isnull(),
+            lldp_df[nbr_cols].astype(str).agg('/'.join, axis=1), '')
         lldp_df['ifname'] = np.where(~lldp_df.master.isnull(),
                                      lldp_df.master, lldp_df.ifname)
         lldp_df['peerIfname'] = np.where(~lldp_df.master_peer.isnull(),
                                          lldp_df.master_peer,
                                          lldp_df.peerIfname)
         lldp_df = lldp_df.drop_duplicates(
-            subset=['namespace', 'hostname', 'ifname']) \
-            .drop(columns=['master', 'master_peer'], errors='ignore')
+            subset=['namespace', 'hostname', 'ifname', '_nbr']) \
+            .drop(columns=['master', 'master_peer', '_nbr'], errors='ignore')
 
         return lldp_df
 

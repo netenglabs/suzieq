@@ -1,6 +1,6 @@
 import re
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from json import loads
 from typing import Dict
 
@@ -12,7 +12,8 @@ from suzieq.shared.utils import (MISSING_SPEED, MISSING_SPEED_IF_TYPES,
                                  expand_ios_ifname, expand_nxos_ifname,
                                  get_timestamp_from_junos_time,
                                  normalize_junos_field,
-                                 parse_relative_timestamp)
+                                 parse_relative_timestamp, routeros_bool,
+                                 routeros_int)
 
 
 # pylint: disable=too-many-statements
@@ -1085,3 +1086,223 @@ class InterfaceService(Service):
         if len(processed_data) > 1:
             processed_data.pop(0)
         return processed_data
+
+    # RouterOS interface type -> SuzieQ type vocabulary
+    _ROUTEROS_TYPES = {
+        'ether': 'ethernet', 'bridge': 'bridge', 'vlan': 'vlan',
+        'vrf': 'vrf', 'loopback': 'loopback', 'bond': 'bond',
+        'vxlan': 'vxlan', 'veth': 'veth',
+        'gre-tunnel': 'tunnel', 'eoip': 'tunnel', 'ipip-tunnel': 'tunnel',
+        'ipipv6-tunnel': 'tunnel', 'gre6-tunnel': 'tunnel',
+        'eoipv6': 'tunnel', 'sit': 'tunnel', '6to4': 'tunnel',
+        'wg': 'tunnel', 'pppoe-out': 'pppoe', 'pppoe-in': 'pppoe',
+        'wlan': 'wireless',
+    }
+
+    @staticmethod
+    def _routeros_epoch(tstr: str, gmtoff: str) -> int:
+        """Device-local 'YYYY-MM-DD HH:MM:SS' + gmt-offset '-07:00' -> ms.
+        Returns 0 if either is missing/unparseable."""
+        try:
+            local = datetime.strptime(tstr.strip(), '%Y-%m-%d %H:%M:%S') \
+                .replace(tzinfo=timezone.utc).timestamp()
+            sign = -1 if gmtoff.startswith('-') else 1
+            hrs, mins = gmtoff.lstrip('+-').split(':')[:2]
+            off = sign * (int(hrs) * 3600 + int(mins) * 60)
+        except (ValueError, AttributeError):
+            return 0
+        return int((local - off) * 1000)
+
+    @classmethod
+    def _routeros_set_switchport(cls, entry, name, bridge, info, tagged):
+        """L2 info for a port of a vlan-filtering bridge.
+
+        Same convention as other NOS: vlan is the access VLAN, or the native
+        VLAN of a trunk (0 if the trunk has no native VLAN), portmode is
+        access or trunk. A port tagged in any bridge/vlan entry is a trunk.
+        Bridges without vlan-filtering do no per-VLAN forwarding, so their
+        ports are left at vlan 0 / no portmode.
+        """
+        pvid, frames = info
+        if name in tagged.get(bridge, ()):
+            entry['portmode'] = 'trunk'
+            if frames == 'admit-only-vlan-tagged':
+                entry['vlan'] = 0
+                return
+        else:
+            entry['portmode'] = 'access'
+        entry['vlan'] = routeros_int(pvid, 1)
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Join the per-menu RouterOS records into interface records"""
+        ifs, ids = {}, {}
+        v4, v6, vlans, ports, bonds, vrfs = {}, {}, {}, {}, {}, {}
+        portinfo, filtering, tagged = {}, set(), {}
+        gmtoff = ''
+        rates = {}
+        # interface records come first (first command); '*XX' bridge ports
+        # are resolved against their .id
+        for rec in processed_data:
+            if 'ifname' in rec:
+                ifs[rec['ifname']] = rec
+                ids[rec['_id']] = rec['ifname']
+        for rec in processed_data:
+            if 'ifname' in rec:
+                continue
+            if '_a4' in rec:
+                if (not routeros_bool(rec['_dis4']) and
+                        not routeros_bool(rec['_inv4']) and rec['_if4']):
+                    v4.setdefault(rec['_if4'], []).append(rec['_a4'])
+            elif '_a6' in rec:
+                if (not routeros_bool(rec['_dis6']) and
+                        not routeros_bool(rec['_inv6']) and rec['_if6']):
+                    v6.setdefault(rec['_if6'], []).append(rec['_a6'])
+            elif '_vlname' in rec:
+                vlans[rec['_vlname']] = rec
+            elif '_brport' in rec:
+                # '*XX' = reference to an object not (or no longer) named:
+                # resolve through .id, drop the membership if unresolvable
+                port, brname = rec['_brport'], rec['_brname']
+                if port.startswith('*'):
+                    port = ids.get(port, '')
+                if brname.startswith('*'):
+                    brname = ids.get(brname, '')
+                if port and brname and not routeros_bool(rec['_brdis']):
+                    ports[port] = brname
+                    portinfo[port] = (rec['_brpvid'], rec['_brframes'])
+            elif '_brdgname' in rec:
+                if routeros_bool(rec['_brdgfilt']):
+                    filtering.add(rec['_brdgname'])
+            elif '_bvbridge' in rec:
+                brname = rec['_bvbridge']
+                if brname.startswith('*'):
+                    brname = ids.get(brname, '')
+                if brname and not routeros_bool(rec['_bvdis']):
+                    members = tagged.setdefault(brname, set())
+                    for lst in (rec['_bvtag'], rec['_bvctag']):
+                        members.update(i for i in lst.split(',')
+                                       if i and not i.startswith('*'))
+            elif '_bondname' in rec:
+                for slave in rec['_bondslaves'].split(','):
+                    if slave:
+                        bonds[slave] = rec['_bondname']
+            elif '_vrfname' in rec:
+                if not routeros_bool(rec['_vrfdis']):
+                    vrfs[rec['_vrfname']] = [
+                        i for i in rec['_vrfifs'].split(',') if i]
+            elif '_gmtoff' in rec:
+                gmtoff = rec['_gmtoff']
+            elif '_monname' in rec:
+                rates[rec['_monname']] = self._routeros_speed(
+                    rec['_monstatus'], rec['_monrate'])
+
+        # ip/vrf membership, used when the interface has no 'vrf' field
+        # (7.15). 'all' on the builtin main vrf means default.
+        member_vrf = {}
+        for vname, members in vrfs.items():
+            if vname == 'main':
+                continue
+            for member in members:
+                member_vrf[member] = vname
+
+        result = []
+        phys_members = set()
+        for name, entry in ifs.items():
+            itype = self._ROUTEROS_TYPES.get(entry['type'], entry['type'])
+            # speed is judged on the real type: a virtual bond member
+            # (eoip, gre, vxlan, veth...) has no rate to complain about
+            base_type = itype
+            if name in bonds:
+                itype = 'bond_slave'
+
+            disabled = routeros_bool(entry.pop('_disabled'))
+            running = routeros_bool(entry.pop('_running'))
+            entry['adminState'] = 'down' if disabled else 'up'
+            if disabled:
+                entry['state'] = 'down'
+            elif running:
+                entry['state'] = 'up'
+            elif itype in ('ethernet', 'bond_slave'):
+                # enabled port without carrier
+                entry['state'] = 'notConnected'
+            else:
+                entry['state'] = 'down'
+
+            entry['type'] = itype
+            entry['speed'] = rates.get(
+                name, MISSING_SPEED if base_type in MISSING_SPEED_IF_TYPES
+                else NO_SPEED)
+            if name in bonds and base_type == 'ethernet':
+                phys_members.add(name)
+            amtu = entry.pop('_amtu')
+            mtu = entry.pop('_mtu')
+            entry['mtu'] = (routeros_int(amtu, 0) or
+                            routeros_int(mtu, 0))
+            entry['macaddr'] = entry['macaddr'].lower()
+
+            vrf = entry.pop('_vrf') or member_vrf.get(name, '')
+            if vrf == 'main':
+                vrf = ''
+            if name in ports:
+                # Bridge ports use the vendor-neutral 'bridge' master, as
+                # EOS/NXOS/Junos/Cumulus do: the path, lldp and topology
+                # engines key L2 switchport handling on master == 'bridge',
+                # whatever the bridge is actually named on the device.
+                entry['master'] = 'bridge'
+            elif name in bonds:
+                entry['master'] = bonds[name]
+            else:
+                entry['master'] = vrf
+
+            if name in ports and ports[name] in filtering:
+                self._routeros_set_switchport(entry, name, ports[name],
+                                              portinfo[name], tagged)
+
+            if itype == 'vlan':
+                entry['vlan'] = routeros_int(
+                    vlans.get(name, {}).get('_vlid'), 0)
+
+            entry['ipAddressList'] = v4.get(name, [])
+            entry['ip6AddressList'] = v6.get(name, [])
+
+            lastup = entry.pop('_lastup')
+            lastdown = entry.pop('_lastdown')
+            entry['statusChangeTimestamp'] = self._routeros_epoch(
+                lastup if entry['state'] == 'up' else lastdown, gmtoff)
+            entry.pop('_id')
+            result.append(entry)
+
+        # A bond runs at the sum of its up physical members' link rates; a
+        # bond of only virtual members (e.g. EoIP) has no speed (NO_SPEED);
+        # one whose physical members are all down stays MISSING_SPEED
+        bond_speed, phys_bonds = {}, set()
+        for entry in result:
+            bond = bonds.get(entry['ifname'])
+            if not bond or entry['ifname'] not in phys_members:
+                continue
+            phys_bonds.add(bond)
+            if entry['state'] == 'up' and entry['speed'] > 0:
+                bond_speed[bond] = bond_speed.get(bond, 0) + entry['speed']
+        member_bonds = set(bonds.values())
+        for entry in result:
+            if entry['type'] != 'bond':
+                continue
+            bname = entry['ifname']
+            if bname in bond_speed:
+                entry['speed'] = bond_speed[bname]
+            elif bname in member_bonds and bname not in phys_bonds:
+                entry['speed'] = NO_SPEED
+        return result
+
+    @staticmethod
+    def _routeros_speed(status: str, rate: str) -> int:
+        """Ethernet monitor status + rate ('2.5Gbps') -> speed in Mbps.
+
+        Ports without link report no rate: MISSING_SPEED. Virtual NICs
+        (e.g. CHR virtio) report link-ok without a rate: NO_SPEED.
+        """
+        match = re.fullmatch(r'([\d.]+)([MGT])bps', rate or '')
+        if match:
+            mult = {'M': 1, 'G': 1000, 'T': 1000000}[match.group(2)]
+            return int(float(match.group(1)) * mult)
+        return NO_SPEED if status == 'link-ok' else MISSING_SPEED

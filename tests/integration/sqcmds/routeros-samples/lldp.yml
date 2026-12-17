@@ -1,0 +1,110 @@
+description: 'Testing verbs for lldp: show summarize unique'
+tests:
+- command: lldp show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether7", "peerHostname": "a7:eb:fb:5b:a8:7c", "peerIfname": "-", "description":
+    "", "mgmtIP": "", "timestamp": 1796221460666}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether23", "peerHostname": "desktop-21.stone.info",
+    "peerIfname": "ether9", "description": "MikroTik RouterOS 7.20 (stable) 2025-09-29
+    09:33:57 RB3011UiAS", "mgmtIP": "37.112.210.139", "timestamp": 1796221460666},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether24", "peerHostname": "ap01", "peerIfname": "eth0", "description": "", "mgmtIP":
+    "37.112.78.200", "timestamp": 1796221460666}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus1", "peerHostname": "hv01.lan",
+    "peerIfname": "eth1", "description": "", "mgmtIP": "37.112.210.152", "timestamp":
+    1796221460666}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus3", "peerHostname": "4f:77:99:d8:6a:7f", "peerIfname": "-",
+    "description": "", "mgmtIP": "", "timestamp": 1796221460666}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "BR0V0500-OOB", "peerHostname":
+    "desktop-21.stone.info", "peerIfname": "br0v0500_MGMT", "description": "MikroTik
+    7.20 (stable) 2025-09-29 09:33:57", "mgmtIP": "37.112.78.195", "timestamp": 1796221460666},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether9",
+    "peerHostname": "email-53.allen-mendoza.com", "peerIfname": "ether23", "description":
+    "MikroTik RouterOS 7.15.2 (stable) 2024-06-26 11:42:37 CRS328-24P-4S+", "mgmtIP":
+    "f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af", "timestamp": 1796221460878}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "peerHostname":
+    "email-53.allen-mendoza.com", "peerIfname": "BR0V0500-OOB", "description": "MikroTik
+    7.15.2 (stable) 2024-06-26 11:42:37", "mgmtIP": "37.112.78.197", "timestamp":
+    1796221460878}]'
+- command: lldp show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"}]'
+- command: lldp show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether7", "peerHostname": "a7:eb:fb:5b:a8:7c", "peerIfname": "-", "description":
+    "", "mgmtIP": "", "timestamp": 1796221460666, "peerIfindex": 0, "peerMacaddr":
+    "a7:eb:fb:5b:a8:7c", "subtype": "mac address", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether23", "peerHostname":
+    "desktop-21.stone.info", "peerIfname": "ether9", "description": "MikroTik RouterOS
+    7.20 (stable) 2025-09-29 09:33:57 RB3011UiAS", "mgmtIP": "37.112.210.139", "timestamp":
+    1796221460666, "peerIfindex": 0, "peerMacaddr": "dc:18:c9:0c:46:30", "subtype":
+    "interface name", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether24", "peerHostname": "ap01", "peerIfname": "eth0", "description":
+    "", "mgmtIP": "37.112.78.200", "timestamp": 1796221460666, "peerIfindex": 0, "peerMacaddr":
+    "91:19:88:f8:1a:01", "subtype": "interface name", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus1",
+    "peerHostname": "hv01.lan", "peerIfname": "eth1", "description": "", "mgmtIP":
+    "37.112.210.152", "timestamp": 1796221460666, "peerIfindex": 0, "peerMacaddr":
+    "fa:49:7a:c9:69:a2", "subtype": "interface name", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus3",
+    "peerHostname": "4f:77:99:d8:6a:7f", "peerIfname": "-", "description": "", "mgmtIP":
+    "", "timestamp": 1796221460666, "peerIfindex": 0, "peerMacaddr": "4f:77:99:d8:6a:7f",
+    "subtype": "mac address", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "BR0V0500-OOB", "peerHostname": "desktop-21.stone.info",
+    "peerIfname": "br0v0500_MGMT", "description": "MikroTik 7.20 (stable) 2025-09-29
+    09:33:57", "mgmtIP": "37.112.78.195", "timestamp": 1796221460666, "peerIfindex":
+    0, "peerMacaddr": "2c:05:b1:a8:dc:2b", "subtype": "interface name", "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+    "ether9", "peerHostname": "email-53.allen-mendoza.com", "peerIfname": "ether23",
+    "description": "MikroTik RouterOS 7.15.2 (stable) 2024-06-26 11:42:37 CRS328-24P-4S+",
+    "mgmtIP": "f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af", "timestamp": 1796221460878,
+    "peerIfindex": 0, "peerMacaddr": "18:81:0d:3f:94:a3", "subtype": "interface name",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0500_MGMT", "peerHostname": "email-53.allen-mendoza.com", "peerIfname":
+    "BR0V0500-OOB", "description": "MikroTik 7.15.2 (stable) 2024-06-26 11:42:37",
+    "mgmtIP": "37.112.78.197", "timestamp": 1796221460878, "peerIfindex": 0, "peerMacaddr":
+    "c2:10:b3:35:18:1a", "subtype": "interface name", "active": true}]'
+- command: lldp summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "nbrCnt": 8, "peerHostnameCnt": 8, "uniquePeerMgmtIPCnt":
+    7, "missingPeerInfoCnt": 2}}'
+- command: lldp unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: lldp unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp unique routeros
+  output: '[{"hostname": "desktop-21.stone.info", "numRows": 2}, {"hostname": "email-53.allen-mendoza.com",
+    "numRows": 6}]'
+- command: lldp unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: lldp show --peerHostname=desktop-21.stone.info --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether23", "peerHostname": "desktop-21.stone.info", "peerIfname": "ether9", "description":
+    "MikroTik RouterOS 7.20 (stable) 2025-09-29 09:33:57 RB3011UiAS", "mgmtIP": "37.112.210.139",
+    "timestamp": 1796221460666}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "BR0V0500-OOB", "peerHostname": "desktop-21.stone.info", "peerIfname":
+    "br0v0500_MGMT", "description": "MikroTik 7.20 (stable) 2025-09-29 09:33:57",
+    "mgmtIP": "37.112.78.195", "timestamp": 1796221460666}]'
+- command: lldp show --hostname=email-53.allen-mendoza.com --ifname=ether23 --format=json
+    --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: lldp show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether23", "peerHostname": "desktop-21.stone.info", "peerIfname": "ether9", "description":
+    "MikroTik RouterOS 7.20 (stable) 2025-09-29 09:33:57 RB3011UiAS", "mgmtIP": "37.112.210.139",
+    "timestamp": 1796221460666}]'

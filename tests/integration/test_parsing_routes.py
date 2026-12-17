@@ -41,7 +41,8 @@ def validate_routes(df: pd.DataFrame):
         .preference != 0).all()
 
     # The OS that supply route uptime
-    upt_df = df.query('not os.isin(["linux", "sonic", "cumulus", "eos"]) and '
+    upt_df = df.query('not os.isin(["linux", "sonic", "cumulus", "eos", '
+                      '"routeros"]) and '
                       'not protocol.isin(["local", "connected", "static"])')
     assert (upt_df.statusChangeTimestamp != 0).all()
 
@@ -57,8 +58,11 @@ def validate_interfaces(df: pd.DataFrame, datadir: str):
     '''
 
     # Create a new df of namespace/hostname/vrf to oif mapping
-    only_oifs = df[['namespace', 'hostname', 'vrf', 'oifs']] \
-        .query('vrf != ":vxlan"') \
+    # drop/reject routes have no real outgoing interface, and can live in a
+    # vrf that has no interfaces at all
+    only_oifs = df[['namespace', 'hostname', 'vrf', 'oifs', 'action']] \
+        .query('vrf != ":vxlan" and action not in ["drop", "reject"]') \
+        .drop(columns=['action']) \
         .explode('oifs') \
         .dropna() \
         .groupby(by=['namespace', 'hostname', 'vrf'])['oifs'] \
@@ -109,4 +113,6 @@ def test_routes_parsing(table, datadir, get_table_data):
     validate_host_shape(df, ns_dict)
     validate_routes(df)
     validate_interfaces(df, datadir)
-    validate_vrfs(df, 'routes', datadir)
+    # RouterOS routing tables (policy routing, dangling '*<id>' refs) need
+    # not be VRFs, so they have no vrf interface
+    validate_vrfs(df.query('os != "routeros"'), 'routes', datadir)

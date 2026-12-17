@@ -148,8 +148,9 @@ class Source(ControllerPlugin):
                 if key in host_keys:
                     host_keys.remove(key)
 
-            if host.get('transport') == 'https' and not host.get('devtype'):
-                raise InventorySourceError('Missing devtype in https transport'
+            if (host.get('transport') in ('http', 'https')
+                    and not host.get('devtype')):
+                raise InventorySourceError('Missing devtype in REST transport'
                                            f' for host {host.get("address")}')
 
             if host_keys:

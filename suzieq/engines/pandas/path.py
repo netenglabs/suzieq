@@ -260,6 +260,52 @@ class PathObj(SqPandasEngine):
         if self._rdf.query(f"hostname.isin({self.src_device.tolist()})").empty:
             raise EmptyDataframeError(f"No routes found for {self.src_device}")
 
+    def _get_svi_vrf(self, hostname: str, vlan: int) -> Optional[str]:
+        """Return the VRF (master) of the SVI for a VLAN on a host.
+
+        Returns None if no SVI is found or the match is ambiguous, so the
+        caller keeps its default-VRF fallback.
+
+        An interface named vlan<N>/Vlan<N> (EOS, NXOS, Cumulus, SONiC, ...)
+        is used first. Otherwise any interface on the host with
+        type == 'vlan' and vlan == N is a candidate, which covers NOS whose
+        SVIs are free-form named (RouterOS, e.g. 'br0v0010_MGMT') or not
+        named vlanN (Junos irb.N). type 'vlan' is also used for routed
+        subinterfaces, which are not SVIs, so these are dropped:
+          - candidates that are themselves bridge ports (master 'bridge'),
+          - candidates named <parent>.<N> whose parent on the same host is
+            an ethernet/bond/bond_slave interface (e.g. swp3.4, eth1.2).
+        Subinterfaces with free-form names (RouterOS vlan on an ethernet
+        port) can't be told apart from SVIs since the parent isn't stored;
+        if the remaining candidates disagree on the VRF, the result is
+        ambiguous and None is returned.
+        """
+        hostdf = self._if_df[self._if_df["hostname"] == hostname]
+        if hostdf.empty or not vlan:
+            return None
+
+        vdf = hostdf[hostdf.ifname.isin([f'vlan{vlan}', f'Vlan{vlan}'])]
+        if not vdf.empty:
+            return vdf.iloc[0].master.strip()
+
+        vdf = hostdf[(hostdf.type == 'vlan') & (hostdf.vlan == vlan) &
+                     (hostdf.master != 'bridge')]
+        if vdf.empty:
+            return None
+
+        phys_ifs = set(hostdf.loc[hostdf.type.isin(
+            ['ethernet', 'bond', 'bond_slave']), 'ifname'])
+
+        def _is_subif(ifname: str) -> bool:
+            parent, sep, sub = ifname.rpartition('.')
+            return bool(sep) and sub == str(vlan) and parent in phys_ifs
+
+        vdf = vdf[~vdf.ifname.apply(_is_subif)]
+        vrfs = vdf.master.str.strip().unique().tolist()
+        if len(vrfs) != 1:
+            return None
+        return vrfs[0]
+
     def _get_vrf(self, hostname: str, ifname: str, addr: str) -> str:
         """Determine the VRF given either the ifname or ipaddr"""
         vrf = ''
@@ -295,14 +341,12 @@ class PathObj(SqPandasEngine):
                 # No address, but a bridge interface as the master
                 if (iifdf.iloc[0]['vlan'] and
                    iifdf.iloc[0]['portmode'] != 'trunk'):
-                    # Check if there's an SVI, assuming format is vlan*
+                    # Check if there's an SVI for the access VLAN
                     # TODO: Handle trunk
-                    vlan = iifdf.iloc[0]['vlan']
-                    vdf = self._if_df.query(f'hostname=="{hostname}" and '
-                                            f'(ifname=="vlan{vlan}" or '
-                                            f'ifname=="Vlan{vlan}")')
-                    if not vdf.empty:
-                        vrf = vdf.iloc[0].master.strip()
+                    svi_vrf = self._get_svi_vrf(hostname,
+                                                iifdf.iloc[0]['vlan'])
+                    if svi_vrf is not None:
+                        vrf = svi_vrf
 
         if not iifdf.empty and not vrf:
             vrf = iifdf.iloc[0].master.strip()
@@ -348,6 +392,18 @@ class PathObj(SqPandasEngine):
                     f' hostname != "{self._mlag_peers[device]}"')
             else:
                 macdf = macdf.query(f'vlan != 0 and not oif.isin({ign_ifs})')
+            # The bridge's own MACs point at the bridge device itself,
+            # whatever it is named (Cumulus/Linux conventionally call it
+            # 'bridge', RouterOS bridges are free-form named). Skip those
+            # too, identifying the bridge by interface type.
+            if not macdf.empty:
+                br_ifs = self._if_df.loc[self._if_df.type == 'bridge',
+                                         ['hostname', 'ifname']]
+                if not br_ifs.empty:
+                    is_br = pd.MultiIndex.from_frame(
+                        macdf[['hostname', 'oif']]).isin(
+                        pd.MultiIndex.from_frame(br_ifs))
+                    macdf = macdf[~is_br]
 
         for row in rslt_df.itertuples():
             mac_entry = macdf.query(f'hostname == "{row.hostname}"')
@@ -1083,10 +1139,14 @@ class PathObj(SqPandasEngine):
 
                 devices_iifs[devkey]['vrf'] = ivrf
                 rt_ts = None
+                route_oifs = []
                 if not (is_l2 or ioverlay):
                     rslt = self._rdf.query('hostname == "{}" and vrf == "{}"'
                                            .format(device, ivrf))
                     if not rslt.empty:
+                        route_oifs = [
+                            x for x in rslt.oifs.iloc[0]
+                            if x and not str(x).startswith('_nexthopVrf:')]
                         devices_iifs[devkey]['timestamp'] = \
                             rslt.timestamp.iloc[0]
                         devices_iifs[devkey]['protocol'] = \
@@ -1176,6 +1236,14 @@ class PathObj(SqPandasEngine):
                             'l2_visited_devices': l2_visited_devices.copy()
                         }
 
+                if not newdevices_iifs and route_oifs:
+                    # The path ends here without reaching a polled nexthop
+                    # (destination not polled). The oif of a hop is otherwise
+                    # only filled in from the next hop, so use the outgoing
+                    # interface(s) of the route used for the lookup.
+                    devices_iifs[devkey]['egress_oif'] = ', '.join(
+                        dict.fromkeys(route_oifs))
+
                 if not paths:
                     newpaths.append(
                         [OrderedDict({devkey: devices_iifs[devkey]})])
@@ -1240,7 +1308,8 @@ class PathObj(SqPandasEngine):
                     "namespace": self.namespace,
                     "hostname": item.split('/')[0],
                     "iif": ele[item]["iif"],
-                    "oif": ele[item]['oif'],
+                    "oif": (ele[item].get('egress_oif') or
+                            ele[item]['oif']),
                     "vrf": ele[item]["vrf"],
                     "isL2": ele[item].get("is_l2", False),
                     "overlay": overlay,
@@ -1274,7 +1343,8 @@ class PathObj(SqPandasEngine):
                         # than the true source endpoint, and we're jumping into
                         # VXLAN, its not correct to use the isL2 from nexthop.
                         prev_hop['isL2'] = hop['isL2']
-                    prev_hop['oif'] = hop['oif']
+                    # The oif stored with a hop is the previous hop's oif
+                    prev_hop['oif'] = ele[item]['oif']
                     if isinstance(hop['outMtu'], str) and '/' in hop['outMtu']:
                         prev_hop['outMtu'] = int(hop['outMtu'].split('/')[0])
                     else:

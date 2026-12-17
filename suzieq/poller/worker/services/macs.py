@@ -3,7 +3,8 @@ import re
 import numpy as np
 
 from suzieq.poller.worker.services.service import Service
-from suzieq.shared.utils import convert_macaddr_format_to_colon
+from suzieq.shared.utils import (convert_macaddr_format_to_colon,
+                                 routeros_bool)
 from suzieq.shared.utils import (expand_nxos_ifname, expand_eos_ifname,
                                  expand_ios_ifname)
 
@@ -221,3 +222,35 @@ class MacsService(Service):
 
         processed_data = np.delete(processed_data, drop_indices).tolist()
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """Normalize interface/bridge/host rows.
+
+        flags: local=true -> 'permanent' (bridge/port own MACs, like Linux
+        'permanent'); dynamic (including 'external', i.e. switch-chip learned)
+        -> 'dynamic'; otherwise 'static'; entries with a VTEP address ->
+        'remote'. vlan is 'vid', or 0 when the bridge isn't vlan-filtering.
+        The VTEP is 'remote-ip' (RouterOS 7.19+ VXLAN-learned hosts); older
+        releases are accepted under 'remote-address'.
+        """
+        out = []
+        for entry in processed_data:
+            if routeros_bool(entry.pop('_invalid', '')):
+                continue
+            local = routeros_bool(entry.pop('_local', ''))
+            dynamic = routeros_bool(entry.pop('_dynamic', ''))
+            entry['macaddr'] = entry.get('macaddr', '').lower()
+            alt_vtep = entry.pop('_remoteAddress', '')
+            if not entry.get('remoteVtepIp'):
+                entry['remoteVtepIp'] = alt_vtep or ''
+            if entry.get('remoteVtepIp'):
+                entry['flags'] = 'remote'
+            elif local:
+                entry['flags'] = 'permanent'
+            elif dynamic:
+                entry['flags'] = 'dynamic'
+            else:
+                entry['flags'] = 'static'
+            self._add_mackey_protocol(entry)
+            out.append(entry)
+        return out

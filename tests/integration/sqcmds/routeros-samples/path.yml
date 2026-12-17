@@ -1,0 +1,43 @@
+description: 'Testing verbs for path: show summarize unique'
+tests:
+- command: path show --src=37.112.78.197 --dest=37.112.210.139 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: path show routeros
+  output: '[{"pathid": 1, "hopCount": 0, "namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "iif": "BR0V0500-OOB", "oif": "BR0V0500-OOB", "vrf": "default", "isL2": false,
+    "overlay": false, "mtuMatch": true, "inMtu": 1500, "outMtu": 1500, "protocol":
+    "dhcp", "ipLookup": "0.0.0.0/0", "vtepLookup": "", "macLookup": "", "nexthopIp":
+    "37.112.210.139", "hopError": "", "timestamp": 1796221461279}, {"pathid": 1, "hopCount":
+    1, "namespace": "routeros", "hostname": "desktop-21.stone.info", "iif": "ether9",
+    "oif": "bridge", "vrf": "default", "isL2": false, "overlay": false, "mtuMatch":
+    true, "inMtu": 1500, "outMtu": 1500, "protocol": "", "ipLookup": "", "vtepLookup":
+    "", "macLookup": "", "nexthopIp": "", "hopError": "", "timestamp": 1796221461560}]'
+- command: path show --src=37.112.210.139 --dest=37.112.78.197 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: path show routeros
+  output: '[{"pathid": 1, "hopCount": 0, "namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "iif": "bridge", "oif": "ether9", "vrf": "default", "isL2": false, "overlay":
+    false, "mtuMatch": true, "inMtu": 1500, "outMtu": 1500, "protocol": "connected",
+    "ipLookup": "37.112.78.194/24", "vtepLookup": "", "macLookup": "", "nexthopIp":
+    "37.112.78.197", "hopError": "", "timestamp": 1796221461007}, {"pathid": 1, "hopCount":
+    1, "namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "iif": "BR0V0500-OOB",
+    "oif": "BR0V0500-OOB", "vrf": "default", "isL2": false, "overlay": false, "mtuMatch":
+    true, "inMtu": 1500, "outMtu": 1500, "protocol": "", "ipLookup": "", "vtepLookup":
+    "", "macLookup": "", "nexthopIp": "", "hopError": "", "timestamp": 1796221461469}]'
+- command: path summarize --src=37.112.78.197 --dest=37.112.210.139 --format=json
+    --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: path summarize routeros
+  output: '{"routeros": {"totalPaths": 1, "perHopEcmp": [1], "maxPathLength": 1, "avgPathLength":
+    1.0, "uniqueDevices": 2, "pathMtu": 1500, "usesOverlay": false, "mtuMismatch":
+    false}}'
+- command: path unique --src=37.112.210.139 --dest=37.112.78.197 --columns=hostname
+    --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: path unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: path show --src=37.112.210.152 --dest=37.112.78.197 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  error:
+    error: '[{"error": "ERROR: Unable to find starting node for 37.112.210.152"}]'
+  marks: path show routeros

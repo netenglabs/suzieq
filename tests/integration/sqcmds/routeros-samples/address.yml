@@ -1,0 +1,294 @@
+description: 'Testing verbs for address: show summarize unique'
+tests:
+- command: address show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "BR0V0500-OOB", "ipAddressList": ["37.112.78.197/24"], "macaddr": "c2:10:b3:35:18:1a",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "bridge", "ipAddressList": [], "macaddr":
+    "c2:10:b3:35:18:1a", "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "lo", "ipAddressList": [],
+    "macaddr": "b7:a5:b9:c1:57:be", "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "loopback", "ipAddressList": [],
+    "macaddr": "a1:21:7a:a3:25:c3", "ip6AddressList": ["c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40",
+    "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0003-GUEST", "ipAddressList": [], "macaddr": "2c:05:b1:a8:dc:2b",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ifname": "BR0V0225-DMZ", "ipAddressList": ["253.46.62.151/24",
+    "79.11.197.16/29"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "pppoe-out1", "ipAddressList":
+    ["183.77.238.165/32"], "macaddr": "", "ip6AddressList": ["f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0002_WAN_OUT", "ipAddressList":
+    ["132.109.206.71/30"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0010_IOT", "ipAddressList":
+    ["253.33.141.35/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0190_LAB1", "ipAddressList":
+    [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up", "vrf": "default", "timestamp":
+    1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0250_SERVERS", "ipAddressList": ["253.33.111.183/24"], "macaddr":
+    "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0300_LAB2", "ipAddressList":
+    [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "ipAddressList":
+    ["37.112.78.195/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "bridge", "ipAddressList": ["37.112.210.139/24"],
+    "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "gre-tunnel1", "ipAddressList":
+    [], "macaddr": "", "ip6AddressList": ["cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126",
+    "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "lo", "ipAddressList": [], "macaddr":
+    "b7:a5:b9:c1:57:be", "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "wg1", "ipAddressList": ["37.112.5.242/24",
+    "67.217.108.79/24"], "macaddr": "", "ip6AddressList": ["c966:9819:b67c:7417:84b:ba48:7602:4e2d/64",
+    "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether1", "ipAddressList": ["132.95.239.110/10"], "macaddr": "0d:e8:ea:7e:9b:5f",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64", "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"],
+    "state": "up", "vrf": "WAN02", "timestamp": 1796221461560}]'
+- command: address show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"}]'
+- command: address show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "BR0V0500-OOB", "ipAddressList": ["37.112.78.197/24"], "macaddr": "c2:10:b3:35:18:1a",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461469, "vlan": 500, "type": "vlan", "active":
+    true, "ipAddress": ["37.112.78.197/24", "f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"]},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "bridge", "ipAddressList": [], "macaddr": "c2:10:b3:35:18:1a", "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461469, "vlan": 0, "type": "bridge", "active": true, "ipAddress":
+    ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"]}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "lo", "ipAddressList": [], "macaddr":
+    "b7:a5:b9:c1:57:be", "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461469, "vlan": 0, "type":
+    "loopback", "active": true, "ipAddress": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "loopback",
+    "ipAddressList": [], "macaddr": "a1:21:7a:a3:25:c3", "ip6AddressList": ["c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40",
+    "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560, "vlan": 0, "type": "bridge", "active": true, "ipAddress":
+    ["c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40", "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "BR0V0003-GUEST",
+    "ipAddressList": [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 3, "type":
+    "vlan", "active": true, "ipAddress": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "BR0V0225-DMZ",
+    "ipAddressList": ["253.46.62.151/24", "79.11.197.16/29"], "macaddr": "2c:05:b1:a8:dc:2b",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461560, "vlan": 225, "type": "vlan", "active":
+    true, "ipAddress": ["253.46.62.151/24", "79.11.197.16/29", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "pppoe-out1",
+    "ipAddressList": ["183.77.238.165/32"], "macaddr": "", "ip6AddressList": ["f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 0, "type":
+    "pppoe", "active": true, "ipAddress": ["183.77.238.165/32", "f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0002_WAN_OUT",
+    "ipAddressList": ["132.109.206.71/30"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560, "vlan": 2, "type": "vlan", "active": true, "ipAddress":
+    ["132.109.206.71/30", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0010_IOT", "ipAddressList":
+    ["253.33.141.35/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 10, "type":
+    "vlan", "active": true, "ipAddress": ["253.33.141.35/24", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0190_LAB1",
+    "ipAddressList": [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up", "vrf": "default", "timestamp":
+    1796221461560, "vlan": 190, "type": "vlan", "active": true, "ipAddress": ["c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ifname": "br0v0250_SERVERS", "ipAddressList": ["253.33.111.183/24"],
+    "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 250, "type":
+    "vlan", "active": true, "ipAddress": ["253.33.111.183/24", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0300_LAB2",
+    "ipAddressList": [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 300, "type":
+    "vlan", "active": true, "ipAddress": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT",
+    "ipAddressList": ["37.112.78.195/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560, "vlan": 500, "type": "vlan", "active": true, "ipAddress":
+    ["37.112.78.195/24", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "bridge", "ipAddressList":
+    ["37.112.210.139/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 0, "type":
+    "bridge", "active": true, "ipAddress": ["37.112.210.139/24", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "gre-tunnel1",
+    "ipAddressList": [], "macaddr": "", "ip6AddressList": ["cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126",
+    "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 0, "type":
+    "tunnel", "active": true, "ipAddress": ["cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126",
+    "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "lo",
+    "ipAddressList": [], "macaddr": "b7:a5:b9:c1:57:be", "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 0, "type":
+    "loopback", "active": true, "ipAddress": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "wg1",
+    "ipAddressList": ["37.112.5.242/24", "67.217.108.79/24"], "macaddr": "", "ip6AddressList":
+    ["c966:9819:b67c:7417:84b:ba48:7602:4e2d/64", "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560, "vlan": 0, "type":
+    "tunnel", "active": true, "ipAddress": ["37.112.5.242/24", "67.217.108.79/24",
+    "c966:9819:b67c:7417:84b:ba48:7602:4e2d/64", "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"]},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether1",
+    "ipAddressList": ["132.95.239.110/10"], "macaddr": "0d:e8:ea:7e:9b:5f", "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64", "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"],
+    "state": "up", "vrf": "WAN02", "timestamp": 1796221461560, "vlan": 0, "type":
+    "ethernet", "active": true, "ipAddress": ["132.95.239.110/10", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64",
+    "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"]}]'
+- command: address summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "addressCnt": 18, "uniqueV4AddressCnt": 12,
+    "uniqueV6AddressCnt": 14, "uniqueIfMacCnt": 6, "deviceWithv4AddressCnt": 2, "deviceWithv6AddressCnt":
+    2, "subnetsUsed": ["24", "10", "29", "30", "32"], "subnetTopCounts": [{"24": 8},
+    {"10": 1}, {"29": 1}]}}'
+- command: address unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address unique routeros
+  output: '[{"ipAddress": "132.109.206.71/30"}, {"ipAddress": "132.95.239.110/10"},
+    {"ipAddress": "183.77.238.165/32"}, {"ipAddress": "253.33.111.183/24"}, {"ipAddress":
+    "253.33.141.35/24"}, {"ipAddress": "253.46.62.151/24"}, {"ipAddress": "37.112.210.139/24"},
+    {"ipAddress": "37.112.5.242/24"}, {"ipAddress": "37.112.78.195/24"}, {"ipAddress":
+    "37.112.78.197/24"}, {"ipAddress": "67.217.108.79/24"}, {"ipAddress": "79.11.197.16/29"},
+    {"ipAddress": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40"}, {"ipAddress": "c966:9819:b67c:7417:84b:ba48:7602:4e2d/64"},
+    {"ipAddress": "c966:9819:b67c:7f31:b96:5194:b324:d827/64"}, {"ipAddress": "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"},
+    {"ipAddress": "cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126"}, {"ipAddress": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"},
+    {"ipAddress": "f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"}, {"ipAddress": "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64"},
+    {"ipAddress": "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"}, {"ipAddress": "f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"},
+    {"ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64"}, {"ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"},
+    {"ipAddress": "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"}, {"ipAddress": "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"}]'
+- command: address unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address unique routeros
+  output: '[{"ipAddress": "132.109.206.71/30", "numRows": 1}, {"ipAddress": "132.95.239.110/10",
+    "numRows": 1}, {"ipAddress": "183.77.238.165/32", "numRows": 1}, {"ipAddress":
+    "253.33.111.183/24", "numRows": 1}, {"ipAddress": "253.33.141.35/24", "numRows":
+    1}, {"ipAddress": "253.46.62.151/24", "numRows": 1}, {"ipAddress": "37.112.210.139/24",
+    "numRows": 1}, {"ipAddress": "37.112.5.242/24", "numRows": 1}, {"ipAddress": "37.112.78.195/24",
+    "numRows": 1}, {"ipAddress": "37.112.78.197/24", "numRows": 1}, {"ipAddress":
+    "67.217.108.79/24", "numRows": 1}, {"ipAddress": "79.11.197.16/29", "numRows":
+    1}, {"ipAddress": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40", "numRows": 1}, {"ipAddress":
+    "c966:9819:b67c:7417:84b:ba48:7602:4e2d/64", "numRows": 1}, {"ipAddress": "c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "numRows": 1}, {"ipAddress": "c966:c69d:5306:a01c:6377:f415:ca94:1722/64", "numRows":
+    1}, {"ipAddress": "cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126", "numRows": 1},
+    {"ipAddress": "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "numRows": 1}, {"ipAddress":
+    "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64", "numRows": 1}, {"ipAddress": "f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64",
+    "numRows": 1}, {"ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64", "numRows":
+    1}, {"ipAddress": "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64", "numRows": 1}, {"ipAddress":
+    "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64", "numRows": 1}, {"ipAddress": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128",
+    "numRows": 2}, {"ipAddress": "f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64", "numRows":
+    2}, {"ipAddress": "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64", "numRows": 9}]'
+- command: address unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: address show --address="37.112.78.197" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address show routeros filter
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "BR0V0500-OOB", "ipAddressList": ["37.112.78.197/24"], "macaddr": "c2:10:b3:35:18:1a",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461469}]'
+- command: address show --prefix="37.112.78.0/24" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address show routeros filter
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "BR0V0500-OOB", "ipAddressList": ["37.112.78.197/24"], "macaddr": "c2:10:b3:35:18:1a",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "ipAddressList": ["37.112.78.195/24"],
+    "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}]'
+- command: address show --ipvers=v6 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address show routeros filter
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "BR0V0500-OOB", "ipAddressList": ["37.112.78.197/24"], "macaddr": "c2:10:b3:35:18:1a",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "bridge", "ipAddressList": [], "macaddr":
+    "c2:10:b3:35:18:1a", "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "lo", "ipAddressList": [],
+    "macaddr": "b7:a5:b9:c1:57:be", "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461469}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "loopback", "ipAddressList": [],
+    "macaddr": "a1:21:7a:a3:25:c3", "ip6AddressList": ["c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40",
+    "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0003-GUEST", "ipAddressList": [], "macaddr": "2c:05:b1:a8:dc:2b",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up",
+    "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ifname": "BR0V0225-DMZ", "ipAddressList": ["253.46.62.151/24",
+    "79.11.197.16/29"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "pppoe-out1", "ipAddressList":
+    ["183.77.238.165/32"], "macaddr": "", "ip6AddressList": ["f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0002_WAN_OUT", "ipAddressList":
+    ["132.109.206.71/30"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0010_IOT", "ipAddressList":
+    ["253.33.141.35/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0190_LAB1", "ipAddressList":
+    [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "state": "up", "vrf": "default", "timestamp":
+    1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0250_SERVERS", "ipAddressList": ["253.33.111.183/24"], "macaddr":
+    "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0300_LAB2", "ipAddressList":
+    [], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "ipAddressList":
+    ["37.112.78.195/24"], "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "bridge", "ipAddressList": ["37.112.210.139/24"],
+    "macaddr": "2c:05:b1:a8:dc:2b", "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "gre-tunnel1", "ipAddressList":
+    [], "macaddr": "", "ip6AddressList": ["cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126",
+    "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "lo", "ipAddressList": [], "macaddr":
+    "b7:a5:b9:c1:57:be", "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "state": "up", "vrf": "default", "timestamp": 1796221461560}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "ifname": "wg1", "ipAddressList": ["37.112.5.242/24",
+    "67.217.108.79/24"], "macaddr": "", "ip6AddressList": ["c966:9819:b67c:7417:84b:ba48:7602:4e2d/64",
+    "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"], "state": "up", "vrf": "default",
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether1", "ipAddressList": ["132.95.239.110/10"], "macaddr": "0d:e8:ea:7e:9b:5f",
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64", "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"],
+    "state": "up", "vrf": "WAN02", "timestamp": 1796221461560}]'
+- command: address unique --columns=vrf --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: address unique routeros filter
+  output: '[{"vrf": "WAN02", "numRows": 1}, {"vrf": "default", "numRows": 17}]'

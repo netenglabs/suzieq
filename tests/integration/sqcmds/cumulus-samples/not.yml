@@ -1114,7 +1114,11 @@ tests:
     "timestamp": 1639476253942}, {"namespace": "panos", "hostname": "spine02", "vrf":
     "default", "ifname": "swp5", "peerHostname": "exit01", "area": "0.0.0.0", "ifState":
     "up", "nbrCount": 1, "adjState": "full", "peerIP": "10.0.0.31", "numChanges":
-    5.0, "lastChangeTime": 1639470250000.0, "timestamp": 1639476253943}]'
+    5.0, "lastChangeTime": 1639470250000.0, "timestamp": 1639476253943}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "ifname": "bridge",
+    "peerHostname": "", "area": "0.0.0.0", "ifState": "up", "nbrCount": 0.0, "adjState":
+    "passive", "peerIP": "", "numChanges": 0.0, "lastChangeTime": 0.0, "timestamp":
+    1796221461064}]'
 - command: ospf show --namespace='!ospf-single' --hostname='!leaf01' --format=json
   data-directory: tests/data/parquet/
   ignore-columns: lastChangeTime timestamp
@@ -1735,7 +1739,11 @@ tests:
     "timestamp": 1639476253942}, {"namespace": "panos", "hostname": "spine02", "vrf":
     "default", "ifname": "swp5", "peerHostname": "exit01", "area": "0.0.0.0", "ifState":
     "up", "nbrCount": 1, "adjState": "full", "peerIP": "10.0.0.31", "numChanges":
-    5.0, "lastChangeTime": 1639470250000.0, "timestamp": 1639476253943}]'
+    5.0, "lastChangeTime": 1639470250000.0, "timestamp": 1639476253943}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "ifname": "bridge",
+    "peerHostname": "", "area": "0.0.0.0", "ifState": "up", "nbrCount": 0.0, "adjState":
+    "passive", "peerIP": "", "numChanges": 0.0, "lastChangeTime": 0.0, "timestamp":
+    1796221461064}]'
 - command: ospf show --namespace='!ospf-single' --hostname='!leaf01' --columns='hostname
     area' --format=json
   data-directory: tests/data/parquet/
@@ -1834,7 +1842,7 @@ tests:
     "spine02", "area": "0.0.0.0"}, {"hostname": "leaf04", "area": "0.0.0.0"}, {"hostname":
     "leaf04", "area": "0.0.0.0"}, {"hostname": "leaf04", "area": "0.0.0.0"}, {"hostname":
     "leaf02", "area": "0.0.0.0"}, {"hostname": "leaf02", "area": "0.0.0.0"}, {"hostname":
-    "leaf02", "area": "0.0.0.0"}]'
+    "leaf02", "area": "0.0.0.0"}, {"hostname": "desktop-21.stone.info", "area": "0.0.0.0"}]'
 - command: ospf show --state="full" --format=json --namespace='ospf-single dual-evpn
     ospf-ibgp'
   data-directory: tests/data/parquet/
@@ -2637,4 +2645,11 @@ tests:
     --format=json
   data-directory: tests/data/parquet/
   marks: bgp show status negate fail
-  output: '[]'
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "default", "peer": "223.97.129.108", "peerHostname": "", "state": "NotEstd", "afi":
+    "ipv4", "safi": "unicast", "asn": 65002, "peerAsn": 65102, "pfxRx": 0, "pfxTx":
+    0, "numChanges": 0, "estdTime": 0.0, "timestamp": 1796221460529}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "peer": "223.97.129.109",
+    "peerHostname": "", "state": "NotEstd", "afi": "ipv4", "safi": "unicast", "asn":
+    65002, "peerAsn": 65102, "pfxRx": 0, "pfxTx": 0, "numChanges": 0, "estdTime":
+    0.0, "timestamp": 1796221460529}]'

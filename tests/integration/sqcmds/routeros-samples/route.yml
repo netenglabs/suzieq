@@ -1,0 +1,555 @@
+description: 'Testing verbs for route: show summarize unique lpm'
+tests:
+- command: route show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64", "nexthopIps":
+    ["", ""], "oifs": ["bridge", "BR0V0500-OOB"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461279},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default",
+    "prefix": "0.0.0.0/0", "nexthopIps": ["37.112.78.195"], "oifs": ["BR0V0500-OOB"],
+    "protocol": "dhcp", "source": "", "preference": 1, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461279}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vrf": "default", "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128", "nexthopIps":
+    [""], "oifs": ["lo"], "protocol": "connected", "source": "", "preference": 0,
+    "ipvers": 6, "action": "forward", "timestamp": 1796221461279}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vrf": "default", "prefix": "37.112.78.194/24",
+    "nexthopIps": [""], "oifs": ["BR0V0500-OOB"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461279},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "*402",
+    "prefix": "c963:de8d:b12d:8623:7ad5:3d3c:e56:5273/48", "nexthopIps": [""], "oifs":
+    ["blackhole"], "protocol": "static", "source": "", "preference": 1, "ipvers":
+    6, "action": "drop", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "WAN02", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64",
+    "nexthopIps": [""], "oifs": ["ether1"], "protocol": "connected", "source": "",
+    "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02",
+    "prefix": "c966:c69d:5306:a01c:1c05:6c4a:bd0e:79d/64", "nexthopIps": [""], "oifs":
+    ["ether1"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64",
+    "nexthopIps": ["", "", "", "", "", "", "", "", "", "", "", "", ""], "oifs": ["gre-tunnel1",
+    "wg1", "bridge", "br0v0190_LAB1", "loopback", "br0v0500_MGMT", "br0v0250_SERVERS",
+    "br0v0002_WAN_OUT", "BR0V0003-GUEST", "br0v0300_LAB2", "BR0V0225-DMZ", "br0v0010_IOT",
+    "pppoe-out1"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "c966:9819:b67c:77bb:f94b:6fca:13dd:7e38/56",
+    "nexthopIps": [""], "oifs": ["blackhole"], "protocol": "dhcp", "source": "", "preference":
+    1, "ipvers": 6, "action": "drop", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "37.112.210.138/24",
+    "nexthopIps": [""], "oifs": ["bridge"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "c966:9819:b67c:7f31:b96:5194:b324:d826/64",
+    "nexthopIps": [""], "oifs": ["br0v0190_LAB1"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72e/40", "nexthopIps": [""], "oifs":
+    ["loopback"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903a/126",
+    "nexthopIps": [""], "oifs": ["gre-tunnel1"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "f09b:71fb:4901:fcf6:a144:fd34:b5c9:6c2d/96", "nexthopIps": ["c966:9819:b67c:7f31:b96:5194:b324:d825"],
+    "oifs": ["br0v0190_LAB1"], "protocol": "static", "source": "", "preference": 1,
+    "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128",
+    "nexthopIps": [""], "oifs": ["lo"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0fe/0",
+    "nexthopIps": ["f10:b2ac:83a0:7d10:85ca:837e:f177:19fc"], "oifs": ["pppoe-out1"],
+    "protocol": "dhcp", "source": "", "preference": 1, "ipvers": 6, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "c966:9819:b67c:7417:6efc:e5c:aa5b:ecfe/64", "nexthopIps":
+    [""], "oifs": ["wg1"], "protocol": "connected", "source": "", "preference": 0,
+    "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "0.0.0.0/0",
+    "nexthopIps": [""], "oifs": ["pppoe-out1"], "protocol": "static", "source": "",
+    "preference": 3, "ipvers": 4, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02",
+    "prefix": "0.0.0.0/0", "nexthopIps": ["132.91.227.141"], "oifs": ["ether1"], "protocol":
+    "dhcp", "source": "", "preference": 5, "ipvers": 4, "action": "forward", "timestamp":
+    1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "37.112.78.194/24", "nexthopIps": [""], "oifs": ["br0v0500_MGMT"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "37.112.5.243/24", "nexthopIps":
+    [""], "oifs": ["wg1"], "protocol": "connected", "source": "", "preference": 0,
+    "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "37.112.210.138/24",
+    "nexthopIps": [""], "oifs": ["bridge"], "protocol": "connected", "source": "",
+    "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "37.112.217.5/24", "nexthopIps": [""], "oifs": ["wg1"], "protocol":
+    "static", "source": "", "preference": 1, "ipvers": 4, "action": "forward", "timestamp":
+    1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "67.217.108.78/24", "nexthopIps": [""], "oifs": ["wg1"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "79.11.197.17/29", "nexthopIps":
+    [""], "oifs": ["BR0V0225-DMZ"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "109.0.89.213/32",
+    "nexthopIps": ["132.91.227.141"], "oifs": ["pppoe-out1"], "protocol": "static",
+    "source": "", "preference": 1, "ipvers": 4, "action": "forward", "timestamp":
+    1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "132.109.206.68/30", "nexthopIps": [""], "oifs": ["br0v0002_WAN_OUT"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "132.91.227.141/32", "nexthopIps":
+    [""], "oifs": ["pppoe-out1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "253.100.28.84/24",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "253.33.111.182/24",
+    "nexthopIps": [""], "oifs": ["br0v0250_SERVERS"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "253.33.141.34/24", "nexthopIps": [""], "oifs": ["br0v0010_IOT"], "protocol":
+    "connected", "source": "", "preference": 0, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "253.46.62.150/24", "nexthopIps": [""], "oifs": ["BR0V0225-DMZ"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "WAN02", "prefix": "241.3.73.27/32", "nexthopIps":
+    ["132.91.227.141"], "oifs": ["ether1"], "protocol": "static", "source": "", "preference":
+    6, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "132.91.227.140/10",
+    "nexthopIps": [""], "oifs": ["ether1"], "protocol": "connected", "source": "",
+    "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}]'
+- command: route show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"}]'
+- command: route show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64", "nexthopIps":
+    ["", ""], "oifs": ["bridge", "BR0V0500-OOB"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461279,
+    "weights": [1, 1], "prefixlen": 64, "numNexthops": 2, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "vrf": "default", "prefix": "0.0.0.0/0", "nexthopIps": ["37.112.78.195"], "oifs":
+    ["BR0V0500-OOB"], "protocol": "dhcp", "source": "", "preference": 1, "ipvers":
+    4, "action": "forward", "timestamp": 1796221461279, "weights": [1], "prefixlen":
+    0, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed":
+    "unknown", "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default", "prefix":
+    "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128", "nexthopIps": [""], "oifs": ["lo"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 6, "action":
+    "forward", "timestamp": 1796221461279, "weights": [1], "prefixlen": 128, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "vrf": "default", "prefix": "37.112.78.194/24",
+    "nexthopIps": [""], "oifs": ["BR0V0500-OOB"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461279,
+    "weights": [1], "prefixlen": 24, "numNexthops": 1, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "*402", "prefix": "c963:de8d:b12d:8623:7ad5:3d3c:e56:5273/48", "nexthopIps":
+    [""], "oifs": ["blackhole"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 6, "action": "drop", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 48, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64", "nexthopIps":
+    [""], "oifs": ["ether1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 64, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "c966:c69d:5306:a01c:1c05:6c4a:bd0e:79d/64", "nexthopIps":
+    [""], "oifs": ["ether1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 64, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64", "nexthopIps":
+    ["", "", "", "", "", "", "", "", "", "", "", "", ""], "oifs": ["gre-tunnel1",
+    "wg1", "bridge", "br0v0190_LAB1", "loopback", "br0v0500_MGMT", "br0v0250_SERVERS",
+    "br0v0002_WAN_OUT", "BR0V0003-GUEST", "br0v0300_LAB2", "BR0V0225-DMZ", "br0v0010_IOT",
+    "pppoe-out1"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313, "weights": [1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1], "prefixlen": 64, "numNexthops": 13, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "c966:9819:b67c:77bb:f94b:6fca:13dd:7e38/56", "nexthopIps":
+    [""], "oifs": ["blackhole"], "protocol": "dhcp", "source": "", "preference": 1,
+    "ipvers": 6, "action": "drop", "timestamp": 1796221461313, "weights": [1], "prefixlen":
+    56, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed":
+    "unknown", "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "37.112.210.138/24",
+    "nexthopIps": [""], "oifs": ["bridge"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 4, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 24, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "c966:9819:b67c:7f31:b96:5194:b324:d826/64", "nexthopIps":
+    [""], "oifs": ["br0v0190_LAB1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 64, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72e/40", "nexthopIps":
+    [""], "oifs": ["loopback"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 40, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903a/126", "nexthopIps":
+    [""], "oifs": ["gre-tunnel1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 126, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "f09b:71fb:4901:fcf6:a144:fd34:b5c9:6c2d/96", "nexthopIps":
+    ["c966:9819:b67c:7f31:b96:5194:b324:d825"], "oifs": ["br0v0190_LAB1"], "protocol":
+    "static", "source": "", "preference": 1, "ipvers": 6, "action": "forward", "timestamp":
+    1796221461313, "weights": [1], "prefixlen": 96, "numNexthops": 1, "routeTag":
+    "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown", "metric":
+    0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128",
+    "nexthopIps": [""], "oifs": ["lo"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 128, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0fe/0", "nexthopIps":
+    ["f10:b2ac:83a0:7d10:85ca:837e:f177:19fc"], "oifs": ["pppoe-out1"], "protocol":
+    "dhcp", "source": "", "preference": 1, "ipvers": 6, "action": "forward", "timestamp":
+    1796221461313, "weights": [1], "prefixlen": 0, "numNexthops": 1, "routeTag": "",
+    "asPathList": [], "validState": "", "hardwareProgrammed": "unknown", "metric":
+    0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "c966:9819:b67c:7417:6efc:e5c:aa5b:ecfe/64",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 64, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "0.0.0.0/0", "nexthopIps": [""], "oifs": ["pppoe-out1"],
+    "protocol": "static", "source": "", "preference": 3, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313, "weights": [1], "prefixlen": 0, "numNexthops": 1,
+    "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "0.0.0.0/0", "nexthopIps":
+    ["132.91.227.141"], "oifs": ["ether1"], "protocol": "dhcp", "source": "", "preference":
+    5, "ipvers": 4, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 0, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "37.112.78.194/24", "nexthopIps": [""], "oifs": ["br0v0500_MGMT"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 24, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "37.112.5.243/24",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 24, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "37.112.210.138/24", "nexthopIps": [""], "oifs": ["bridge"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 24, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "37.112.217.5/24",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 4, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 24, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "67.217.108.78/24", "nexthopIps": [""], "oifs": ["wg1"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 24, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "79.11.197.17/29",
+    "nexthopIps": [""], "oifs": ["BR0V0225-DMZ"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313,
+    "weights": [1], "prefixlen": 29, "numNexthops": 1, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "109.0.89.213/32", "nexthopIps": ["132.91.227.141"],
+    "oifs": ["pppoe-out1"], "protocol": "static", "source": "", "preference": 1, "ipvers":
+    4, "action": "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen":
+    32, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed":
+    "unknown", "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "132.109.206.68/30",
+    "nexthopIps": [""], "oifs": ["br0v0002_WAN_OUT"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313,
+    "weights": [1], "prefixlen": 30, "numNexthops": 1, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "132.91.227.141/32", "nexthopIps": [""], "oifs": ["pppoe-out1"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 32, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "253.100.28.84/24",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 4, "action": "forward", "timestamp": 1796221461313, "weights": [1],
+    "prefixlen": 24, "numNexthops": 1, "routeTag": "", "asPathList": [], "validState":
+    "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp": 0,
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "253.33.111.182/24", "nexthopIps": [""], "oifs": ["br0v0250_SERVERS"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 24, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "253.33.141.34/24",
+    "nexthopIps": [""], "oifs": ["br0v0010_IOT"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313,
+    "weights": [1], "prefixlen": 24, "numNexthops": 1, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "253.46.62.150/24", "nexthopIps": [""], "oifs": ["BR0V0225-DMZ"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 24, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "241.3.73.27/32",
+    "nexthopIps": ["132.91.227.141"], "oifs": ["ether1"], "protocol": "static", "source":
+    "", "preference": 6, "ipvers": 4, "action": "forward", "timestamp": 1796221461313,
+    "weights": [1], "prefixlen": 32, "numNexthops": 1, "routeTag": "", "asPathList":
+    [], "validState": "", "hardwareProgrammed": "unknown", "metric": 0, "statusChangeTimestamp":
+    0, "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "132.91.227.140/10", "nexthopIps": [""], "oifs": ["ether1"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313, "weights": [1], "prefixlen": 10, "numNexthops":
+    1, "routeTag": "", "asPathList": [], "validState": "", "hardwareProgrammed": "unknown",
+    "metric": 0, "statusChangeTimestamp": 0, "active": true}]'
+- command: route summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "uniquePrefixCnt": 27, "uniqueVrfsCnt": 3,
+    "ifRoutesCnt": 1, "hostRoutesCnt": 3, "totalV4RoutesinNs": 20, "totalV6RoutesinNs":
+    14, "routingProtocolCnt": {"connected": 22, "static": 8, "dhcp": 4}, "nexthopCnt":
+    {"1": 32, "2": 1, "13": 1}, "routesPerHostStat": [4, 30, 17.0], "routesperVrfStat":
+    [1, 27, 6.0], "deviceWithNoDefRoute": true}}'
+- command: route unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route unique routeros
+  output: '[{"prefix": "0.0.0.0/0"}, {"prefix": "109.0.89.213/32"}, {"prefix": "132.109.206.68/30"},
+    {"prefix": "132.91.227.140/10"}, {"prefix": "132.91.227.141/32"}, {"prefix": "241.3.73.27/32"},
+    {"prefix": "253.100.28.84/24"}, {"prefix": "253.33.111.182/24"}, {"prefix": "253.33.141.34/24"},
+    {"prefix": "253.46.62.150/24"}, {"prefix": "37.112.210.138/24"}, {"prefix": "37.112.217.5/24"},
+    {"prefix": "37.112.5.243/24"}, {"prefix": "37.112.78.194/24"}, {"prefix": "67.217.108.78/24"},
+    {"prefix": "79.11.197.17/29"}, {"prefix": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72e/40"},
+    {"prefix": "c963:de8d:b12d:8623:7ad5:3d3c:e56:5273/48"}, {"prefix": "c966:9819:b67c:7417:6efc:e5c:aa5b:ecfe/64"},
+    {"prefix": "c966:9819:b67c:77bb:f94b:6fca:13dd:7e38/56"}, {"prefix": "c966:9819:b67c:7f31:b96:5194:b324:d826/64"},
+    {"prefix": "c966:c69d:5306:a01c:1c05:6c4a:bd0e:79d/64"}, {"prefix": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903a/126"},
+    {"prefix": "f09b:71fb:4901:fcf6:a144:fd34:b5c9:6c2d/96"}, {"prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0fe/0"},
+    {"prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"}, {"prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64"}]'
+- command: route unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route unique routeros
+  output: '[{"prefix": "109.0.89.213/32", "numRows": 1}, {"prefix": "132.109.206.68/30",
+    "numRows": 1}, {"prefix": "132.91.227.140/10", "numRows": 1}, {"prefix": "132.91.227.141/32",
+    "numRows": 1}, {"prefix": "241.3.73.27/32", "numRows": 1}, {"prefix": "253.100.28.84/24",
+    "numRows": 1}, {"prefix": "253.33.111.182/24", "numRows": 1}, {"prefix": "253.33.141.34/24",
+    "numRows": 1}, {"prefix": "253.46.62.150/24", "numRows": 1}, {"prefix": "37.112.217.5/24",
+    "numRows": 1}, {"prefix": "37.112.5.243/24", "numRows": 1}, {"prefix": "67.217.108.78/24",
+    "numRows": 1}, {"prefix": "79.11.197.17/29", "numRows": 1}, {"prefix": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72e/40",
+    "numRows": 1}, {"prefix": "c963:de8d:b12d:8623:7ad5:3d3c:e56:5273/48", "numRows":
+    1}, {"prefix": "c966:9819:b67c:7417:6efc:e5c:aa5b:ecfe/64", "numRows": 1}, {"prefix":
+    "c966:9819:b67c:77bb:f94b:6fca:13dd:7e38/56", "numRows": 1}, {"prefix": "c966:9819:b67c:7f31:b96:5194:b324:d826/64",
+    "numRows": 1}, {"prefix": "c966:c69d:5306:a01c:1c05:6c4a:bd0e:79d/64", "numRows":
+    1}, {"prefix": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903a/126", "numRows": 1}, {"prefix":
+    "f09b:71fb:4901:fcf6:a144:fd34:b5c9:6c2d/96", "numRows": 1}, {"prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0fe/0",
+    "numRows": 1}, {"prefix": "37.112.210.138/24", "numRows": 2}, {"prefix": "37.112.78.194/24",
+    "numRows": 2}, {"prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128", "numRows":
+    2}, {"prefix": "0.0.0.0/0", "numRows": 3}, {"prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64",
+    "numRows": 3}]'
+- command: route unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: route show --prefix='0.0.0.0/0' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros prefix
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "prefix": "0.0.0.0/0", "nexthopIps": ["37.112.78.195"], "oifs": ["BR0V0500-OOB"],
+    "protocol": "dhcp", "source": "", "preference": 1, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461279}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "0.0.0.0/0", "nexthopIps": [""], "oifs": ["pppoe-out1"],
+    "protocol": "static", "source": "", "preference": 3, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "0.0.0.0/0", "nexthopIps": ["132.91.227.141"], "oifs":
+    ["ether1"], "protocol": "dhcp", "source": "", "preference": 5, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}]'
+- command: route show --vrf=WAN02 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "WAN02", "prefix": "0.0.0.0/0", "nexthopIps": ["132.91.227.141"], "oifs": ["ether1"],
+    "protocol": "dhcp", "source": "", "preference": 5, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "241.3.73.27/32", "nexthopIps": ["132.91.227.141"],
+    "oifs": ["ether1"], "protocol": "static", "source": "", "preference": 6, "ipvers":
+    4, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "132.91.227.140/10",
+    "nexthopIps": [""], "oifs": ["ether1"], "protocol": "connected", "source": "",
+    "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02",
+    "prefix": "37.112.210.138/24", "nexthopIps": [""], "oifs": ["bridge"], "protocol":
+    "static", "source": "", "preference": 1, "ipvers": 4, "action": "forward", "timestamp":
+    1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "c966:c69d:5306:a01c:1c05:6c4a:bd0e:79d/64", "nexthopIps":
+    [""], "oifs": ["ether1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64",
+    "nexthopIps": [""], "oifs": ["ether1"], "protocol": "connected", "source": "",
+    "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313}]'
+- command: route show --protocol=static --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf":
+    "default", "prefix": "0.0.0.0/0", "nexthopIps": [""], "oifs": ["pppoe-out1"],
+    "protocol": "static", "source": "", "preference": 3, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "253.100.28.84/24", "nexthopIps": [""], "oifs": ["wg1"],
+    "protocol": "static", "source": "", "preference": 1, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "109.0.89.213/32", "nexthopIps": ["132.91.227.141"],
+    "oifs": ["pppoe-out1"], "protocol": "static", "source": "", "preference": 1, "ipvers":
+    4, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "37.112.217.5/24",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "241.3.73.27/32",
+    "nexthopIps": ["132.91.227.141"], "oifs": ["ether1"], "protocol": "static", "source":
+    "", "preference": 6, "ipvers": 4, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02",
+    "prefix": "37.112.210.138/24", "nexthopIps": [""], "oifs": ["bridge"], "protocol":
+    "static", "source": "", "preference": 1, "ipvers": 4, "action": "forward", "timestamp":
+    1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "f09b:71fb:4901:fcf6:a144:fd34:b5c9:6c2d/96", "nexthopIps":
+    ["c966:9819:b67c:7f31:b96:5194:b324:d825"], "oifs": ["br0v0190_LAB1"], "protocol":
+    "static", "source": "", "preference": 1, "ipvers": 6, "action": "forward", "timestamp":
+    1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "*402", "prefix": "c963:de8d:b12d:8623:7ad5:3d3c:e56:5273/48", "nexthopIps":
+    [""], "oifs": ["blackhole"], "protocol": "static", "source": "", "preference":
+    1, "ipvers": 6, "action": "drop", "timestamp": 1796221461313}]'
+- command: route show --prefixlen=">24" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route show routeros prefixlen
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64", "nexthopIps":
+    ["", ""], "oifs": ["bridge", "BR0V0500-OOB"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461279},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default",
+    "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128", "nexthopIps": [""], "oifs":
+    ["lo"], "protocol": "connected", "source": "", "preference": 0, "ipvers": 6, "action":
+    "forward", "timestamp": 1796221461279}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "*402", "prefix": "c963:de8d:b12d:8623:7ad5:3d3c:e56:5273/48",
+    "nexthopIps": [""], "oifs": ["blackhole"], "protocol": "static", "source": "",
+    "preference": 1, "ipvers": 6, "action": "drop", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64",
+    "nexthopIps": [""], "oifs": ["ether1"], "protocol": "connected", "source": "",
+    "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02",
+    "prefix": "c966:c69d:5306:a01c:1c05:6c4a:bd0e:79d/64", "nexthopIps": [""], "oifs":
+    ["ether1"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "f10:b2ac:83a0:7d10:39bb:c22b:f3f6:5749/64",
+    "nexthopIps": ["", "", "", "", "", "", "", "", "", "", "", "", ""], "oifs": ["gre-tunnel1",
+    "wg1", "bridge", "br0v0190_LAB1", "loopback", "br0v0500_MGMT", "br0v0250_SERVERS",
+    "br0v0002_WAN_OUT", "BR0V0003-GUEST", "br0v0300_LAB2", "BR0V0225-DMZ", "br0v0010_IOT",
+    "pppoe-out1"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "c966:9819:b67c:77bb:f94b:6fca:13dd:7e38/56",
+    "nexthopIps": [""], "oifs": ["blackhole"], "protocol": "dhcp", "source": "", "preference":
+    1, "ipvers": 6, "action": "drop", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "c966:9819:b67c:7f31:b96:5194:b324:d826/64",
+    "nexthopIps": [""], "oifs": ["br0v0190_LAB1"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "c963:ddc7:adf3:9db:2241:f0d3:17f5:72e/40", "nexthopIps": [""], "oifs":
+    ["loopback"], "protocol": "connected", "source": "", "preference": 0, "ipvers":
+    6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "cdba:96c8:5879:8214:2d5:fa4c:be4b:903a/126",
+    "nexthopIps": [""], "oifs": ["gre-tunnel1"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "f09b:71fb:4901:fcf6:a144:fd34:b5c9:6c2d/96", "nexthopIps": ["c966:9819:b67c:7f31:b96:5194:b324:d825"],
+    "oifs": ["br0v0190_LAB1"], "protocol": "static", "source": "", "preference": 1,
+    "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace": "routeros",
+    "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128",
+    "nexthopIps": [""], "oifs": ["lo"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "c966:9819:b67c:7417:6efc:e5c:aa5b:ecfe/64",
+    "nexthopIps": [""], "oifs": ["wg1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 6, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "prefix": "79.11.197.17/29",
+    "nexthopIps": [""], "oifs": ["BR0V0225-DMZ"], "protocol": "connected", "source":
+    "", "preference": 0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "vrf": "default",
+    "prefix": "109.0.89.213/32", "nexthopIps": ["132.91.227.141"], "oifs": ["pppoe-out1"],
+    "protocol": "static", "source": "", "preference": 1, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461313}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "default", "prefix": "132.109.206.68/30", "nexthopIps": [""], "oifs": ["br0v0002_WAN_OUT"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "132.91.227.141/32", "nexthopIps":
+    [""], "oifs": ["pppoe-out1"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "241.3.73.27/32",
+    "nexthopIps": ["132.91.227.141"], "oifs": ["ether1"], "protocol": "static", "source":
+    "", "preference": 6, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}]'
+- command: route lpm --address=37.112.78.200 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route lpm routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "prefix": "37.112.78.194/24", "nexthopIps": [""], "oifs": ["BR0V0500-OOB"],
+    "protocol": "connected", "source": "", "preference": 0, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461279}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "37.112.78.194/24", "nexthopIps":
+    [""], "oifs": ["br0v0500_MGMT"], "protocol": "connected", "source": "", "preference":
+    0, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "WAN02", "prefix": "0.0.0.0/0",
+    "nexthopIps": ["132.91.227.141"], "oifs": ["ether1"], "protocol": "dhcp", "source":
+    "", "preference": 5, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}]'
+- command: route lpm --address=192.0.2.1 --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route lpm routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "prefix": "0.0.0.0/0", "nexthopIps": ["37.112.78.195"], "oifs": ["BR0V0500-OOB"],
+    "protocol": "dhcp", "source": "", "preference": 1, "ipvers": 4, "action": "forward",
+    "timestamp": 1796221461279}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "vrf": "WAN02", "prefix": "0.0.0.0/0", "nexthopIps": ["132.91.227.141"], "oifs":
+    ["ether1"], "protocol": "dhcp", "source": "", "preference": 5, "ipvers": 4, "action":
+    "forward", "timestamp": 1796221461313}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "vrf": "default", "prefix": "0.0.0.0/0", "nexthopIps":
+    [""], "oifs": ["pppoe-out1"], "protocol": "static", "source": "", "preference":
+    3, "ipvers": 4, "action": "forward", "timestamp": 1796221461313}]'
+- command: route unique --columns=protocol --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route unique routeros
+  output: '[{"protocol": "dhcp", "numRows": 4}, {"protocol": "static", "numRows":
+    8}, {"protocol": "connected", "numRows": 22}]'
+- command: route unique --columns=vrf --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: route unique routeros
+  output: '[{"vrf": "*402", "numRows": 1}, {"vrf": "WAN02", "numRows": 6}, {"vrf":
+    "default", "numRows": 27}]'

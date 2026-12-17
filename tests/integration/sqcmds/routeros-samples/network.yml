@@ -1,0 +1,50 @@
+description: Testing verbs for network find
+tests:
+- command: network find --address="37.112.78.200" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: network find routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "ipAddress": "37.112.78.200", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "ether24", "bondMembers": "", "type": "bridged", "l2miss": false}]'
+- command: network find --address="37.112.78.197" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: network find routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "ipAddress": "37.112.78.197", "vlan": 500, "macaddr": "c2:10:b3:35:18:1a",
+    "ifname": "bridge", "bondMembers": "", "type": "bridged", "l2miss": false}]'
+- command: network find --address="91:19:88:f8:1a:01" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: network find routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "ipAddress": "37.112.78.200", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "ether24", "bondMembers": "", "type": "bridged", "l2miss": false}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 0, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "bridge", "bondMembers": "", "type": "routed", "l2miss": false}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "BR0V0500-OOB", "bondMembers": "", "type": "routed", "l2miss": false},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default",
+    "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 0, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "bridge", "bondMembers": "", "type": "routed", "l2miss": false}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "br0v0500_MGMT", "bondMembers": "", "type": "routed", "l2miss": false}]'
+- command: network find --address="9119.88f8.1a01" --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: network find routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf":
+    "default", "ipAddress": "37.112.78.200", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "ether24", "bondMembers": "", "type": "bridged", "l2miss": false}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 0, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "bridge", "bondMembers": "", "type": "routed", "l2miss": false}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "BR0V0500-OOB", "bondMembers": "", "type": "routed", "l2miss": false},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "vrf": "default",
+    "ipAddress": "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 0, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "bridge", "bondMembers": "", "type": "routed", "l2miss": false}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "vrf": "default", "ipAddress":
+    "f10:b2ac:83a0:7d10:f01a:30ff:b8c9:fdab", "vlan": 500, "macaddr": "91:19:88:f8:1a:01",
+    "ifname": "br0v0500_MGMT", "bondMembers": "", "type": "routed", "l2miss": false}]'

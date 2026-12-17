@@ -146,3 +146,52 @@ apply:
           "TABLE_area/ROW_area/[*]?/auth_type: authType",
           "_entryType: _entryType?|areas",
           ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      - command: routing/ospf/interface
+        normalize: '*/[
+          "address: _addr?|",
+          "area: _area?|",
+          "instance: _inst?|",
+          "cost: cost?|0",
+          "network-type: _ntype?|",
+          "state: _state?|",
+          "hello-interval: _hello?|",
+          "dead-interval: _dead?|",
+          "retransmit-interval: _retx?|",
+        ]'
+      - command: routing/ospf/instance
+        normalize: '*/[
+          "name: _iname?|",
+          "router-id: routerId?|",
+          "vrf: _ivrf?|main",
+          "version: _iver?|",
+        ]'
+      - command: routing/ospf/area
+        normalize: '*/[
+          "name: _aname?|",
+          "area-id: _areaId?|",
+          "instance: _ainst?|",
+        ]'
+      - command: routing/ospf/neighbor
+        normalize: '*/[
+          "address: peerIP?|",
+          "area: _area?|",
+          "instance: _inst?|",
+        ]'
+      # router-id may name an entry of /routing/id
+      - command: routing/id
+        normalize: '*/[
+          "name: _ridname",
+          "id: _rid?|",
+          "dynamic-id: _rdid?|",
+        ]'
+      # ospf reports the bare interface address, the prefix length is here
+      - command: ip/address
+        normalize: '*/[
+          "address: _ipaddr?|",
+          "interface: _ipif?|",
+        ]'

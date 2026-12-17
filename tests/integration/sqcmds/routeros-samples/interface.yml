@@ -1,0 +1,876 @@
+description: 'Testing verbs for interface: show summarize unique assert'
+tests:
+- command: interface show --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether2", "state": "up", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether4", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether5", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether6", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether7", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 2, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether8", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether9", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether10", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether11", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether12", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether13", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether14", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether15", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether3", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether16", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether18", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether19", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether20", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether21", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether22", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether23", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether24", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus1", "state": "up", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus2", "state": "up", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus3", "state": "up", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus4", "state": "notConnected", "adminState": "up", "type":
+    "ethernet", "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "BR0V0500-OOB", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 500, "master": "", "ipAddressList": ["37.112.78.197/24"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "timestamp": 1796221461469}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether17", "state":
+    "up", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master":
+    "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "bridge", "state": "up", "adminState": "up", "type": "bridge", "mtu": 1500, "vlan":
+    0, "master": "", "ipAddressList": [], "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "lo", "state": "up", "adminState": "up", "type": "loopback", "mtu":
+    65536, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether1", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "loopback", "state": "up", "adminState": "up", "type": "bridge", "mtu":
+    1500, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": ["c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40",
+    "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"], "timestamp": 1796221461560}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether2", "state":
+    "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1,
+    "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461560},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether3",
+    "state": "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether4", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether5", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether6", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether7", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether8", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether9", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether10", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "sfp1", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "pppoe-out2", "state": "down", "adminState": "down", "type": "pppoe",
+    "mtu": 0, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0003-GUEST", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 3, "master": "", "ipAddressList": [], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0225-DMZ", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 225, "master": "", "ipAddressList": ["253.46.62.151/24", "79.11.197.16/29"],
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "pppoe-out1",
+    "state": "up", "adminState": "up", "type": "pppoe", "mtu": 1492, "vlan": 0, "master":
+    "", "ipAddressList": ["183.77.238.165/32"], "ip6AddressList": ["f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "WAN01", "state": "down", "adminState": "down", "type": "vrf", "mtu":
+    65536, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "WAN02", "state": "up", "adminState": "up", "type": "vrf", "mtu": 65536,
+    "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0002_WAN_OUT", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 2, "master": "", "ipAddressList": ["132.109.206.71/30"],
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0010_IOT",
+    "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 10, "master":
+    "", "ipAddressList": ["253.33.141.35/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0190_LAB1", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 190, "master": "", "ipAddressList": [], "ip6AddressList":
+    ["c966:9819:b67c:7f31:b96:5194:b324:d827/64", "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0250_SERVERS", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 250, "master": "", "ipAddressList": ["253.33.111.183/24"],
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0300_LAB2",
+    "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 300, "master":
+    "", "ipAddressList": [], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0500_MGMT", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 500, "master": "", "ipAddressList": ["37.112.78.195/24"],
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "bridge",
+    "state": "up", "adminState": "up", "type": "bridge", "mtu": 1500, "vlan": 0, "master":
+    "", "ipAddressList": ["37.112.210.139/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "gre-tunnel1", "state": "up", "adminState": "up", "type": "tunnel",
+    "mtu": 1468, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": ["cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126",
+    "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "lo", "state": "up", "adminState": "up", "type": "loopback", "mtu":
+    65536, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "wg1", "state": "up", "adminState": "up", "type": "tunnel", "mtu": 1300,
+    "vlan": 0, "master": "", "ipAddressList": ["37.112.5.242/24", "67.217.108.79/24"],
+    "ip6AddressList": ["c966:9819:b67c:7417:84b:ba48:7602:4e2d/64", "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether1", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 0, "master": "WAN02", "ipAddressList": ["132.95.239.110/10"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64", "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"],
+    "timestamp": 1796221461560}]'
+- command: interface show --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface show routeros
+  output: '[{"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "email-53.allen-mendoza.com"},
+    {"hostname": "email-53.allen-mendoza.com"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}, {"hostname": "desktop-21.stone.info"},
+    {"hostname": "desktop-21.stone.info"}]'
+- command: interface show --columns='*' --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface show routeros all
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether2", "state": "up", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr":
+    "8f:4f:0f:38:88:a8", "interfaceMac": "", "description": "desc-10", "numChanges":
+    2, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [1, 12], "srcVtepIp":
+    "", "statusChangeTimestamp": 1790731102000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "trunk", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether4", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "a0:c9:78:91:c7:98", "interfaceMac": "", "description": "desc-12",
+    "numChanges": 3, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [12,
+    500], "srcVtepIp": "", "statusChangeTimestamp": 1790731083000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "trunk", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether5", "state": "up", "adminState":
+    "up", "type": "ethernet", "mtu": 1500, "vlan": 500, "master": "bridge", "ipAddressList":
+    [], "ip6AddressList": [], "timestamp": 1796221461469, "ifindex": 0, "reason":
+    "", "routeDistinguisher": "", "macaddr": "1a:26:16:67:16:b4", "interfaceMac":
+    "", "description": "desc-13", "numChanges": 0, "speed": 1000, "innerVlan": 0,
+    "vlanName": "", "vlanList": [12, 500], "srcVtepIp": "", "statusChangeTimestamp":
+    1790731036000.0, "vni": 0, "lacpBypass": false, "portmode": "trunk", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether6", "state": "up", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr":
+    "98:54:37:51:ab:06", "interfaceMac": "", "description": "desc-14", "numChanges":
+    3, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [12, 500], "srcVtepIp":
+    "", "statusChangeTimestamp": 1790731095000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "trunk", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether7", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 2, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "15:65:0c:56:14:76", "interfaceMac": "", "description": "desc-15",
+    "numChanges": 0, "speed": 100, "innerVlan": 0, "vlanName": "", "vlanList": [],
+    "srcVtepIp": "", "statusChangeTimestamp": 1790731026000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "access", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether8", "state": "up", "adminState":
+    "up", "type": "ethernet", "mtu": 1500, "vlan": 500, "master": "bridge", "ipAddressList":
+    [], "ip6AddressList": [], "timestamp": 1796221461469, "ifindex": 0, "reason":
+    "", "routeDistinguisher": "", "macaddr": "52:6c:c5:6c:08:d7", "interfaceMac":
+    "", "description": "desc-16", "numChanges": 22, "speed": 100, "innerVlan": 0,
+    "vlanName": "", "vlanList": [10, 500], "srcVtepIp": "", "statusChangeTimestamp":
+    1795393694000.0, "vni": 0, "lacpBypass": false, "portmode": "trunk", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether9", "state": "notConnected", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "74:34:01:fd:36:cd", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether10", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "e3:d1:22:b0:40:bf", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether11", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "5d:d2:75:61:98:79", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether12", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "aa:69:a3:ca:84:62", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether13", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "8f:0d:6d:07:f7:35", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether14", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "a4:49:64:96:87:09", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether15", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "68:99:60:60:c8:18", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether3", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "6e:ca:6d:74:12:aa", "interfaceMac": "", "description": "desc-11",
+    "numChanges": 0, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [1,
+    12], "srcVtepIp": "", "statusChangeTimestamp": 1790731017000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "trunk", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether16", "state": "notConnected", "adminState":
+    "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList":
+    [], "ip6AddressList": [], "timestamp": 1796221461469, "ifindex": 0, "reason":
+    "", "routeDistinguisher": "", "macaddr": "4a:5f:cd:2b:bf:86", "interfaceMac":
+    "", "description": "", "numChanges": 0, "speed": -1, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass":
+    false, "portmode": "access", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "ether18", "state": "up", "adminState":
+    "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList":
+    [], "ip6AddressList": [], "timestamp": 1796221461469, "ifindex": 0, "reason":
+    "", "routeDistinguisher": "", "macaddr": "a7:02:62:73:ff:b1", "interfaceMac":
+    "", "description": "desc-18", "numChanges": 19, "speed": 100, "innerVlan": 0,
+    "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1792212807000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "access", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether19", "state":
+    "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1,
+    "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "6e:6c:9b:53:a4:56",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": -1, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0,
+    "vni": 0, "lacpBypass": false, "portmode": "access", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether20", "state":
+    "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1,
+    "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "d2:42:cd:11:93:7a",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": -1, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0,
+    "vni": 0, "lacpBypass": false, "portmode": "access", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether21", "state":
+    "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1,
+    "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "d6:e0:e3:60:34:47",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": -1, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0,
+    "vni": 0, "lacpBypass": false, "portmode": "access", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether22", "state":
+    "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1,
+    "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "be:da:07:f8:dd:d1",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": -1, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0,
+    "vni": 0, "lacpBypass": false, "portmode": "access", "active": true}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether23", "state":
+    "up", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master":
+    "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "18:81:0d:3f:94:a3",
+    "interfaceMac": "", "description": "desc-19", "numChanges": 0, "speed": 1000,
+    "innerVlan": 0, "vlanName": "", "vlanList": [1, 2, 10, 225, 500], "srcVtepIp":
+    "", "statusChangeTimestamp": 1790731016000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "trunk", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether24", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "05:e1:6f:cc:9e:3d", "interfaceMac": "", "description": "desc-20",
+    "numChanges": 0, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [1,
+    10, 500], "srcVtepIp": "", "statusChangeTimestamp": 1790731016000.0, "vni": 0,
+    "lacpBypass": false, "portmode": "trunk", "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus1", "state": "up",
+    "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master": "bridge",
+    "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "84:77:1d:5f:8a:f9", "interfaceMac":
+    "", "description": "desc-21", "numChanges": 1, "speed": 10000, "innerVlan": 0,
+    "vlanName": "", "vlanList": [1, 12, 225], "srcVtepIp": "", "statusChangeTimestamp":
+    1790731174000.0, "vni": 0, "lacpBypass": false, "portmode": "trunk", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "sfp-sfpplus2", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "35:8e:73:be:4f:46", "interfaceMac": "", "description": "desc-22",
+    "numChanges": 1, "speed": 10000, "innerVlan": 0, "vlanName": "", "vlanList": [1,
+    12, 225], "srcVtepIp": "", "statusChangeTimestamp": 1790731228000.0, "vni": 0,
+    "lacpBypass": false, "portmode": "trunk", "active": true}, {"namespace": "routeros",
+    "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus3", "state": "up",
+    "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master": "bridge",
+    "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "54:4d:7a:83:71:59", "interfaceMac":
+    "", "description": "desc-23", "numChanges": 0, "speed": 10000, "innerVlan": 0,
+    "vlanName": "", "vlanList": [1, 12, 225], "srcVtepIp": "", "statusChangeTimestamp":
+    1790731013000.0, "vni": 0, "lacpBypass": false, "portmode": "trunk", "active":
+    true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "sfp-sfpplus4", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "22:64:90:9d:6c:b2", "interfaceMac": "", "description": "desc-24",
+    "numChanges": 10, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [],
+    "srcVtepIp": "", "statusChangeTimestamp": 1792212803000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "trunk", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "BR0V0500-OOB", "state": "up", "adminState":
+    "up", "type": "vlan", "mtu": 1500, "vlan": 500, "master": "", "ipAddressList":
+    ["37.112.78.197/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "c2:10:b3:35:18:1a", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790731009000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether17", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "48:ee:48:28:6c:f3", "interfaceMac": "", "description": "desc-17",
+    "numChanges": 17, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [],
+    "srcVtepIp": "", "statusChangeTimestamp": 1791056410000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "access", "active": true}, {"namespace": "routeros", "hostname":
+    "email-53.allen-mendoza.com", "ifname": "bridge", "state": "up", "adminState":
+    "up", "type": "bridge", "mtu": 1500, "vlan": 0, "master": "", "ipAddressList":
+    [], "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "timestamp":
+    1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr":
+    "c2:10:b3:35:18:1a", "interfaceMac": "", "description": "defconf", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790731009000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "lo", "state": "up", "adminState": "up", "type": "loopback", "mtu":
+    65536, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "b7:a5:b9:c1:57:be", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790731009000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether1", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "c2:10:b3:35:18:1a", "interfaceMac": "", "description": "desc-09",
+    "numChanges": 4, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [],
+    "srcVtepIp": "", "statusChangeTimestamp": 1790731218000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "trunk", "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ifname": "loopback", "state": "up", "adminState": "up",
+    "type": "bridge", "mtu": 1500, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList":
+    ["c963:ddc7:adf3:9db:2241:f0d3:17f5:72f/40", "f10:b2ac:83a0:7d10:d8c:8102:ea0a:16cf/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "a1:21:7a:a3:25:c3", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790730985000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether2", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether3", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "e4:a4:0c:ff:da:3d", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether4", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "c2:84:72:fe:a2:fe", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether5", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "3a:53:92:07:d0:c4", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether6", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "2a:98:63:f2:63:cd", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "unknown",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether7", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "f8:0b:5b:6a:ea:fd", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether8", "state": "notConnected", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "b4:ef:07:27:a0:d4", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": -1, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass": false, "portmode": "access",
+    "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "ether9", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "dc:18:c9:0c:46:30", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [1, 2, 3, 10, 190,
+    225, 250, 300, 500], "srcVtepIp": "", "statusChangeTimestamp": 1790731014000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "trunk", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether10", "state":
+    "notConnected", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1,
+    "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461560,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "bf:c3:66:a5:7e:54",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": -1, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0,
+    "vni": 0, "lacpBypass": false, "portmode": "access", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "sfp1", "state": "notConnected",
+    "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 0, "master": "",
+    "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461560, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "6b:cf:c9:94:a1:46", "interfaceMac":
+    "", "description": "", "numChanges": 0, "speed": -1, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0, "vni": 0, "lacpBypass":
+    false, "portmode": "unknown", "active": true}, {"namespace": "routeros", "hostname":
+    "desktop-21.stone.info", "ifname": "pppoe-out2", "state": "down", "adminState":
+    "down", "type": "pppoe", "mtu": 0, "vlan": 0, "master": "", "ipAddressList": [],
+    "ip6AddressList": [], "timestamp": 1796221461560, "ifindex": 0, "reason": "",
+    "routeDistinguisher": "", "macaddr": "", "interfaceMac": "", "description": "desc-07",
+    "numChanges": 1, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp":
+    "", "statusChangeTimestamp": 1795907316000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0003-GUEST", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 3, "master": "", "ipAddressList": [], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790730984000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0225-DMZ", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 225, "master": "", "ipAddressList": ["253.46.62.151/24", "79.11.197.16/29"],
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "2c:05:b1:a8:dc:2b",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": 0, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1790730984000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "routed", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "pppoe-out1", "state":
+    "up", "adminState": "up", "type": "pppoe", "mtu": 1492, "vlan": 0, "master": "",
+    "ipAddressList": ["183.77.238.165/32"], "ip6AddressList": ["f10:b2ac:83a0:7d10:49fd:9f41:587d:f632/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "", "interfaceMac": "", "description": "", "numChanges": 20, "speed":
+    0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp":
+    1795950047000.0, "vni": 0, "lacpBypass": false, "portmode": "routed", "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+    "WAN01", "state": "down", "adminState": "down", "type": "vrf", "mtu": 65536, "vlan":
+    0, "master": "", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461560,
+    "ifindex": 0, "reason": "", "routeDistinguisher": "", "macaddr": "b7:a5:b9:c1:57:be",
+    "interfaceMac": "", "description": "", "numChanges": 0, "speed": 0, "innerVlan":
+    0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 0.0,
+    "vni": 0, "lacpBypass": false, "portmode": "", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "WAN02", "state": "up",
+    "adminState": "up", "type": "vrf", "mtu": 65536, "vlan": 0, "master": "", "ipAddressList":
+    [], "ip6AddressList": [], "timestamp": 1796221461560, "ifindex": 0, "reason":
+    "", "routeDistinguisher": "", "macaddr": "a8:0f:c9:1a:c9:0e", "interfaceMac":
+    "", "description": "", "numChanges": 0, "speed": 0, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1790730984000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "unknown", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0002_WAN_OUT",
+    "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 2, "master":
+    "", "ipAddressList": ["132.109.206.71/30"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790730984000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0010_IOT", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 10, "master": "", "ipAddressList": ["253.33.141.35/24"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac":
+    "", "description": "desc-08", "numChanges": 0, "speed": 0, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1790730984000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "routed", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0190_LAB1", "state":
+    "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 190, "master":
+    "", "ipAddressList": [], "ip6AddressList": ["c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac":
+    "", "description": "", "numChanges": 0, "speed": 0, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1790730984000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "routed", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0250_SERVERS",
+    "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 250, "master":
+    "", "ipAddressList": ["253.33.111.183/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790730984000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0300_LAB2", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 300, "master": "", "ipAddressList": [], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac":
+    "", "description": "", "numChanges": 0, "speed": 0, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1790730984000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "routed", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "state":
+    "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 500, "master":
+    "", "ipAddressList": ["37.112.78.195/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790730984000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "bridge", "state": "up", "adminState": "up", "type": "bridge", "mtu":
+    1500, "vlan": 0, "master": "", "ipAddressList": ["37.112.210.139/24"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560, "ifindex":
+    0, "reason": "", "routeDistinguisher": "", "macaddr": "2c:05:b1:a8:dc:2b", "interfaceMac":
+    "", "description": "defconf", "numChanges": 0, "speed": 0, "innerVlan": 0, "vlanName":
+    "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp": 1790730984000.0,
+    "vni": 0, "lacpBypass": false, "portmode": "", "active": true}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "gre-tunnel1", "state":
+    "up", "adminState": "up", "type": "tunnel", "mtu": 1468, "vlan": 0, "master":
+    "", "ipAddressList": [], "ip6AddressList": ["cdba:96c8:5879:8214:2d5:fa4c:be4b:9039/126",
+    "f10:b2ac:83a0:7d10:39bb:c229:6ee0:d791/64", "f10:b2ac:83a0:7d10:3a53:c6f8:23ad:a247/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "", "interfaceMac": "", "description": "", "numChanges": 16, "speed":
+    0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp":
+    1795950047000.0, "vni": 0, "lacpBypass": false, "portmode": "routed", "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+    "lo", "state": "up", "adminState": "up", "type": "loopback", "mtu": 65536, "vlan":
+    0, "master": "", "ipAddressList": [], "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "b7:a5:b9:c1:57:be", "interfaceMac": "", "description": "", "numChanges":
+    0, "speed": 0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "",
+    "statusChangeTimestamp": 1790730983000.0, "vni": 0, "lacpBypass": false, "portmode":
+    "routed", "active": true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "wg1", "state": "up", "adminState": "up", "type": "tunnel", "mtu": 1300,
+    "vlan": 0, "master": "", "ipAddressList": ["37.112.5.242/24", "67.217.108.79/24"],
+    "ip6AddressList": ["c966:9819:b67c:7417:84b:ba48:7602:4e2d/64", "f10:b2ac:83a0:7d10:c3fb:9bf:6172:552c/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "", "interfaceMac": "", "description": "", "numChanges": 0, "speed":
+    0, "innerVlan": 0, "vlanName": "", "vlanList": [], "srcVtepIp": "", "statusChangeTimestamp":
+    1790730984000.0, "vni": 0, "lacpBypass": false, "portmode": "routed", "active":
+    true}, {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+    "ether1", "state": "up", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 0, "master": "WAN02", "ipAddressList": ["132.95.239.110/10"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c8/64", "c966:c69d:5306:a01c:6377:f415:ca94:1722/64"],
+    "timestamp": 1796221461560, "ifindex": 0, "reason": "", "routeDistinguisher":
+    "", "macaddr": "0d:e8:ea:7e:9b:5f", "interfaceMac": "", "description": "desc-06",
+    "numChanges": 0, "speed": 1000, "innerVlan": 0, "vlanName": "", "vlanList": [],
+    "srcVtepIp": "", "statusChangeTimestamp": 1790731388000.0, "vni": 0, "lacpBypass":
+    false, "portmode": "routed", "active": true}]'
+- command: interface summarize --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface summarize routeros
+  output: '{"routeros": {"deviceCnt": 2, "interfaceCnt": 59, "devicesWithL2Cnt": 2,
+    "devicesWithVxlanCnt": 0, "ifDownCnt": 23, "ifAdminDownCnt": 2, "ifWithMultipleIPCnt":
+    2, "errDisabledCnt": 0, "uniqueMTUCnt": 6, "uniqueIfTypesCnt": 7, "speedCnt":
+    5, "ifChangesStat": [0, 22, 0.0], "ifPerDeviceStat": [28, 31, 29.5], "uniqueIPv4AddrCnt":
+    12, "uniqueIPv6AddrCnt": 14}}'
+- command: interface unique --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface unique routeros
+  output: '[{"type": "bridge"}, {"type": "ethernet"}, {"type": "loopback"}, {"type":
+    "pppoe"}, {"type": "tunnel"}, {"type": "vlan"}, {"type": "vrf"}]'
+- command: interface unique --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface unique routeros
+  output: '[{"type": "loopback", "numRows": 2}, {"type": "pppoe", "numRows": 2}, {"type":
+    "tunnel", "numRows": 2}, {"type": "vrf", "numRows": 2}, {"type": "bridge", "numRows":
+    3}, {"type": "vlan", "numRows": 9}, {"type": "ethernet", "numRows": 39}]'
+- command: interface unique --columns=hostname --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface unique routeros
+  output: '[{"hostname": "desktop-21.stone.info"}, {"hostname": "email-53.allen-mendoza.com"}]'
+- command: interface show --type=vlan --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "BR0V0500-OOB", "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500,
+    "vlan": 500, "master": "", "ipAddressList": ["37.112.78.197/24"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "timestamp": 1796221461469}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "BR0V0003-GUEST", "state":
+    "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 3, "master": "",
+    "ipAddressList": [], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "BR0V0225-DMZ", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 225, "master": "", "ipAddressList": ["253.46.62.151/24", "79.11.197.16/29"],
+    "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560},
+    {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0002_WAN_OUT",
+    "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 2, "master":
+    "", "ipAddressList": ["132.109.206.71/30"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0010_IOT", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 10, "master": "", "ipAddressList": ["253.33.141.35/24"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0190_LAB1", "state":
+    "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 190, "master":
+    "", "ipAddressList": [], "ip6AddressList": ["c966:9819:b67c:7f31:b96:5194:b324:d827/64",
+    "f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0250_SERVERS",
+    "state": "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 250, "master":
+    "", "ipAddressList": ["253.33.111.183/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+    "ifname": "br0v0300_LAB2", "state": "up", "adminState": "up", "type": "vlan",
+    "mtu": 1500, "vlan": 300, "master": "", "ipAddressList": [], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"], "timestamp": 1796221461560}, {"namespace":
+    "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0500_MGMT", "state":
+    "up", "adminState": "up", "type": "vlan", "mtu": 1500, "vlan": 500, "master":
+    "", "ipAddressList": ["37.112.78.195/24"], "ip6AddressList": ["f10:b2ac:83a0:7d10:50df:736:8f0:e3c9/64"],
+    "timestamp": 1796221461560}]'
+- command: interface show --state=up --hostname=email-53.allen-mendoza.com --format=json
+    --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface show routeros
+  output: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "ether2", "state": "up", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether4", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether5", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether6", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether7", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 2, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether8", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 500, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether3", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether18", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether23", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "ether24", "state": "up", "adminState": "up", "type": "ethernet", "mtu":
+    1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus1", "state": "up", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus2", "state": "up", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "sfp-sfpplus3", "state": "up", "adminState": "up", "type": "ethernet",
+    "mtu": 1500, "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList":
+    [], "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "BR0V0500-OOB", "state": "up", "adminState": "up", "type": "vlan", "mtu":
+    1500, "vlan": 500, "master": "", "ipAddressList": ["37.112.78.197/24"], "ip6AddressList":
+    ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"], "timestamp": 1796221461469}, {"namespace":
+    "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether17", "state":
+    "up", "adminState": "up", "type": "ethernet", "mtu": 1500, "vlan": 1, "master":
+    "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp": 1796221461469},
+    {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+    "bridge", "state": "up", "adminState": "up", "type": "bridge", "mtu": 1500, "vlan":
+    0, "master": "", "ipAddressList": [], "ip6AddressList": ["f10:b2ac:83a0:7d10:27b0:d66b:912b:c1af/64"],
+    "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+    "ifname": "lo", "state": "up", "adminState": "up", "type": "loopback", "mtu":
+    65536, "vlan": 0, "master": "", "ipAddressList": [], "ip6AddressList": ["f0c5:225e:7cb:c8b4:7ad9:953a:c7b3:b0ff/128"],
+    "timestamp": 1796221461469}]'
+- command: interface show --ifname=ether9 --hostname=desktop-21.stone.info --format=json
+    --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface show routeros
+  output: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+    "ether9", "state": "up", "adminState": "up", "type": "ethernet", "mtu": 1500,
+    "vlan": 1, "master": "bridge", "ipAddressList": [], "ip6AddressList": [], "timestamp":
+    1796221461560}]'
+- command: interface unique --columns=type --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface unique routeros
+  output: '[{"type": "loopback", "numRows": 2}, {"type": "pppoe", "numRows": 2}, {"type":
+    "tunnel", "numRows": 2}, {"type": "vrf", "numRows": 2}, {"type": "bridge", "numRows":
+    3}, {"type": "vlan", "numRows": 9}, {"type": "ethernet", "numRows": 39}]'
+- command: interface unique --columns=state --count=True --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  marks: interface unique routeros
+  output: '[{"state": "down", "numRows": 2}, {"state": "notConnected", "numRows":
+    23}, {"state": "up", "numRows": 34}]'
+- command: interface assert --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  error:
+    error: '[{"namespace": "routeros", "hostname": "email-53.allen-mendoza.com", "ifname":
+      "BR0V0500-OOB", "state": "up", "peerHostname": "desktop-21.stone.info", "peerIfname":
+      "br0v0500_MGMT", "result": "pass", "assertReason": "-", "timestamp": 1796221461469},
+      {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "BR0V0003-GUEST",
+      "state": "up", "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason":
+      "-", "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+      "ifname": "BR0V0225-DMZ", "state": "up", "peerHostname": "", "peerIfname": "",
+      "result": "pass", "assertReason": "-", "timestamp": 1796221461560}, {"namespace":
+      "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0002_WAN_OUT",
+      "state": "up", "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason":
+      "-", "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+      "ifname": "br0v0010_IOT", "state": "up", "peerHostname": "", "peerIfname": "",
+      "result": "pass", "assertReason": "-", "timestamp": 1796221461560}, {"namespace":
+      "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0190_LAB1",
+      "state": "up", "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason":
+      "-", "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+      "ifname": "br0v0250_SERVERS", "state": "up", "peerHostname": "", "peerIfname":
+      "", "result": "pass", "assertReason": "-", "timestamp": 1796221461560}, {"namespace":
+      "routeros", "hostname": "desktop-21.stone.info", "ifname": "br0v0300_LAB2",
+      "state": "up", "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason":
+      "-", "timestamp": 1796221461560}, {"namespace": "routeros", "hostname": "desktop-21.stone.info",
+      "ifname": "br0v0500_MGMT", "state": "up", "peerHostname": "email-53.allen-mendoza.com",
+      "peerIfname": "BR0V0500-OOB", "result": "pass", "assertReason": "-", "timestamp":
+      1796221461560}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether5", "state": "up", "peerHostname": "", "peerIfname": "", "result":
+      "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace": "routeros",
+      "hostname": "email-53.allen-mendoza.com", "ifname": "ether8", "state": "up",
+      "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason": "-",
+      "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether7", "state": "up", "peerHostname": "", "peerIfname": "", "result":
+      "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace": "routeros",
+      "hostname": "email-53.allen-mendoza.com", "ifname": "ether17", "state": "up",
+      "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason": "-",
+      "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "sfp-sfpplus2", "state": "up", "peerHostname": "", "peerIfname": "",
+      "result": "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace":
+      "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus3",
+      "state": "up", "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason":
+      "-", "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether18", "state": "up", "peerHostname": "", "peerIfname": "", "result":
+      "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace": "routeros",
+      "hostname": "email-53.allen-mendoza.com", "ifname": "ether6", "state": "up",
+      "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason": "-",
+      "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether4", "state": "up", "peerHostname": "", "peerIfname": "", "result":
+      "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace": "routeros",
+      "hostname": "email-53.allen-mendoza.com", "ifname": "ether3", "state": "up",
+      "peerHostname": "", "peerIfname": "", "result": "pass", "assertReason": "-",
+      "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether2", "state": "up", "peerHostname": "", "peerIfname": "", "result":
+      "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace": "routeros",
+      "hostname": "desktop-21.stone.info", "ifname": "ether1", "state": "up", "peerHostname":
+      "", "peerIfname": "", "result": "fail", "assertReason": ["No Peer Found"], "timestamp":
+      1796221461560}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether23", "state": "up", "peerHostname": "desktop-21.stone.info",
+      "peerIfname": "ether9", "result": "fail", "assertReason": ["VLAN set mismatch"],
+      "timestamp": 1796221461469}, {"namespace": "routeros", "hostname": "email-53.allen-mendoza.com",
+      "ifname": "ether24", "state": "up", "peerHostname": "ap01", "peerIfname": "eth0",
+      "result": "pass", "assertReason": "-", "timestamp": 1796221461469}, {"namespace":
+      "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "sfp-sfpplus1",
+      "state": "up", "peerHostname": "hv01.lan", "peerIfname": "eth1", "result": "pass",
+      "assertReason": "-", "timestamp": 1796221461469}, {"namespace": "routeros",
+      "hostname": "desktop-21.stone.info", "ifname": "ether9", "state": "up", "peerHostname":
+      "email-53.allen-mendoza.com", "peerIfname": "ether23", "result": "fail", "assertReason":
+      ["VLAN set mismatch"], "timestamp": 1796221461560}]'
+  marks: interface assert routeros
+- command: interface assert --result=fail --format=json --namespace=routeros
+  data-directory: tests/data/parquet/
+  error:
+    error: '[{"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname":
+      "ether1", "state": "up", "peerHostname": "", "peerIfname": "", "result": "fail",
+      "assertReason": ["No Peer Found"], "timestamp": 1796221461560}, {"namespace":
+      "routeros", "hostname": "email-53.allen-mendoza.com", "ifname": "ether23", "state":
+      "up", "peerHostname": "desktop-21.stone.info", "peerIfname": "ether9", "result":
+      "fail", "assertReason": ["VLAN set mismatch"], "timestamp": 1796221461469},
+      {"namespace": "routeros", "hostname": "desktop-21.stone.info", "ifname": "ether9",
+      "state": "up", "peerHostname": "email-53.allen-mendoza.com", "peerIfname": "ether23",
+      "result": "fail", "assertReason": ["VLAN set mismatch"], "timestamp": 1796221461560}]'
+  marks: interface assert routeros

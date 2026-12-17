@@ -91,3 +91,38 @@ apply:
          "serialnum: serial?|",
          "cisco_product_id: productId?|",
          ]'
+
+  routeros:
+    version: all
+    merge: False
+    command:
+      - command: system/routerboard
+        normalize: '[
+          "model: model?|",
+          "serial-number: serial?|",
+          "current-firmware: version?|",
+          "routerboard: _routerboard?|",
+        ]'
+
+      - command: system/resource
+        normalize: '[
+          "board-name: _board?|",
+        ]'
+
+      - command: system/health
+        normalize: '*/[
+          "name: _sensor",
+          "value: _value?|",
+        ]'
+
+      # SFP module data is only reported by the ethernet monitor action
+      - command: monitor:interface/ethernet
+        normalize: '*/[
+          "name: _port",
+          "sfp-module-present: _sfpPresent?|",
+          "sfp-vendor-name: _sfpVendor?|",
+          "sfp-vendor-part-number: _sfpPartNum?|",
+          "sfp-vendor-serial: _sfpSerial?|",
+          "sfp-vendor-revision: _sfpRev?|",
+          "sfp-type: _sfpType?|",
+        ]'

@@ -1,5 +1,5 @@
 from suzieq.poller.worker.services.service import Service
-from suzieq.shared.utils import expand_nxos_ifname
+from suzieq.shared.utils import expand_nxos_ifname, routeros_bool
 
 
 class MlagService(Service):
@@ -137,3 +137,68 @@ class MlagService(Service):
                     entry['mlagErrorPortsList'].append(port_info[0])
 
         return processed_data
+
+    def _clean_routeros_data(self, processed_data, _):
+        """RouterOS MLAG data massaging.
+
+        Records are told apart by _entryType: 'cfg' (MLAG settings, per bridge
+        from 7.22, the singleton interface/bridge/mlag before), 'bond'
+        (/interface/bonding) and 'if' (/interface, for the peer-port status
+        and the bridge MAC). No record is emitted when MLAG is not configured
+        (no bridge or peer-port, or both 'none' as on a disabled CRS3xx).
+
+        The operational state (mlag-state/mlag-active-role) is only provided
+        by the POST-only monitor command. When the bridge record carries it,
+        it is used; otherwise the state is inferred: 'active' when the
+        peer-port is running, 'dead' when it is not. Bonds with an mlag-id
+        are 'dual' when running and 'error' otherwise: the peer's view of a
+        bond is not available, so 'single' ports cannot be told apart.
+        """
+        cfgs = [x for x in processed_data if x.get('_entryType') == 'cfg'
+                and x.get('_mlBridge') not in (None, '', 'none')
+                and x.get('_mlPeerPort') not in (None, '', 'none')]
+        if not cfgs:
+            return []
+        cfg = cfgs[0]
+
+        ifaces = {x['_ifName']: x for x in processed_data
+                  if x.get('_entryType') == 'iface'}
+        peer_if = ifaces.get(cfg['_mlPeerPort'], {})
+        peer_up = routeros_bool(peer_if.get('_ifRunning'))
+
+        mlag_state = str(cfg.get('_mlState') or '').lower()
+        if not mlag_state:
+            state = 'active' if peer_up else 'dead'
+        elif mlag_state == 'connected':
+            state = 'active'
+        elif mlag_state == 'connecting':
+            state = 'inactive'
+        else:
+            state = 'dead'
+
+        role = str(cfg.get('_mlRole') or '').lower()
+        dual, error = [], []
+        for bond in processed_data:
+            if bond.get('_entryType') != 'bond' or \
+                    not bond.get('_bondMlagId'):
+                continue
+            if routeros_bool(bond.get('_bondDisabled')) or \
+                    not routeros_bool(bond.get('_bondRunning')):
+                error.append(bond['_bondName'])
+            else:
+                dual.append(bond['_bondName'])
+
+        return [{
+            'systemId': (cfg.get('_mlSystemId') or
+                         ifaces.get(cfg['_mlBridge'], {}).get('_ifMac', '')),
+            'state': state,
+            'role': role if role in ('primary', 'secondary') else '',
+            'peerLink': cfg['_mlPeerPort'],
+            'peerLinkStatus': 'up' if peer_up else 'down',
+            'mlagDualPortsList': dual,
+            'mlagDualPortsCnt': len(dual),
+            'mlagSinglePortsList': [],
+            'mlagSinglePortsCnt': 0,
+            'mlagErrorPortsList': error,
+            'mlagErrorPortsCnt': len(error),
+        }]
