@@ -1,0 +1,401 @@
+[
+    {
+        "status": 0,
+        "timestamp": 1797691883242,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883583,
+        "cmd_timestamp": 1797691883242,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883391,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag1\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.0\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:38:86:73:4f\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"secondary\",\n        \"peerMlagState\": \"primary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 115.859479035,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:86:22:48\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 687,\n        \"udpHeartbeatsSent\": 686,\n        \"peerMonotonicClockOffset\": -4.514233673274443,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883649,
+        "cmd_timestamp": 1797691883391,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"1\": {\n            \"localInterface\": \"Port-Channel1\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf02 -> [server101,leaf01] (part of mlag 1)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel1\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf02 -> [server102,leaf01] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883377,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883652,
+        "cmd_timestamp": 1797691883377,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883383,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag2\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.1\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:28:9e:40:e1\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"secondary\",\n        \"peerMlagState\": \"primary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 112.395426773,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:32:8a:fd\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 688,\n        \"udpHeartbeatsSent\": 686,\n        \"peerMonotonicClockOffset\": -2.124350543696567,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883669,
+        "cmd_timestamp": 1797691883383,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf03 -> [server301,leaf04] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"3\": {\n            \"localInterface\": \"Port-Channel3\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf03 -> [server302,leaf04] (part of mlag 3)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel3\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883375,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883670,
+        "cmd_timestamp": 1797691883375,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883392,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883771,
+        "cmd_timestamp": 1797691883392,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883417,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag2\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.0\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:28:9e:40:e1\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"primary\",\n        \"peerMlagState\": \"secondary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 110.225390988,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:ea:2e:c7\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 688,\n        \"udpHeartbeatsSent\": 687,\n        \"peerMonotonicClockOffset\": 2.1243565074004347,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883806,
+        "cmd_timestamp": 1797691883417,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"3\": {\n            \"localInterface\": \"Port-Channel3\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf04 -> [server302,leaf03] (part of mlag 3)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel3\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf04 -> [server301,leaf03] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883513,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag1\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.1\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:38:86:73:4f\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"primary\",\n        \"peerMlagState\": \"secondary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 111.287537932,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:b1:c3:4d\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 687,\n        \"udpHeartbeatsSent\": 686,\n        \"peerMonotonicClockOffset\": 4.514235584614584,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883879,
+        "cmd_timestamp": 1797691883513,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"1\": {\n            \"localInterface\": \"Port-Channel1\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf01 -> [server101,leaf02] (part of mlag 1)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel1\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf01 -> [server102,leaf02] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020499,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag2\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.1\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:19:23:2b:64\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"primary\",\n        \"peerMlagState\": \"secondary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 117.950703331,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:65:70:f9\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 325,\n        \"udpHeartbeatsSent\": 323,\n        \"peerMonotonicClockOffset\": -2.596602416985983,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769020678,
+        "cmd_timestamp": 1797769020499,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"3\": {\n            \"localInterface\": \"Port-Channel3\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf03 -> [server302,leaf04] (part of mlag 3)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel3\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf03 -> [server301,leaf04] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020631,
+        "cmd_timestamp": 1797769020301,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769020831,
+        "cmd_timestamp": 1797769020631,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020579,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag2\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.0\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:19:23:2b:64\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"secondary\",\n        \"peerMlagState\": \"primary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 115.391977462,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:5f:f1:1d\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 324,\n        \"udpHeartbeatsSent\": 323,\n        \"peerMonotonicClockOffset\": 2.5966029079535224,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769020852,
+        "cmd_timestamp": 1797769020579,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"3\": {\n            \"localInterface\": \"Port-Channel3\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf04 -> [server302,leaf03] (part of mlag 3)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel3\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN blue] leaf04 -> [server301,leaf03] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020665,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769020865,
+        "cmd_timestamp": 1797769020665,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020584,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag1\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.1\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:65:1b:13:f1\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"primary\",\n        \"peerMlagState\": \"secondary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 107.429709691,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:a9:87:26\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 324,\n        \"udpHeartbeatsSent\": 323,\n        \"peerMonotonicClockOffset\": 4.03494027915327,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769020866,
+        "cmd_timestamp": 1797769020584,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"1\": {\n            \"localInterface\": \"Port-Channel1\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf01 -> [server101,leaf02] (part of mlag 1)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel1\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf01 -> [server102,leaf02] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020618,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769020915,
+        "cmd_timestamp": 1797769020618,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020722,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"localInterface\": \"\",\n    \"peerAddress\": \"0.0.0.0\",\n    \"peerLink\": \"\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"state\": \"disabled\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 0\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"disabled\",\n        \"peerMlagState\": \"unknown\",\n        \"stateChanges\": 0,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 0,\n        \"peerMacAddress\": \"00:00:00:00:00:00\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 0,\n        \"heartbeatTimeout\": 0,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": false,\n        \"udpHeartbeatsReceived\": 0,\n        \"udpHeartbeatsSent\": 0,\n        \"enabled\": false,\n        \"mountChanges\": 0,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noInactiveReason\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769021018,
+        "cmd_timestamp": 1797769020722,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {}\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020704,
+        "cmd_timestamp": 1797769020302,
+        "cmd": "show mlag detail| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"domainId\": \"mlag1\",\n    \"localInterface\": \"Vlan4094\",\n    \"peerAddress\": \"169.254.127.0\",\n    \"peerLink\": \"Port-Channel4094\",\n    \"heartbeatPeerAddress\": \"0.0.0.0\",\n    \"reloadDelay\": 300,\n    \"reloadDelayNonMlag\": 300,\n    \"configSanity\": \"consistent\",\n    \"state\": \"active\",\n    \"negStatus\": \"connected\",\n    \"peerLinkStatus\": \"up\",\n    \"localIntfStatus\": \"up\",\n    \"systemId\": \"02:00:65:1b:13:f1\",\n    \"mlagPorts\": {\n        \"Disabled\": 0,\n        \"Configured\": 0,\n        \"Inactive\": 0,\n        \"Active-partial\": 0,\n        \"Active-full\": 2\n    },\n    \"portsErrdisabled\": false,\n    \"dualPrimaryDetectionState\": \"disabled\",\n    \"dualPrimaryPortsErrdisabled\": false,\n    \"detail\": {\n        \"mlagState\": \"secondary\",\n        \"peerMlagState\": \"primary\",\n        \"stateChanges\": 2,\n        \"lastStateChangeTime\": 111.400454065,\n        \"mlagHwReady\": true,\n        \"failover\": false,\n        \"failoverCauseList\": [\n            \"Unknown\"\n        ],\n        \"failoverInitiated\": false,\n        \"secondaryFromFailover\": false,\n        \"primaryPriority\": 32767,\n        \"peerPrimaryPriority\": 32767,\n        \"peerMacAddress\": \"52:54:00:57:e4:c4\",\n        \"peerMacRoutingSupported\": false,\n        \"peerPortsErrdisabled\": false,\n        \"lacpStandby\": false,\n        \"heartbeatInterval\": 4000,\n        \"effectiveHeartbeatInterval\": 4000,\n        \"heartbeatTimeout\": 60000,\n        \"heartbeatTimeoutsSinceReboot\": 0,\n        \"udpHeartbeatAlive\": true,\n        \"udpHeartbeatsReceived\": 324,\n        \"udpHeartbeatsSent\": 323,\n        \"peerMonotonicClockOffset\": -4.034928924729945,\n        \"enabled\": true,\n        \"mountChanges\": 1,\n        \"fastMacRedirectionEnabled\": false,\n        \"peerLinkForwardingRestricted\": false,\n        \"mlagIntfEgressAclInterlockState\": \"unsupported\",\n        \"mlagIntfEgressAclInterlockInactiveReason\": \"noLocalConfiguration\"\n    }\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797769021086,
+        "cmd_timestamp": 1797769020704,
+        "cmd": "show mlag interfaces| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"interfaces\": {\n        \"2\": {\n            \"localInterface\": \"Port-Channel2\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf02 -> [server102,leaf01] (part of mlag 2)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel2\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        },\n        \"1\": {\n            \"localInterface\": \"Port-Channel1\",\n            \"localInterfaceDescription\": \"[Access VLAN red] leaf02 -> [server101,leaf01] (part of mlag 1)\",\n            \"localInterfaceStatus\": \"up\",\n            \"peerInterface\": \"Port-Channel1\",\n            \"peerInterfaceStatus\": \"up\",\n            \"status\": \"active-full\",\n            \"timeoutCount\": 0\n        }\n    }\n}\n"
+    }
+]

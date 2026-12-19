@@ -1,0 +1,285 @@
+[
+    {
+        "status": 0,
+        "timestamp": 1797691883133,
+        "cmd_timestamp": 1797691883108,
+        "cmd": "/sbin/bridge -c vlan show",
+        "devtype": "linux",
+        "namespace": "eos-bgp",
+        "hostname": "firewall01",
+        "address": "192.168.41.102",
+        "version": "\"12\"",
+        "data": "port              vlan-id  \n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883313,
+        "cmd_timestamp": 1797691883295,
+        "cmd": "show vlan",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show vlan\r\n% Incomplete command.\r\n\r\ndcedge01#"
+    },
+    {
+        "status": -1,
+        "timestamp": 1797691883360,
+        "cmd_timestamp": 1797691883313,
+        "cmd": "show interface trunk",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show interface trunk\r\n                         ^\r\n% Invalid input detected at '^' marker.\r\n\r\ndcedge01#"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883609,
+        "cmd_timestamp": 1797691883376,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {}\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883636,
+        "cmd_timestamp": 1797691883382,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1000\": {\n            \"name\": \"red\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883718,
+        "cmd_timestamp": 1797691883409,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1001\": {\n            \"name\": \"blue\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel3\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883733,
+        "cmd_timestamp": 1797691883430,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"MplsTrunk1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883761,
+        "cmd_timestamp": 1797691883418,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"MplsTrunk1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883768,
+        "cmd_timestamp": 1797691883432,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {}\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883851,
+        "cmd_timestamp": 1797691883479,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1001\": {\n            \"name\": \"blue\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel3\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883875,
+        "cmd_timestamp": 1797691883513,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1000\": {\n            \"name\": \"red\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020337,
+        "cmd_timestamp": 1797769020322,
+        "cmd": "/sbin/bridge -c vlan show",
+        "devtype": "linux",
+        "namespace": "eos-bgp",
+        "hostname": "firewall01",
+        "address": "192.168.41.102",
+        "version": "\"12\"",
+        "data": "port              vlan-id  \n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020538,
+        "cmd_timestamp": 1797769020517,
+        "cmd": "show vlan",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show vlan\r\n% Incomplete command.\r\n\r\ndcedge01#"
+    },
+    {
+        "status": -1,
+        "timestamp": 1797769020567,
+        "cmd_timestamp": 1797769020538,
+        "cmd": "show interface trunk",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show interface trunk\r\n                         ^\r\n% Invalid input detected at '^' marker.\r\n\r\ndcedge01#"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020947,
+        "cmd_timestamp": 1797769020678,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1001\": {\n            \"name\": \"blue\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel3\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020997,
+        "cmd_timestamp": 1797769020699,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1001\": {\n            \"name\": \"blue\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel3\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021094,
+        "cmd_timestamp": 1797769020826,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"MplsTrunk1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021099,
+        "cmd_timestamp": 1797769020820,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {}\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021139,
+        "cmd_timestamp": 1797769020828,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"MplsTrunk1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021153,
+        "cmd_timestamp": 1797769020826,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1000\": {\n            \"name\": \"red\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021189,
+        "cmd_timestamp": 1797769020832,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {}\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021312,
+        "cmd_timestamp": 1797769020949,
+        "cmd": "show vlan brief| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"vlans\": {\n        \"1\": {\n            \"name\": \"default\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"1000\": {\n            \"name\": \"red\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel1\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel2\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        },\n        \"4094\": {\n            \"name\": \"\\\"MLAG-peerlink\\\"\",\n            \"dynamic\": false,\n            \"status\": \"active\",\n            \"interfaces\": {\n                \"Cpu\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                },\n                \"Port-Channel4094\": {\n                    \"privatePromoted\": false,\n                    \"blocked\": null\n                }\n            }\n        }\n    },\n    \"sourceDetail\": \"\"\n}\n"
+    }
+]
