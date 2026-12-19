@@ -21,11 +21,15 @@ show-fields:
 
 apply:
   eos:
-    version: all
-    command: show ip bgp neighbors vrf all
-    format: text
-    textfsm: textfsm_templates/eos_show_bgp_nbr.tfsm
+    - version: "< 4.22"
+      command: show ip bgp neighbors vrf all
+      format: text
+      textfsm: textfsm_templates/eos_show_bgp_nbr.tfsm
 
+    - version: all
+      command: show bgp neighbors vrf all
+      format: text
+      textfsm: textfsm_templates/eos_show_bgp_nbr.tfsm      
   cumulus:
     - version: '>= 5.0'
       command: sudo vtysh -c "show bgp vrf all neighbors json"
