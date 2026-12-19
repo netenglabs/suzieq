@@ -59,7 +59,6 @@ def _init_inventory(add_task_fn: Callable = None, **kwargs):
 
 
 @pytest.fixture
-@pytest.mark.asyncio
 async def ready_inventory():
     """Fixture returning an already built inventory
     """
