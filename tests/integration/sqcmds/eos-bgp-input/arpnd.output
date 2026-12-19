@@ -1,0 +1,143 @@
+[
+    {
+        "status": 0,
+        "timestamp": 1797691883106,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "ip neigh show",
+        "devtype": "linux",
+        "namespace": "eos-bgp",
+        "hostname": "firewall01",
+        "address": "192.168.41.102",
+        "version": "\"12\"",
+        "data": "169.254.254.9 dev eth3 lladdr ca:f0:00:0a:00:04 REACHABLE \n169.254.254.1 dev eth1 lladdr ca:f0:00:09:00:04 REACHABLE \n169.254.254.13 dev eth4 lladdr ca:f0:00:0a:00:05 REACHABLE \n169.254.254.5 dev eth2 lladdr ca:f0:00:09:00:05 REACHABLE \n192.168.41.1 dev eth0 lladdr 52:54:00:d8:3f:0d REACHABLE \n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883272,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [],\n            \"totalEntries\": 0,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 0,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883262,
+        "cmd_timestamp": 1797691883241,
+        "cmd": "show ip arp",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show ip arp\r\nProtocol  Address          Age (min)  Hardware Addr   Type   Interface\r\nInternet  10.1.0.0                -   5254.00e3.6160  ARPA   GigabitEthernet2\r\nInternet  10.1.0.1               45   caf0.0009.0003  ARPA   GigabitEthernet2\r\nInternet  10.1.0.2                -   5254.005d.3f1b  ARPA   GigabitEthernet3\r\nInternet  10.1.0.3               45   caf0.000a.0003  ARPA   GigabitEthernet3\r\nInternet  198.51.100.1            -   5254.00b2.fb9a  ARPA   GigabitEthernet4\r\ndcedge01#"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883295,
+        "cmd_timestamp": 1797691883262,
+        "cmd": "show ipv6 neighbors",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show ipv6 neighbors\r\ndcedge01#"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883316,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"172.16.1.5\",\n                    \"age\": 31,\n                    \"hwAddress\": \"5254.0086.2248\",\n                    \"interface\": \"Vlan1000, Port-Channel4094\"\n                },\n                {\n                    \"address\": \"169.254.127.0\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.0086.2248\",\n                    \"interface\": \"Vlan4094, Port-Channel4094\"\n                }\n            ],\n            \"totalEntries\": 2,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 2,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883406,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"172.16.2.8\",\n                    \"age\": 73,\n                    \"hwAddress\": \"5254.0032.8afd\",\n                    \"interface\": \"Vlan1001, Port-Channel4094\"\n                },\n                {\n                    \"address\": \"169.254.127.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.0032.8afd\",\n                    \"interface\": \"Vlan4094, Port-Channel4094\"\n                }\n            ],\n            \"totalEntries\": 2,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 2,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883417,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"169.254.254.2\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.0007.8d24\",\n                    \"interface\": \"Ethernet4\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        },\n        \"internet-vrf\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"10.1.0.0\",\n                    \"age\": 21,\n                    \"hwAddress\": \"5254.00e3.6160\",\n                    \"interface\": \"Ethernet3\"\n                },\n                {\n                    \"address\": \"169.254.254.6\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.0067.511d\",\n                    \"interface\": \"Ethernet5\"\n                }\n            ],\n            \"totalEntries\": 2,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 2,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883430,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"169.254.254.10\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00f3.161e\",\n                    \"interface\": \"Ethernet4\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        },\n        \"internet-vrf\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"10.1.0.2\",\n                    \"age\": 32,\n                    \"hwAddress\": \"5254.005d.3f1b\",\n                    \"interface\": \"Ethernet3\"\n                },\n                {\n                    \"address\": \"169.254.254.14\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.0044.20c1\",\n                    \"interface\": \"Ethernet5\"\n                }\n            ],\n            \"totalEntries\": 2,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 2,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883432,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [],\n            \"totalEntries\": 0,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 0,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883478,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"172.16.2.7\",\n                    \"age\": 24,\n                    \"hwAddress\": \"5254.00ea.2ec7\",\n                    \"interface\": \"Vlan1001, Port-Channel4094\"\n                },\n                {\n                    \"address\": \"169.254.127.0\",\n                    \"age\": 3,\n                    \"hwAddress\": \"5254.00ea.2ec7\",\n                    \"interface\": \"Vlan4094, Port-Channel4094\"\n                }\n            ],\n            \"totalEntries\": 2,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 2,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883512,
+        "cmd_timestamp": 1797691883084,
+        "cmd": "show arp vrf all| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"vrfs\": {\n        \"default\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"172.16.1.6\",\n                    \"age\": 25,\n                    \"hwAddress\": \"5254.00b1.c34d\",\n                    \"interface\": \"Vlan1000, Port-Channel4094\"\n                },\n                {\n                    \"address\": \"169.254.127.1\",\n                    \"age\": 2,\n                    \"hwAddress\": \"5254.00b1.c34d\",\n                    \"interface\": \"Vlan4094, Port-Channel4094\"\n                }\n            ],\n            \"totalEntries\": 2,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 2,\n            \"notLearnedEntries\": 0\n        },\n        \"management\": {\n            \"ipV4Neighbors\": [\n                {\n                    \"address\": \"192.168.41.1\",\n                    \"age\": 0,\n                    \"hwAddress\": \"5254.00d8.3f0d\",\n                    \"interface\": \"Management1\"\n                }\n            ],\n            \"totalEntries\": 1,\n            \"staticEntries\": 0,\n            \"dynamicEntries\": 1,\n            \"notLearnedEntries\": 0\n        }\n    }\n}\n"
+    }
+]

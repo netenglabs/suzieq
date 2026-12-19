@@ -1,0 +1,214 @@
+[
+    {
+        "status": 0,
+        "timestamp": 1797691883133,
+        "cmd_timestamp": 1797691883112,
+        "cmd": "/sbin/bridge fdb show",
+        "devtype": "linux",
+        "namespace": "eos-bgp",
+        "hostname": "firewall01",
+        "address": "192.168.41.102",
+        "version": "\"12\"",
+        "data": "33:33:00:00:00:01 dev eth0 self permanent\n01:00:5e:00:00:01 dev eth0 self permanent\n33:33:ff:02:00:00 dev eth0 self permanent\n33:33:00:00:00:01 dev eth1 self permanent\n01:00:5e:00:00:01 dev eth1 self permanent\n33:33:00:00:00:01 dev eth2 self permanent\n01:00:5e:00:00:01 dev eth2 self permanent\n33:33:00:00:00:01 dev eth3 self permanent\n01:00:5e:00:00:01 dev eth3 self permanent\n33:33:00:00:00:01 dev eth4 self permanent\n01:00:5e:00:00:01 dev eth4 self permanent\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883734,
+        "cmd_timestamp": 1797691883513,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": [\n            {\n                \"vlanId\": 1000,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 1000,\n                \"macAddress\": \"52:54:00:b1:c3:4d\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"52:54:00:b1:c3:4d\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            }\n        ]\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883954,
+        "cmd_timestamp": 1797691883734,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883706,
+        "cmd_timestamp": 1797691883462,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": []\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691883957,
+        "cmd_timestamp": 1797691883706,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883760,
+        "cmd_timestamp": 1797691883539,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": [\n            {\n                \"vlanId\": 1000,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 1000,\n                \"macAddress\": \"52:54:00:86:22:48\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"52:54:00:86:22:48\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            }\n        ]\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691884007,
+        "cmd_timestamp": 1797691883760,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883856,
+        "cmd_timestamp": 1797691883584,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": []\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691884079,
+        "cmd_timestamp": 1797691883856,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883843,
+        "cmd_timestamp": 1797691883563,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": []\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691884083,
+        "cmd_timestamp": 1797691883843,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883713,
+        "cmd_timestamp": 1797691883518,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": [\n            {\n                \"vlanId\": 1001,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 1001,\n                \"macAddress\": \"52:54:00:ea:2e:c7\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"52:54:00:ea:2e:c7\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            }\n        ]\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691884129,
+        "cmd_timestamp": 1797691883713,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883864,
+        "cmd_timestamp": 1797691883652,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": []\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691884135,
+        "cmd_timestamp": 1797691883864,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884007,
+        "cmd_timestamp": 1797691883659,
+        "cmd": "show mac-address-table unicast| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"unicastTable\": {\n        \"tableEntries\": [\n            {\n                \"vlanId\": 1001,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 1001,\n                \"macAddress\": \"52:54:00:32:8a:fd\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"02:00:ca:fe:00:ff\",\n                \"entryType\": \"static\",\n                \"interface\": \"Cpu\"\n            },\n            {\n                \"vlanId\": 4094,\n                \"macAddress\": \"52:54:00:32:8a:fd\",\n                \"entryType\": \"static\",\n                \"interface\": \"Port-Channel4094\"\n            }\n        ]\n    },\n    \"disabledMacLearningVlans\": []\n}\n"
+    },
+    {
+        "status": 0,
+        "timestamp": 1797691884307,
+        "cmd_timestamp": 1797691884007,
+        "cmd": "show vxlan address-table| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"addresses\": []\n}\n"
+    }
+]
