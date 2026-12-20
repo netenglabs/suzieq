@@ -77,8 +77,17 @@ class RoutesService(Service):
                 entry[ele] = entry[ele] or [""]
             entry['hardwareProgrammed'] = 'unknown'
             entry["weights"] = entry["weights"] or [1]
+            # 'via inet6 <addr>' marks an IPv4 route using an IPv6 nexthop
+            # (RFC 5549), which iproute2 prints only when the nexthop family
+            # differs from the route's. Such a nexthop doesn't make the
+            # route IPv6.
+            via_family = entry.pop('viaFamily', None)
             if entry['prefix'] == 'default':
-                if any(':' in x for x in entry['nexthopIps']):
+                if via_family == 'inet6':
+                    entry['prefix'] = '0.0.0.0/0'
+                elif via_family == 'inet':
+                    entry['prefix'] = '::0/0'
+                elif any(':' in x for x in entry['nexthopIps']):
                     entry['prefix'] = '::0/0'
                 else:
                     entry['prefix'] = '0.0.0.0/0'
