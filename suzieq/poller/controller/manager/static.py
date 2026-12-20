@@ -258,7 +258,6 @@ class StaticManager(Manager, InventoryAsyncPlugin):
                             try:
                                 d.result()
                                 err = None
-                            # pylint: disable=broad-except
                             except Exception as e:
                                 err = str(e)
 

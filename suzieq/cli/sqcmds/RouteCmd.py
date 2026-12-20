@@ -26,7 +26,7 @@ class RouteCmd(SqTableCommand):
             end_time: str = "",
             view: str = "",
             namespace: str = "",
-            format: str = "",  # pylint: disable=redefined-builtin
+            format: str = "",
             query_str: str = ' ',
             columns: str = "default",
             vrf: str = "",

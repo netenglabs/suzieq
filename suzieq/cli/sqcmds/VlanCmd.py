@@ -15,7 +15,6 @@ from suzieq.sqobjects.vlan import VlanObj
 class VlanCmd(SqTableCommand):
     """Information about VLANs including interfaces belonging to a VLAN"""
 
-    # pylint: disable=redefined-builtin
     def __init__(
             self,
             engine: str = '',
