@@ -51,14 +51,23 @@ apply:
 
   eos:
     version: all
-    command: show arp vrf all
-    normalize: 'vrfs/*:vrf/ipV4Neighbors/*/[
-    "hwAddress: macaddr",
-    "address: ipAddress",
-    "interface: oif",
-    "state: state?|reachable",
-    "offload: remote?|False",
-    ]'
+    command:
+      - command: show arp vrf all
+        normalize: 'vrfs/*:vrf/ipV4Neighbors/*/[
+        "hwAddress: macaddr",
+        "address: ipAddress",
+        "interface: oif",
+        "state: state?|reachable",
+        "offload: remote?|False",
+        ]'
+      - command: show ipv6 neighbors vrf all
+        normalize: 'vrfs/*:vrf/ipV6Neighbors/*/[
+        "hwAddress: macaddr",
+        "address: ipAddress",
+        "interface: oif",
+        "state: state?|reachable",
+        "offload: remote?|False",
+        ]'
 
   junos-qfx:
     version: all
