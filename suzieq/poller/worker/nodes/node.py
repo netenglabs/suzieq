@@ -15,7 +15,6 @@ from asyncio.subprocess import PIPE, DEVNULL
 # pylint: disable=redefined-builtin
 from concurrent.futures._base import TimeoutError
 
-from packaging import version as version_parse
 import xmltodict
 import asyncssh
 import aiohttp
@@ -25,6 +24,7 @@ from suzieq.shared.utils import get_timestamp_from_junos_time, \
     known_devtypes, parse_relative_timestamp
 from suzieq.shared.exceptions import (PollingError, SqPollerConfError,
                                       UnknownDevtypeError)
+from suzieq.shared.packaging_version_legacy import LegacyVersion
 
 logger = logging.getLogger(__name__)
 
@@ -1086,8 +1086,8 @@ class Node:
                                     op = val
                                     break
 
-                            if op(version_parse.LegacyVersion(self.version),
-                                    version_parse.LegacyVersion(os_version)):
+                            if op(LegacyVersion(self.version),
+                                    LegacyVersion(os_version)):
                                 cmd = item.get('command', None)
                                 use = item
                                 break
@@ -1855,6 +1855,15 @@ class IosXENode(Node):
             f'executing cmds: {cmd_list}'
         )
 
+        # The device may have closed the interactive session while idle
+        # (exec-timeout shorter than the poll period). Writing to it would
+        # fail with 'Channel not open for sending', so reconnect first.
+        if self._stdin is not None and self._stdin.is_closing():
+            self.logger.warning(
+                '%s: interactive session closed by device, reconnecting',
+                self.hostname)
+            await self._close_connection()
+
         if not self.is_connected or not self._stdin:
             if reconnect:
                 await self._init_ssh()
@@ -2011,6 +2020,22 @@ class JunosNode(Node):
 
 class NxosNode(Node):
     '''Cisco's NXOS Node-specific implementation'''
+
+    async def _exec_service(self, service_callback, svc_defn: dict,
+                            cb_token: RsltToken):
+        # Local fix: with devtype supplied, services are dispatched before
+        # the init `show version` has set self.version. LegacyVersion("all")
+        # < "9.3(0)" is True, so the first cycle sends the plain-text
+        # commands (show version, show bgp ..., show ip arp ...) to NX-OS
+        # >= 9.3 and the JSON parse fails. Connect and init the device data
+        # first; concurrent callers wait on the connection lock.
+        if self.version == "all" and self.transport == "ssh":
+            try:
+                await self._init_ssh()
+            except Exception as e:
+                self.logger.error('%s: init before %s failed: %s',
+                                  self.address, cb_token.service, e)
+        await super()._exec_service(service_callback, svc_defn, cb_token)
 
     async def _rest_connect(self):
         raise NotImplementedError(

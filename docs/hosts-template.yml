@@ -1,8 +1,29 @@
-- namespace: 
-  hosts:
-    # Example: - url: ssh://dinesh:justin@127.0.0.1:2202
-    # Example: - url: ssh://justin:neteng@10.23.1.234	
-    # Note: You cannot use TABS in a YAML file, only spaces	
-    - url:
-    - url:
-    - url:
+# Template for an inventory file. See inventory.md for complete examples.
+# Note: You cannot use TABS in a YAML file, only spaces
+sources:
+  - name: my-hosts
+    hosts:
+      # Example: - url: ssh://127.0.0.1:2202
+      # Example: - url: ssh://10.23.1.234
+      # devtype is needed ONLY for REST (https) and PAN-OS hosts:
+      # Example: - url: https://10.0.0.2 devtype=eos
+      - url:
+      - url:
+      - url:
+
+devices:
+  - name: default
+    # Skips SSH host-key verification: convenient for a first try, but less
+    # secure. Remove it once the devices are in your known_hosts file.
+    ignore-known-hosts: true
+
+auths:
+  - name: my-credentials
+    username: suzieq
+    password: env:SQ_PASSWORD   # or: ask
+
+namespaces:
+  - name: my-namespace
+    source: my-hosts
+    device: default
+    auth: my-credentials

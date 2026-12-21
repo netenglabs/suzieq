@@ -20,7 +20,7 @@ class PathCmd(SqTableCommand):
         end_time: str = "",
         view: str = "",
         namespace: str = "",
-        format: str = "",  # pylint: disable=redefined-builtin
+        format: str = "",
         columns: str = "default",
         src: str = "",
         dest: str = "",

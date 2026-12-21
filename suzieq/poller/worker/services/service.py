@@ -4,6 +4,7 @@ import json
 import logging
 import operator
 import os
+import re
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -14,13 +15,13 @@ from typing import Dict, List, Tuple
 
 import pyarrow as pa
 import yaml
-from packaging import version as version_parse
 
 from suzieq.poller.worker.services.svcparser \
     import cons_recs_from_json_template
 from suzieq.shared.sq_plugin import SqPlugin
 from suzieq.shared.utils import get_default_per_vals, known_devtypes
 from suzieq.version import SUZIEQ_VERSION
+from suzieq.shared.packaging_version_legacy import LegacyVersion
 
 # How long b4 declaring node dead
 HOLD_TIME_IN_MSECS = 60000
@@ -333,8 +334,8 @@ class Service(SqPlugin):
                     op = val
                     break
 
-            if op(version_parse.LegacyVersion(version),
-                  version_parse.LegacyVersion(os_version)):
+            if op(LegacyVersion(version),
+                  LegacyVersion(os_version)):
                 return item
 
         return None
@@ -382,7 +383,7 @@ class Service(SqPlugin):
                 if norm_str:
                     if isinstance(data["data"], str):
                         try:
-                            in_info = json.loads(data["data"])
+                            in_info = _json_loads(data["data"])
                         except json.JSONDecodeError:
                             in_info = self.clean_json_input(data)
                             if not in_info:
@@ -945,3 +946,19 @@ class Service(SqPlugin):
             loop.call_later(self.period, self.call_node_postcmd,
                             self.node_postcall_list.get(token.nodename),
                             token.nodename)
+
+
+def _json_loads(text: str):
+    """json.loads that also accepts invalid backslash escapes.
+
+    Some NOS emit unescaped backslashes inside JSON strings (e.g. Junos
+    'junos:commit-user' set to DOMAIN\\user). Retry with them escaped and
+    re-raise the original error if that fails too.
+    """
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as err:
+        try:
+            return json.loads(re.sub(r'\\(?![\\"/bfnrtu])', r'\\\\', text))
+        except json.JSONDecodeError:
+            raise err from None

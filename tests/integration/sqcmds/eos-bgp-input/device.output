@@ -1,0 +1,261 @@
+[
+    {
+        "status": 0,
+        "timestamp": 1797691883207,
+        "cmd_timestamp": 1797691883161,
+        "cmd": "cat /proc/stat | grep btime | grep -o '[0-9]*'; hostnamectl",
+        "devtype": "linux",
+        "namespace": "eos-bgp",
+        "hostname": "firewall01",
+        "address": "192.168.41.102",
+        "version": "\"12\"",
+        "data": "1797689018\n Static hostname: firewall01\n       Icon name: computer-vm\n         Chassis: vm \ud83d\uddb4\n      Machine ID: 56c583c309f64c668ab7cbf627d1a3f2\n         Boot ID: d5a4d4ae8ed54f838bbd515ba6478f6f\n  Virtualization: kvm\nOperating System: Debian GNU/Linux 12 (bookworm)\n          Kernel: Linux 6.1.0-47-amd64\n    Architecture: x86-64\n Hardware Vendor: QEMU\n  Hardware Model: Ubuntu 24.04 PC v2 _i440FX + PIIX, arch_caps fix, 1996_\nFirmware Version: 1.16.3-debian-1.16.3-2\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691883792,
+        "cmd_timestamp": 1797691883754,
+        "cmd": "show version",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show version\r\nCisco IOS XE Software, Version 16.11.01b\r\nCisco IOS Software [Gibraltar], Virtual XE Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.11.1b, RELEASE SOFTWARE (fc2)\r\nTechnical Support: http://www.cisco.com/techsupport\r\nCopyright (c) 1986-2019 by Cisco Systems, Inc.\r\nCompiled Tue 28-May-19 12:45 by mcpre\r\n\r\n\r\nCisco IOS-XE software, Copyright (c) 2005-2019 by cisco Systems, Inc.\r\nAll rights reserved.  Certain components of Cisco IOS-XE software are\r\nlicensed under the GNU General Public License (\"GPL\") Version 2.0.  The\r\nsoftware code licensed under GPL Version 2.0 is free software that comes\r\nwith ABSOLUTELY NO WARRANTY.  You can redistribute and/or modify such\r\nGPL code under the terms of GPL Version 2.0.  For more details, see the\r\ndocumentation or \"License Notice\" file accompanying the IOS-XE software,\r\nor the applicable URL provided on the flyer accompanying the IOS-XE\r\nsoftware.\r\n\r\n\r\nROM: IOS-XE ROMMON\r\n\r\ndcedge01 uptime is 46 minutes\r\nUptime for this control processor is 47 minutes\r\nSystem returned to ROM by reload\r\nSystem image file is \"bootflash:packages.conf\"\r\nLast reload reason: reload\r\n\r\n\r\n\r\nThis product contains cryptographic features and is subject to United\r\nStates and local country laws governing import, export, transfer and\r\nuse. Delivery of Cisco cryptographic products does not imply\r\nthird-party authority to import, export, distribute or use encryption.\r\nImporters, exporters, distributors and users are responsible for\r\ncompliance with U.S. and local country laws. By using this product you\r\nagree to comply with applicable laws and regulations. If you are unable\r\nto comply with U.S. and local laws, return this product immediately.\r\n\r\nA summary of U.S. laws governing Cisco cryptographic products may be found at:\r\nhttp://www.cisco.com/wwl/export/crypto/tool/stqrg.html\r\n\r\nIf you require further assistance please contact us by sending email to\r\nexport@cisco.com.\r\n\r\nLicense Level: ax\r\nLicense Type: N/A(Smart License Enabled)\r\nNext reload license Level: ax\r\n\r\n\r\nSmart Licensing Status: UNREGISTERED/No Licenses in Use\r\n\r\ncisco CSR1000V (VXE) processor (revision VXE) with 2167316K/3075K bytes of memory.\r\nProcessor board ID 9EUFSGA000I\r\n4 Gigabit Ethernet interfaces\r\n32768K bytes of non-volatile configuration memory.\r\n3984308K bytes of physical memory.\r\n16162815K bytes of virtual hard disk at bootflash:.\r\n0K bytes of WebUI ODM Files at webui:.\r\n\r\nConfiguration register is 0x2102\r\n\r\ndcedge01#"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884066,
+        "cmd_timestamp": 1797691883843,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"86402DD238F9D29CD69F5EB1B9E89782\",\n    \"systemMacAddress\": \"52:54:00:82:32:76\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689019.3182654,\n    \"uptime\": 2864.31,\n    \"memTotal\": 1979636,\n    \"memFree\": 856880,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884126,
+        "cmd_timestamp": 1797691883895,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"A20E6119F0F3D8AE2EF23BDBC77EE63A\",\n    \"systemMacAddress\": \"52:54:00:b1:c3:4d\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689021.2969022,\n    \"uptime\": 2861.82,\n    \"memTotal\": 1979636,\n    \"memFree\": 796776,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884264,
+        "cmd_timestamp": 1797691884034,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"DB65748D7BCD632E69FCAF5DC0BC010C\",\n    \"systemMacAddress\": \"52:54:00:ea:2e:c7\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689024.2851703,\n    \"uptime\": 2858.65,\n    \"memTotal\": 1979636,\n    \"memFree\": 801300,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884278,
+        "cmd_timestamp": 1797691884008,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"69F7B545D203706A9B073F83D66B5B03\",\n    \"systemMacAddress\": \"52:54:00:42:55:2b\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689019.3350675,\n    \"uptime\": 2863.8,\n    \"memTotal\": 1979636,\n    \"memFree\": 786368,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884284,
+        "cmd_timestamp": 1797691884008,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"BEF785C693D8C55425A02AFBB453A6FC\",\n    \"systemMacAddress\": \"52:54:00:86:22:48\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689025.1311255,\n    \"uptime\": 2857.48,\n    \"memTotal\": 1979636,\n    \"memFree\": 794864,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884293,
+        "cmd_timestamp": 1797691884008,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"193C302989EAE881B59AE110E71A735E\",\n    \"systemMacAddress\": \"52:54:00:63:56:fa\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689027.169071,\n    \"uptime\": 2855.46,\n    \"memTotal\": 1979636,\n    \"memFree\": 782068,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884476,
+        "cmd_timestamp": 1797691884129,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"5FC6B3FA8198C1912D87E2F56C37078A\",\n    \"systemMacAddress\": \"52:54:00:32:8a:fd\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689026.2918906,\n    \"uptime\": 2856.75,\n    \"memTotal\": 1979636,\n    \"memFree\": 796028,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797691884506,
+        "cmd_timestamp": 1797691884167,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"E3BC1B76D24341D222264554D1906B91\",\n    \"systemMacAddress\": \"52:54:00:78:fb:7c\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797689022.3375385,\n    \"uptime\": 2861.33,\n    \"memTotal\": 1979636,\n    \"memFree\": 855376,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020369,
+        "cmd_timestamp": 1797769020344,
+        "cmd": "cat /proc/stat | grep btime | grep -o '[0-9]*'; hostnamectl",
+        "devtype": "linux",
+        "namespace": "eos-bgp",
+        "hostname": "firewall01",
+        "address": "192.168.41.102",
+        "version": "\"12\"",
+        "data": "1797767611\n Static hostname: firewall01\n       Icon name: computer-vm\n         Chassis: vm \ud83d\uddb4\n      Machine ID: b634d826de3f4dfa8b98abd42c6f30fe\n         Boot ID: 4381669628ca44d88f74caceda6cc8d1\n  Virtualization: kvm\nOperating System: Debian GNU/Linux 12 (bookworm)\n          Kernel: Linux 6.1.0-47-amd64\n    Architecture: x86-64\n Hardware Vendor: QEMU\n  Hardware Model: Ubuntu 24.04 PC v2 _i440FX + PIIX, arch_caps fix, 1996_\nFirmware Version: 1.16.3-debian-1.16.3-2\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769020929,
+        "cmd_timestamp": 1797769020878,
+        "cmd": "show version",
+        "devtype": "iosxe",
+        "namespace": "eos-bgp",
+        "hostname": "dcedge01",
+        "address": "192.168.41.101",
+        "version": "16.11.01b\r\nCisco",
+        "data": "show version\r\nCisco IOS XE Software, Version 16.11.01b\r\nCisco IOS Software [Gibraltar], Virtual XE Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.11.1b, RELEASE SOFTWARE (fc2)\r\nTechnical Support: http://www.cisco.com/techsupport\r\nCopyright (c) 1986-2019 by Cisco Systems, Inc.\r\nCompiled Tue 28-May-19 12:45 by mcpre\r\n\r\n\r\nCisco IOS-XE software, Copyright (c) 2005-2019 by cisco Systems, Inc.\r\nAll rights reserved.  Certain components of Cisco IOS-XE software are\r\nlicensed under the GNU General Public License (\"GPL\") Version 2.0.  The\r\nsoftware code licensed under GPL Version 2.0 is free software that comes\r\nwith ABSOLUTELY NO WARRANTY.  You can redistribute and/or modify such\r\nGPL code under the terms of GPL Version 2.0.  For more details, see the\r\ndocumentation or \"License Notice\" file accompanying the IOS-XE software,\r\nor the applicable URL provided on the flyer accompanying the IOS-XE\r\nsoftware.\r\n\r\n\r\nROM: IOS-XE ROMMON\r\n\r\ndcedge01 uptime is 22 minutes\r\nUptime for this control processor is 23 minutes\r\nSystem returned to ROM by reload\r\nSystem image file is \"bootflash:packages.conf\"\r\nLast reload reason: reload\r\n\r\n\r\n\r\nThis product contains cryptographic features and is subject to United\r\nStates and local country laws governing import, export, transfer and\r\nuse. Delivery of Cisco cryptographic products does not imply\r\nthird-party authority to import, export, distribute or use encryption.\r\nImporters, exporters, distributors and users are responsible for\r\ncompliance with U.S. and local country laws. By using this product you\r\nagree to comply with applicable laws and regulations. If you are unable\r\nto comply with U.S. and local laws, return this product immediately.\r\n\r\nA summary of U.S. laws governing Cisco cryptographic products may be found at:\r\nhttp://www.cisco.com/wwl/export/crypto/tool/stqrg.html\r\n\r\nIf you require further assistance please contact us by sending email to\r\nexport@cisco.com.\r\n\r\nLicense Level: ax\r\nLicense Type: N/A(Smart License Enabled)\r\nNext reload license Level: ax\r\n\r\n\r\nSmart Licensing Status: UNREGISTERED/No Licenses in Use\r\n\r\ncisco CSR1000V (VXE) processor (revision VXE) with 2167316K/3075K bytes of memory.\r\nProcessor board ID 9BQ3GKPXDS8\r\n4 Gigabit Ethernet interfaces\r\n32768K bytes of non-volatile configuration memory.\r\n3984308K bytes of physical memory.\r\n16162815K bytes of virtual hard disk at bootflash:.\r\n0K bytes of WebUI ODM Files at webui:.\r\n\r\nConfiguration register is 0x2102\r\n\r\ndcedge01#"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021509,
+        "cmd_timestamp": 1797769021242,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine02",
+        "address": "192.168.41.104",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"3E3A41930010EFA122146DEB4D4DC963\",\n    \"systemMacAddress\": \"52:54:00:3d:d7:de\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767608.339762,\n    \"uptime\": 1412.3,\n    \"memTotal\": 1979636,\n    \"memFree\": 846644,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021546,
+        "cmd_timestamp": 1797769021256,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf03",
+        "address": "192.168.41.107",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"CC96FFC80A62650113E309CAB3D7EA27\",\n    \"systemMacAddress\": \"52:54:00:5f:f1:1d\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767609.3363135,\n    \"uptime\": 1411.2,\n    \"memTotal\": 1979636,\n    \"memFree\": 800144,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021584,
+        "cmd_timestamp": 1797769021266,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf01",
+        "address": "192.168.41.105",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"1BC528D352D974FB788695A2DCF333BA\",\n    \"systemMacAddress\": \"52:54:00:57:e4:c4\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767619.1433766,\n    \"uptime\": 1401.73,\n    \"memTotal\": 1979636,\n    \"memFree\": 802808,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021613,
+        "cmd_timestamp": 1797769021277,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf04",
+        "address": "192.168.41.108",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"5BD7E6C821DDE0607B9B751B49DA5A73\",\n    \"systemMacAddress\": \"52:54:00:65:70:f9\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767612.1188679,\n    \"uptime\": 1408.67,\n    \"memTotal\": 1979636,\n    \"memFree\": 799816,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021621,
+        "cmd_timestamp": 1797769021273,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit02",
+        "address": "192.168.41.110",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"F40DB0F812405439F048F1744D9A8D1A\",\n    \"systemMacAddress\": \"52:54:00:17:87:ea\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767613.1592555,\n    \"uptime\": 1407.85,\n    \"memTotal\": 1979636,\n    \"memFree\": 786548,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021622,
+        "cmd_timestamp": 1797769021359,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "spine01",
+        "address": "192.168.41.103",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"D4F07608A009989B6BE147846F3820E7\",\n    \"systemMacAddress\": \"52:54:00:be:e6:f7\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767610.3272781,\n    \"uptime\": 1410.49,\n    \"memTotal\": 1979636,\n    \"memFree\": 860060,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021663,
+        "cmd_timestamp": 1797769021418,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "exit01",
+        "address": "192.168.41.109",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"D4E21958A8B68613EF15A2B45D2557EF\",\n    \"systemMacAddress\": \"52:54:00:a2:bb:82\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767614.288386,\n    \"uptime\": 1406.73,\n    \"memTotal\": 1979636,\n    \"memFree\": 784760,\n    \"isIntlVersion\": false\n}\n"
+    }
+][
+    {
+        "status": 0,
+        "timestamp": 1797769021800,
+        "cmd_timestamp": 1797769021478,
+        "cmd": "show version| json",
+        "devtype": "eos",
+        "namespace": "eos-bgp",
+        "hostname": "leaf02",
+        "address": "192.168.41.106",
+        "version": "4.33.6M",
+        "data": "{\n    \"mfgName\": \"Arista\",\n    \"modelName\": \"vEOS-lab\",\n    \"hardwareRevision\": \"\",\n    \"serialNumber\": \"AA632D4ED6ABFE611A43984A030A7DA9\",\n    \"systemMacAddress\": \"52:54:00:a9:87:26\",\n    \"hwMacAddress\": \"00:00:00:00:00:00\",\n    \"configMacAddress\": \"00:00:00:00:00:00\",\n    \"version\": \"4.33.6M\",\n    \"architecture\": \"i686\",\n    \"internalVersion\": \"4.33.6M-44999762.4336M\",\n    \"internalBuildId\": \"f770ba33-e01f-4442-9bf3-a62ba23b3eff\",\n    \"imageFormatVersion\": \"1.0\",\n    \"imageOptimization\": \"None\",\n    \"bootupTimestamp\": 1797767615.1726408,\n    \"uptime\": 1405.98,\n    \"memTotal\": 1979636,\n    \"memFree\": 805192,\n    \"isIntlVersion\": false\n}\n"
+    }
+]

@@ -1,0 +1,12 @@
+10.0.0.1 nhid 34 proto bgp metric 20 
+        nexthop via inet6 fe80::5054:ff:fe0d:3be dev swp2 weight 1 
+        nexthop via inet6 fe80::5054:ff:fe1a:473d dev swp1 weight 1 
+10.0.0.3 nhid 35 via inet6 fe80::5054:ff:fe1a:473d dev swp1 proto bgp metric 20 
+10.0.0.6 nhid 28 via 172.16.1.6 dev vlan1000 proto bgp metric 20 
+10.1.0.0/31 nhid 34 proto bgp metric 20 
+        nexthop via inet6 fe80::5054:ff:fe0d:3be dev swp2 weight 1 
+        nexthop via inet6 fe80::5054:ff:fe1a:473d dev swp1 weight 1 
+172.16.1.0/24 dev vlan1000 proto kernel scope link src 172.16.1.5 
+default nhid 36 via inet6 fe80::5054:ff:fe1a:473d dev swp1 proto bgp metric 20 
+default nhid 37 via fe80::5054:ff:fe1a:473d dev swp1 proto bgp metric 20 pref medium 
+2001:db8::/64 via fe80::5054:ff:fe0d:3be dev swp2 proto bgp metric 20 pref medium

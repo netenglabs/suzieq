@@ -16,7 +16,7 @@ You then launch the poller via the command line:
   sq-poller -I inventory.yml
 ```
 
-The inventory file format is covered in the [inventory page](./inventory.md).
+The inventory file format is covered in the [inventory page](./inventory.md), which starts with [complete, copy-and-edit examples](./inventory.md#quick-start) for the common setups: SSH with a password or key, a jump host, EOS over REST, PAN-OS, Netbox and Ansible. Specify the device type (`devtype`) only for REST (`https`) devices and PAN-OS devices; for SSH, SuzieQ detects it automatically.
 
 To monitor the status of the poller, you can look at the log files created (by default) in the `/tmp` directory. All the aspects related to the creation/update of the inventory are logged into `sq-poller-controller.log`, while the each worker logs into `sq-poller-<x>.log` where `x` is the worker id.
 

@@ -1,11 +1,11 @@
 import operator
-from packaging import version
 
 import numpy as np
 import pandas as pd
 
 from suzieq.engines.pandas.engineobj import SqPandasEngine
 from suzieq.shared.utils import humanize_timestamp
+from suzieq.shared.packaging_version_legacy import LegacyVersion
 
 
 class DeviceObj(SqPandasEngine):
@@ -139,8 +139,7 @@ class DeviceObj(SqPandasEngine):
                         break
 
                 df = df.loc[df.version.apply(
-                    lambda x: op(version.LegacyVersion(x),
-                                 version.LegacyVersion(osv)))]
+                    lambda x: op(LegacyVersion(x), LegacyVersion(osv)))]
 
         df = self._handle_user_query_str(df, user_query)
 

@@ -4,7 +4,9 @@ Palo Alto firewalls support is currently an alpha feature. This means that some 
 
 At the moment SuzieQ cannot discover automatically if a node is running panos, therefore this should be manually specified in the inventory. If you haven't checked out the new inventory format for SuzieQ, read the [related docs](./inventory.md) before proceeding.
 
-If you are using Netbox or Ansible as source, SuzieQ cannot pull the device type information from it. Therefore, you will need to define another source only for the panos device in order to specify the devtype. For example:
+`devtype` is needed in the inventory only for REST (`https`) devices and for PAN-OS devices. For any other device polled over SSH, do not specify it: SuzieQ identifies the NOS automatically. So when mixing PAN-OS with other devices, set `devtype` (to `panos`) only on the PAN-OS devices.
+
+If you are using Netbox as source, SuzieQ cannot pull the device type information from it. The same holds for Ansible, unless the device has `ansible_network_os: panos` in the Ansible inventory, in which case it is treated as PAN-OS automatically (https, port 443). Otherwise, you will need to define another source only for the panos device in order to specify the devtype. For example:
 
 ```yaml
 sources:
@@ -22,9 +24,10 @@ devices:
   - name: all
     ignore-known-hosts: true
     # this will copy the default values from 'all' and override the
-    # 'devtype' to panos
+    # 'devtype' to panos and the transport to https
   - name: panos
     devtype: panos
+    transport: https
     copy: all
 namespaces:
   - name: vagrant
@@ -37,7 +40,7 @@ namespaces:
     device: panos
 ```
 
-Otherwise, if the panos device is specified in a host list, then all you need to do is add `devtype=panos`:
+Otherwise, if the panos device is specified in a host list, then all you need to do is add `devtype=panos` to the PAN-OS entries:
 
 ```yaml
 sources:
@@ -45,7 +48,7 @@ sources:
     hosts:
     - url: https://vagrant@10.255.2.7 devtype=panos
     - url: ssh://vagrant@10.0.0.1:22 keyfile=/path/to/private_key
-    - url: ssh://vagrant@10.0.0.2:22 devtype=eos keyfile=/path/to/private_key
+    - url: ssh://vagrant@10.0.0.2:22 keyfile=/path/to/private_key
 devices:
   - name: all
     ignore-known-hosts: true

@@ -164,6 +164,42 @@ def _load_rest_api_key(cfg: Dict) -> str:
     return ''
 
 
+def yaml_error_location(err: Exception) -> str:
+    """Describe where a YAML error occurred, without echoing file content.
+
+    The text of a yaml.YAMLError embeds the offending line of the file, which
+    can contain secrets (REST API key, device credentials). Never print or log
+    str(err) for errors raised while parsing files that may hold secrets;
+    use this instead.
+
+    Args:
+        err (Exception): the exception raised by the YAML parser
+
+    Returns:
+        str: ' (line N, column M)' or an empty string if unknown
+    """
+    mark = getattr(err, 'problem_mark', None)
+    if mark is None:
+        return ''
+    return f' (line {mark.line + 1}, column {mark.column + 1})'
+
+
+def safe_error_reason(err: Exception) -> str:
+    """Short reason for a non-YAML error, without echoing file content.
+
+    Common OSErrors show their strerror (e.g. 'Permission denied'); any
+    other exception shows only its class name, since its text may embed the
+    content of a file holding secrets.
+
+    Args:
+        err (Exception): the exception to describe
+
+    Returns:
+        str: the reason
+    """
+    return getattr(err, 'strerror', None) or type(err).__name__
+
+
 def load_sq_config(validate=True, config_file=None):
     """Load (and validate) basic suzieq config"""
 
@@ -180,8 +216,13 @@ def load_sq_config(validate=True, config_file=None):
         try:
             with open(cfgfile, "r") as f:
                 cfg = yaml.safe_load(f.read())
+        except yaml.YAMLError as e:
+            print(f'ERROR: Invalid YAML in config file {cfgfile}'
+                  f'{yaml_error_location(e)}')
+            sys.exit(1)
         except Exception as e:  # pylint: disable=broad-except
-            print(f'ERROR: Unable to open config file {cfgfile}: {e.args[1]}')
+            print(f'ERROR: Unable to open config file {cfgfile}: '
+                  f'{safe_error_reason(e)}')
             sys.exit(1)
 
         if not cfg:
@@ -432,6 +473,8 @@ def get_timestamp_from_cisco_time(in_data: str, timestamp: int) -> int:
         int: a unix timestamp in milliseconds
     """
     if in_data and not in_data.startswith('P'):
+        # NX-OS down peers: '17w5d, retry in 00:00:01'; keep the duration
+        in_data = in_data.split(',')[0].strip()
         in_data = in_data.replace('y', 'years')
         in_data = in_data.replace('w', 'weeks')
         in_data = in_data.replace('d', 'days')
@@ -942,12 +985,18 @@ def expand_eos_ifname(ifname: str) -> str:
     '''Expand shortned ifnames in EOS to their full values, if required'''
     if not ifname:
         return ''
-    if ifname.startswith('Eth') and 'Ether' not in ifname:
+    if ifname.startswith("Eth") and 'Ether' not in ifname:
         return ifname.replace('Eth', 'Ethernet')
+    if ifname.startswith("Et") and 'Ether' not in ifname:
+        return ifname.replace('Et', 'Ethernet')
     elif ifname.startswith('Po') and 'Port' not in ifname:
         return ifname.replace('Po', 'Port-Channel')
     elif ifname.startswith('Vx') and 'Vxlan' not in ifname:
         return ifname.replace('Vx', 'Vxlan')
+    elif ifname.startswith('Vl') and 'Vlan' not in ifname:
+        return ifname.replace('Vl', 'Vlan')
+    elif ifname.startswith('Ma') and 'Management' not in ifname:
+        return ifname.replace('Ma', 'Management')
     return ifname
 
 

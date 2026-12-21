@@ -57,6 +57,39 @@ class RoutesService(Service):
 
         return processed_data
 
+    @staticmethod
+    def _resolve_linux_default_prefix(entry):
+        """Turn iproute2's address-family-less 'default' into 0.0.0.0/0 or
+        ::0/0. Idempotent, and a no-op for any other prefix.
+
+        'via inet6 <addr>' marks an IPv4 route using an IPv6 nexthop
+        (RFC 5549), which iproute2 prints only when the nexthop family
+        differs from the route's. Such a nexthop doesn't make the route IPv6.
+        """
+        if entry.get('prefix') != 'default':
+            return
+        via_family = entry.get('viaFamily')
+        if via_family == 'inet6':
+            entry['prefix'] = '0.0.0.0/0'
+        elif via_family == 'inet':
+            entry['prefix'] = '::0/0'
+        elif any(':' in x for x in entry.get('nexthopIps') or []):
+            entry['prefix'] = '::0/0'
+        else:
+            entry['prefix'] = '0.0.0.0/0'
+
+    def merge_results(self, result_list, raw_data):
+        """Resolve Linux 'default' prefixes before merging.
+
+        The merge is keyed on vrf+prefix, and iproute2 prints both the IPv4
+        and the IPv6 default route as 'default', so they must be told apart
+        first or they collapse into a single record.
+        """
+        for result in result_list:
+            for entry in result:
+                self._resolve_linux_default_prefix(entry)
+        return super().merge_results(result_list, raw_data)
+
     def _clean_linux_data(self, processed_data, _):
         """Clean Linux ip route data"""
         drop_indices: List[int] = []
@@ -77,11 +110,8 @@ class RoutesService(Service):
                 entry[ele] = entry[ele] or [""]
             entry['hardwareProgrammed'] = 'unknown'
             entry["weights"] = entry["weights"] or [1]
-            if entry['prefix'] == 'default':
-                if any(':' in x for x in entry['nexthopIps']):
-                    entry['prefix'] = '::0/0'
-                else:
-                    entry['prefix'] = '0.0.0.0/0'
+            self._resolve_linux_default_prefix(entry)
+            entry.pop('viaFamily', None)
 
             self._fix_ipvers(entry)
 
