@@ -210,7 +210,7 @@ def test_context_commands_context(monkeypatch):
     assert getattr(context_commands.context.get_context().ctxt,
                    'rest_transport') == 'test_rest_transport'
 
-    # sending set engine: rest when is selected engine: pandas with http  
+    # sending set engine: rest when is selected engine: pandas with http
     fake_context_class.ctxt.engine = 'pandas'
     monkeypatch.setattr(context_commands.context,
                         'get_context',
