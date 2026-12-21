@@ -530,5 +530,12 @@ def test_version():
     output = subprocess.check_output(['python', cli_bin, '-V'])
     assert output.decode('utf8').strip() == SUZIEQ_VERSION
 
-    output = subprocess.check_output(['python', cli_bin, 'version'])
+    # The version subcommand needs a config file, so give it one rather than
+    # relying on ./suzieq-cfg.yml or ~/.suzieq/suzieq-cfg.yml existing
+    cfgfile = create_dummy_config_file()
+    try:
+        output = subprocess.check_output(
+            ['python', cli_bin, f'--config={cfgfile}', 'version'])
+    finally:
+        os.remove(cfgfile)
     assert output.decode('utf8').strip() == SUZIEQ_VERSION

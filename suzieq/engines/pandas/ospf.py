@@ -1,3 +1,4 @@
+import math
 from typing import List
 from ipaddress import IPv4Network
 
@@ -274,7 +275,8 @@ class OspfObj(SqPandasEngine):
                 ospf_df.merge(df, on=["routerId"], how="outer")
                 .apply(lambda x: ["duplicate routerId {}".format(
                     x["hostname_y"])]
-                    if (x["hostname_y"] is not np.nan and
+                    if (not (isinstance(x["hostname_y"], float) and
+                             math.isnan(x["hostname_y"])) and
                         len(x['hostname_y']) != 1) else [], axis=1))
 
         ok_df = ospf_df \

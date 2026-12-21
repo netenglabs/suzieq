@@ -13,7 +13,6 @@ class MlagCmd(SqTableCommand):
                  view: str = '', namespace: str = '',
                  query_str: str = ' ',
                  format: str = "", columns: str = 'default') -> None:
-        # pylint: disable=redefined-builtin
         super().__init__(engine=engine, hostname=hostname,
                          start_time=start_time, end_time=end_time,
                          view=view, namespace=namespace,

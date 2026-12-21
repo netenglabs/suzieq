@@ -15,13 +15,13 @@ from typing import Dict, List, Tuple
 
 import pyarrow as pa
 import yaml
-from packaging import version as version_parse
 
 from suzieq.poller.worker.services.svcparser \
     import cons_recs_from_json_template
 from suzieq.shared.sq_plugin import SqPlugin
 from suzieq.shared.utils import get_default_per_vals, known_devtypes
 from suzieq.version import SUZIEQ_VERSION
+from suzieq.shared.packaging_version_legacy import LegacyVersion
 
 # How long b4 declaring node dead
 HOLD_TIME_IN_MSECS = 60000
@@ -334,8 +334,8 @@ class Service(SqPlugin):
                     op = val
                     break
 
-            if op(version_parse.LegacyVersion(version),
-                  version_parse.LegacyVersion(os_version)):
+            if op(LegacyVersion(version),
+                  LegacyVersion(os_version)):
                 return item
 
         return None

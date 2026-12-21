@@ -127,16 +127,27 @@ def get_table_data_cols(table: str, datadir: str, columns: List[str]):
     return df
 
 
+@pytest.fixture(autouse=True)
+def _ensure_event_loop():
+    """pytest-asyncio >= 1.0 no longer leaves a default event loop set for
+    sync tests; some code under test (and asyncio.Future()) needs one.
+    """
+    try:
+        asyncio.get_event_loop()
+    except RuntimeError:
+        asyncio.set_event_loop(asyncio.new_event_loop())
+    yield
+
+
 @pytest.fixture
-@pytest.mark.asyncio
-def init_services_default(event_loop):
+async def init_services_default():
     '''Mock setup of services'''
     configs = os.path.abspath(os.curdir) + '/suzieq/config/'
     schema = configs + 'schema/'
     mock_queue = Mock()
     service_manager = ServiceManager(None, configs, schema,
                                      mock_queue, 'forever')
-    services = event_loop.run_until_complete(service_manager.init_services())
+    services = await service_manager.init_services()
     return services
 
 

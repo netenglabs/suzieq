@@ -441,8 +441,9 @@ class SqPandasEngine(SqEngineObj):
         return df
 
     def aver(self, **kwargs):
-        '''Assert'''
-        raise NotImplementedError
+        '''Assert; tables that support asserts override this'''
+        raise UserQueryError(
+            f'assert is not supported for table {self.iobj.table}')
 
     def top(self, **kwargs):
         """Default implementation of top.

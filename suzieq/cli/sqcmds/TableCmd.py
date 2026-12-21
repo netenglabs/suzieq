@@ -16,7 +16,7 @@ class TableCmd(SqTableCommand):
         end_time: str = "",
         view: str = "",
         namespace: str = "",
-        format: str = "",  # pylint: disable=redefined-builtin
+        format: str = "",
         columns: str = "default",
     ) -> None:
         super().__init__(

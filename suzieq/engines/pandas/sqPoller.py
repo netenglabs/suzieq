@@ -86,7 +86,6 @@ class SqpollerObj(SqPandasEngine):
     def _get_status_str(code: int) -> str:
         '''Function to catch exception'''
         try:
-            # pylint: disable=no-value-for-parameter
             return SqPollerStatusCode(code).errstr
         except ValueError:
             return f'{code}'

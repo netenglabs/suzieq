@@ -247,7 +247,10 @@ class AddressObj(SqPandasEngine):
                 .dropna()
             v4pfx = v4pfx.rename(columns={'ipAddressList': 'count'})
             v4pfx['count'] = v4pfx['count'].astype(int)
-            v4pfx = v4pfx.sort_values(by=['count'], ascending=False)
+            # stable sort: ties on count keep the groupby (prefixlen) order,
+            # so the output doesn't depend on the CPU's quicksort variant
+            v4pfx = v4pfx.sort_values(by=['count'], ascending=False,
+                                      kind='stable')
 
             for i in self.ns.keys():
                 cnts = []

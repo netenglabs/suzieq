@@ -374,12 +374,11 @@ class PathObj(SqPandasEngine):
                                         f'type=="vlan"').copy()
                 if idf.empty:
                     continue
+            idf['master'] = row.vrf
             if fhr_df.empty:
                 fhr_df = idf
-                fhr_df['master'] = rslt_df.vrf.unique().tolist()[0]
             else:
                 fhr_df = pd.concat([fhr_df, idf])
-                fhr_df['master'] = rslt_df.vrf.unique().tolist()[0]
         return fhr_df
 
     def _get_if_vlan(self, device: str, ifname: str) -> int:

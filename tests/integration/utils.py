@@ -193,6 +193,9 @@ def _list_columns_to_str(col):
                 else:
                     str_el.append(str(d))
             res.append(" ".join(sorted(str_el)))
+        # dictionaries: key order isn't significant
+        elif isinstance(el, dict):
+            res.append(str(dict(sorted(el.items(), key=lambda x: x[0]))))
         # if the element is not a list, convert to string the original value
         else:
             res.append(str(el))
