@@ -164,6 +164,26 @@ def _load_rest_api_key(cfg: Dict) -> str:
     return ''
 
 
+def yaml_error_location(err: Exception) -> str:
+    """Describe where a YAML error occurred, without echoing file content.
+
+    The text of a yaml.YAMLError embeds the offending line of the file, which
+    can contain secrets (REST API key, device credentials). Never print or log
+    str(err) for errors raised while parsing files that may hold secrets;
+    use this instead.
+
+    Args:
+        err (Exception): the exception raised by the YAML parser
+
+    Returns:
+        str: ' (line N, column M)' or an empty string if unknown
+    """
+    mark = getattr(err, 'problem_mark', None)
+    if mark is None:
+        return ''
+    return f' (line {mark.line + 1}, column {mark.column + 1})'
+
+
 def load_sq_config(validate=True, config_file=None):
     """Load (and validate) basic suzieq config"""
 
@@ -181,13 +201,8 @@ def load_sq_config(validate=True, config_file=None):
             with open(cfgfile, "r") as f:
                 cfg = yaml.safe_load(f.read())
         except yaml.YAMLError as e:
-            # Do not print the YAML error itself: it embeds the offending
-            # line of the file, which could contain a secret such as the
-            # REST API key.
-            mark = getattr(e, 'problem_mark', None)
-            where = (f' (line {mark.line + 1}, column {mark.column + 1})'
-                     if mark else '')
-            print(f'ERROR: Invalid YAML in config file {cfgfile}{where}')
+            print(f'ERROR: Invalid YAML in config file {cfgfile}'
+                  f'{yaml_error_location(e)}')
             sys.exit(1)
         except Exception as e:  # pylint: disable=broad-except
             reason = getattr(e, 'strerror', None) or type(e).__name__

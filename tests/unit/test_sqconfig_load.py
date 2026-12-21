@@ -73,7 +73,22 @@ def test_invalid_yaml_does_not_leak_secrets(content, capsys, tmp_path):
     out = capsys.readouterr().out
     assert out.startswith('ERROR: Invalid YAML in config file'), out
     assert 's3cr3t' not in out, 'Config file content leaked in the error'
-    assert 'line' in out, 'The error should report the line number'
+    assert re.search(r'\(line \d+, column \d+\)', out), \
+        'The error should report the line and column'
+
+
+@pytest.mark.sq_config
+def test_undecodable_config_does_not_leak_secrets(capsys, tmp_path):
+    """A non-UTF-8 config must not echo its raw bytes in the error"""
+    cfg_file = tmp_path / 'bad-cfg.yml'
+    cfg_file.write_bytes(b'rest:\n  API_KEY: s3cr3t-key\n\xff\xfe\n')
+
+    with pytest.raises(SystemExit):
+        load_sq_config(config_file=str(cfg_file))
+
+    out = capsys.readouterr().out
+    assert out.startswith('ERROR: Unable to open config file'), out
+    assert 's3cr3t' not in out, 'Config file content leaked in the error'
 
 
 @pytest.mark.sq_config
