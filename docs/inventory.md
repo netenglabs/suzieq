@@ -13,94 +13,302 @@ The new inventory is structured in 4 major pieces, explained in its own section:
 - `auths`: a list of credential sources
 - `namespaces`: where you put together all the above. A namespace is be defined by a `source`, an `auth` and a `device`
 
-Here is an example of an inventory file with a bunch of different options, but non-exhaustive, for each section:
+## <a name='quick-start'></a>Quick start: complete working examples
+
+Each example below is a complete inventory file. Pick the one closest to your
+environment, copy it, and change the addresses and credentials. The
+[reference section](#full-reference-example) at the end of this page shows every
+option side by side, but it is not meant to be used as is.
+
+!!! important "When to specify `devtype`"
+    **Specify `devtype` only when the transport is REST (`https`) or the device is
+    PAN-OS (`devtype: panos`).** In every other case, leave it out: SuzieQ
+    automatically determines the NOS when it connects over SSH.
+
+    Specifying `devtype` for a device reached over SSH is best avoided: it
+    makes SuzieQ skip its automatic device discovery, so it never learns the
+    device's software version and can end up running the wrong version of the
+    commands for that device. A future release will ignore `devtype` unless the
+    transport is REST or the device is PAN-OS.
+
+Which example do you need?
+
+| You want to poll...                              | Use                                                     |
+|--------------------------------------------------|---------------------------------------------------------|
+| A list of devices over SSH with a password       | [Example 1](#example-1)                                 |
+| A list of devices over SSH with a private key    | [Example 2](#example-2)                                 |
+| Devices only reachable via an SSH jump host      | [Example 3](#example-3)                                 |
+| Arista EOS over REST                             | [Example 4](#example-4)                                 |
+| Palo Alto (PAN-OS) firewalls                     | [Example 5](#example-5)                                 |
+| Devices listed in Netbox                         | [Example 6](#example-6)                                 |
+| Devices listed in an Ansible inventory           | [Example 7](#example-7)                                 |
+| Devices from multiple sources in one namespace   | [Example 8](#example-8)                                 |
+
+Run any of them with `sq-poller -I inventory.yml`. To check that your inventory
+works before polling continuously, run it once with
+`sq-poller -I inventory.yml --run-once=update`.
+
+### <a name='example-1'></a>Example 1: SSH with username and password
 
 ```yaml
 sources:
-- name: netbox-instance-123
-  token: af8717c89ec0ff420c19d89e6c20646ad55dd54e
-  url: http://127.0.0.1:8000
-  tag:
-  - suzieq-demo
-  type: netbox
-  period: 3600
-
-- name: dc-02-suzieq-native
+- name: dc1-hosts
   hosts:
-  - url: ssh://vagrant@10.0.0.1:22 keyfile=/path/to/private_key
-  - url: https://vagrant@10.0.0.2:22 devtype=eos
-
-- name: ansible-01
-  type: ansible
-  path: /path/to/ansible/list
+  - url: ssh://10.0.0.1
+  - url: ssh://10.0.0.2
+  - url: ssh://10.0.0.3:2222      # non-default SSH port
 
 devices:
-- name: devices-without-jump-hosts
-  ignore-known-hosts: true
-
-- name: devices-with-jump-hosts
-  transport: ssh
-  jump-host: username@127.0.0.1
-  jump-host-key-file: /path/to/jump/key
-  ignore-known-hosts: true
-  port: 22
-
-- name: devices-using-rest
-  transport: https
-  devtype: eos
+- name: ssh-devices
+  ignore-known-hosts: true        # skips SSH host-key verification; see note
 
 auths:
-- name: credentials-from-file-0
+- name: dc1-credentials
+  username: suzieq
+  password: env:SQ_PASSWORD       # read from an environment variable
+
+namespaces:
+- name: dc1
+  source: dc1-hosts
+  device: ssh-devices
+  auth: dc1-credentials
+```
+
+No `devtype` is needed. `ignore-known-hosts: true` turns off SSH host-key verification, which is convenient for a first try but less secure; remove it once your devices are in your `known_hosts` file. Password alternatives (`plain:`, `env:`, `ask`) are
+described under [Sensitive data](#sensitive-data).
+
+### <a name='example-2'></a>Example 2: SSH with a private key
+
+```yaml
+sources:
+- name: dc1-hosts
+  hosts:
+  - url: ssh://10.0.0.1
+  - url: ssh://10.0.0.2
+
+devices:
+- name: ssh-devices
+  ignore-known-hosts: true
+
+auths:
+- name: dc1-key
+  username: suzieq
+  keyfile: /path/to/private_key
+  key-passphrase: ask             # omit if the key has no passphrase
+
+namespaces:
+- name: dc1
+  source: dc1-hosts
+  device: ssh-devices
+  auth: dc1-key
+```
+
+### <a name='example-3'></a>Example 3: SSH through a jump host
+
+```yaml
+sources:
+- name: dc1-hosts
+  hosts:
+  - url: ssh://10.0.0.1
+  - url: ssh://10.0.0.2
+
+devices:
+- name: via-jump-host
+  ignore-known-hosts: true
+  jump-host: username@192.0.2.10
+  jump-host-key-file: /path/to/jump/key
+
+auths:
+- name: dc1-credentials
+  username: suzieq
+  password: env:SQ_PASSWORD
+
+namespaces:
+- name: dc1
+  source: dc1-hosts
+  device: via-jump-host
+  auth: dc1-credentials
+```
+
+### <a name='example-4'></a>Example 4: Arista EOS over REST
+
+REST is the case where `devtype` is required, because the REST API differs
+between vendors and SuzieQ cannot identify the device automatically.
+
+```yaml
+sources:
+- name: eos-hosts
+  hosts:
+  - url: https://10.0.0.1 devtype=eos      # devtype required: REST
+  - url: https://10.0.0.2 devtype=eos
+
+auths:
+- name: eos-credentials
+  username: suzieq
+  password: env:SQ_PASSWORD
+
+namespaces:
+- name: eos-dc
+  source: eos-hosts
+  auth: eos-credentials
+```
+
+If all the devices in a namespace use REST and the same NOS, you can set the
+`devtype` once in a `devices` entry instead of on every URL:
+
+```yaml
+devices:
+- name: eos-rest
+  transport: https
+  devtype: eos
+```
+
+and add `device: eos-rest` to the namespace.
+
+### <a name='example-5'></a>Example 5: Palo Alto (PAN-OS) firewalls
+
+SuzieQ cannot detect PAN-OS automatically, so `devtype: panos` is required.
+See the [PAN-OS guide](./panos-support.md) for the supported services and for
+mixing PAN-OS with other devices.
+
+```yaml
+sources:
+- name: edge-firewalls
+  hosts:
+  - url: https://10.255.2.7 devtype=panos  # devtype required: PAN-OS
+
+auths:
+- name: firewall-credentials
+  username: suzieq
+  password: env:SQ_PASSWORD
+
+namespaces:
+- name: dc-edge
+  source: edge-firewalls
+  auth: firewall-credentials
+```
+
+### <a name='example-6'></a>Example 6: Devices from Netbox
+
+Netbox provides the list of devices but not their credentials, so the
+credentials come from the `auths` section (here a
+[credential file](#cred-file), which allows different credentials per device).
+
+```yaml
+sources:
+- name: netbox-dc1
+  type: netbox
+  url: https://netbox.example.com
+  token: env:NETBOX_TOKEN
+  tag:
+  - suzieq                        # poll the devices carrying this tag
+  period: 3600                    # how often to refresh the device list
+
+devices:
+- name: ssh-devices
+  ignore-known-hosts: true
+
+auths:
+- name: per-device-credentials
   type: cred-file
   path: /path/to/device/credentials.yaml
 
-- name: suzieq-user-01
-  username: suzieq
-  password: plain:pass
-
-- name: suzieq-user-02
-  username: suzieq
-  password: env:PASSWORD_ENV_VAR
-
-- name: suzieq-user-03
-  username: suzieq
-  password: ask
-
-- name: suzieq-user-04
-  key-passphrase: ask
-  keyfile: path/to/key
-  
-- name: suzieq-user-05
-  username: ask
-  password: ask
-  
-- name: suzieq-user-06
-  username: env:USERNAME_ENV_VAR
-  password: ask
-  
-- name: suzieq-user-07
-  username: env:USERNAME_ENV_VAR
-  password: env:PASSWORD_ENV_VAR
-
-- name: suzieq-user-08
-  username: ask
-  password: env:PASSWORD_ENV_VAR
-
 namespaces:
-- name: testing
-  source: netbox-instance-123
-  device: devices-with-jump-hosts
-  auth: credentials-from-file-0
+- name: dc1
+  source: netbox-dc1
+  device: ssh-devices
+  auth: per-device-credentials
 ```
 
-!!! warning
-    Some observations on the YAML file above:
+Every device that Netbox returns must have an entry in the credential file (matched by `hostname` or `address`), and the `namespace` in that file must match the namespace name (`dc1` here), otherwise the poller refuses to start. The file format is shown in [Credential file](#cred-file).
 
-    - **This is just an example** that covers most of the possible combinations, **not an real life inventory**
-    - **Do not specify device type unless you're using REST**. SuzieQ automatically determines device type with SSH
-    - Most environments require setting the `ignore-known-hosts` option in the device section
-    - The auths section shows all the different authorization methods supported by SuzieQ
-    - It is possible to [map different sources to the same namespace](#mapping-different-sources-to-the-same-namespace)
+Netbox does not provide the device type to SuzieQ. This is fine for SSH. For
+REST or PAN-OS devices, see [Example 8](#example-8) and the
+[PAN-OS guide](./panos-support.md).
+
+### <a name='example-7'></a>Example 7: Devices from an Ansible inventory
+
+```yaml
+sources:
+- name: ansible-dc1
+  type: ansible
+  path: /path/to/ansible.json     # output of: ansible-inventory --list
+
+devices:
+- name: ssh-devices
+  ignore-known-hosts: true        # transport defaults to ssh
+
+auths:
+- name: dc1-credentials
+  username: suzieq
+  password: env:SQ_PASSWORD
+
+namespaces:
+- name: dc1
+  source: ansible-dc1
+  device: ssh-devices
+  auth: dc1-credentials
+```
+
+The `devices` entry applies to **all** the devices in the Ansible inventory.
+
+The Ansible source decides the transport of each device from the Ansible
+inventory itself, so the transport set in the `devices` entry does not switch an
+Ansible device to REST:
+
+- A device is polled over REST (`https`) only if its `ansible_port` is 443 in the
+  Ansible inventory. EOS devices polled this way also need `devtype: eos` in the
+  `devices` entry.
+- A device whose `ansible_network_os` is `panos` is automatically treated as
+  PAN-OS, using `https` on port 443. Otherwise, put PAN-OS devices in a
+  separate source, as in the next example.
+
+### <a name='example-8'></a>Example 8: Several sources in one namespace
+
+Giving the same name to several `namespaces` entries merges their devices into
+one namespace. Each entry can use a different source, `device` and `auth`.
+This is how you mix device groups that need different settings, such as SSH
+devices from Netbox together with PAN-OS firewalls.
+
+```yaml
+sources:
+- name: netbox-dc1
+  type: netbox
+  url: https://netbox.example.com
+  token: env:NETBOX_TOKEN
+  tag:
+  - suzieq
+
+- name: firewalls
+  hosts:
+  - url: https://10.255.2.7 devtype=panos   # devtype required: PAN-OS
+
+devices:
+- name: ssh-devices
+  ignore-known-hosts: true
+
+auths:
+- name: network-credentials
+  username: suzieq
+  password: env:SQ_PASSWORD
+
+- name: firewall-credentials
+  username: fwadmin
+  password: env:FW_PASSWORD
+
+namespaces:
+- name: dc1                       # same name: one merged namespace
+  source: netbox-dc1
+  device: ssh-devices
+  auth: network-credentials
+
+- name: dc1
+  source: firewalls
+  auth: firewall-credentials
+```
+
+The sections below describe each part of the inventory in detail: [sources](#inventory-sources), [devices](#devices), [auths](#auths) and [namespaces](#namespaces). Only `sources` and `namespaces` are always required.
+
 
 ## <a name='sensitive-data'></a>Sensitive data
 
@@ -144,7 +352,7 @@ Whenever a source has many fields in common with another, you don't have to rewr
 
 ### <a name='source-host-list'></a>Host list
 
-The host list contains the IP address, the access method (SSH or REST), the IP address of the node, the user name, the type of OS if using REST and the access token such as a private key file. Here is an example of a native suzieq source type. For example (all possible combinations are shown for illustration):
+The host list contains the IP address, the access method (SSH or REST), the IP address of the node, the user name, the type of OS (`devtype`, only if using REST or PAN-OS) and the access token such as a private key file. Here is an example of a native suzieq source type (all possible combinations are shown for illustration; see the [examples](#quick-start) for ready-to-use inventories):
 
 ```yaml
 - name: dc-01-native
@@ -156,10 +364,10 @@ The host list contains the IP address, the access method (SSH or REST), the IP a
     - url: ssh://192.168.123.70 username=admin password=admin
     - url: ssh://vagrant@192.168.123.230  keyfile=/home/netenglabs/cloud-native-data-center-networking/topologies/dual-attach/.vagrant/machines/server101/libvirt/private_key
     - url: ssh://vagrant@192.168.123.54:2023  keyfile=/home/netenglabs/cloud-native-data-center-networking/topologies/dual-attach/.vagrant/machines/server104/libvirt/private_key
-    - url: https://vagrant@192.168.123.123 password=vagrant
+    - url: https://vagrant@192.168.123.123 devtype=eos password=vagrant
 ```
 
-There's a template in the docs directory called `hosts-template.yml`. You can copy that file as the template and fill out the values for namespace and url (remember to delete the empty URLs and to not use TABS, some editors add them automatically if the filename extension isn't right). The URL is the standard URL format: `<transport>://[username:password]@<hostname or IP>:<port>`. For example, `ssh://dinesh:dinesh@myvx` or `ssh://dinesh:dinesh@172.1.1.23`.
+There's a template in the docs directory called `hosts-template.yml`, containing a source, a namespace and the `url` entries to fill in (remember to delete the empty URLs and to not use TABS, some editors add them automatically if the filename extension isn't right). The URL is the standard URL format: `<transport>://[username:password]@<hostname or IP>:<port>`. For example, `ssh://dinesh:dinesh@myvx` or `ssh://dinesh:dinesh@172.1.1.23`. Remember that `devtype` is needed only for REST (`https`) and PAN-OS hosts.
 
 ### <a name='source-ansible'></a>Ansible
 
@@ -180,7 +388,7 @@ Now you can set the path of the ansible inventory in the source:
 
 Since Ansible devices cannot really be split up, the device and auth sections apply to **all** the devices in the Ansible inventory file. This is a limitaion of the Ansible source input. We always assume ssh as the transport unless otherwise specified in the device section of the SuzieQ inventory file. 
 !!! info
-    From 0.21.0, with Ansible inventories, the device type and transport are taken from the specification in the device section of the suzieq inventory file. You must specify the transport as rest if you want to use rest as the transport for EOS devices. By default, we assume ssh as the transport. For PANOS also, you must specify the device type and transport. Before version 0.21.0, Ansible inventory assumed REST as the transport for EOS, even if the user specified the transport as SSH in the device section.
+    From 0.21.0, with Ansible inventories, the device type and transport are taken from the specification in the device section of the suzieq inventory file. With Ansible inventories, SuzieQ assumes ssh as the transport unless the device's `ansible_port` is 443, in which case it uses https (REST); for EOS devices polled via REST, also specify `devtype: eos` in the device section. For PANOS, set `ansible_network_os: panos` in the Ansible inventory, or put the PANOS devices in a separate source and specify `devtype: panos` and `transport: https` in the device section. Before version 0.21.0, Ansible inventory assumed REST as the transport for EOS, even if the user specified the transport as SSH in the device section.
 
 ### <a name='source-netbox'></a>Netbox
 
@@ -297,12 +505,21 @@ In case you want to ignore the check of the device's key against the `known_host
   ignore-known-hosts: true
 ```
 
-Moreover if all the devices inside a namespace run the same NOS, it is possible to specify it via the `devtype` option:
+### When to set `devtype`
+
+Set `devtype` only if the transport is REST (`https`) or the device is PAN-OS:
 
 ```yaml
-- name: eos-devices
-  devtype: eos
+- name: eos-rest-devices
+  transport: https
+  devtype: eos          # required: REST
+
+- name: panos-devices
+  transport: https      # PAN-OS is polled over its REST API
+  devtype: panos        # required: SuzieQ cannot detect PAN-OS
 ```
+
+For devices polled over SSH, do not set `devtype`: SuzieQ determines the NOS on its own. Setting it for SSH devices is best avoided: SuzieQ then skips device discovery, does not learn the device's software version, and can run the wrong version of the commands. A future release will ignore `devtype` unless the transport is REST or the device is PAN-OS.
 
 !!! information
     The fields specified in the `device` section are treated as default values, which are provided if the node does not have one. Fields such as `devtype` or `transport` could be already provided by the source, in this case device will not override them.
@@ -448,6 +665,95 @@ Once you have generated the inventory file you can launch the poller with the fo
 sq-poller -I inventory.yaml
 ```
 
+## <a name='full-reference-example'></a>Reference: all options in one file
+
+!!! warning
+    **This is not a real-life inventory.** It shows many of the available options
+    side by side so you can look up the syntax. Start from one of the
+    [examples above](#quick-start) instead of copying this.
+
+    - The `auths` section shows all the different authorization methods supported by SuzieQ
+    - Do not specify `devtype` unless you are using REST or PAN-OS. SuzieQ determines the device type automatically with SSH
+    - Most environments require setting the `ignore-known-hosts` option in the device section
+
+```yaml
+sources:
+- name: netbox-instance-123
+  token: af8717c89ec0ff420c19d89e6c20646ad55dd54e
+  url: http://127.0.0.1:8000
+  tag:
+  - suzieq-demo
+  type: netbox
+  period: 3600
+
+- name: dc-02-suzieq-native
+  hosts:
+  - url: ssh://vagrant@10.0.0.1:22 keyfile=/path/to/private_key
+  - url: https://vagrant@10.0.0.2:22 devtype=eos
+
+- name: ansible-01
+  type: ansible
+  path: /path/to/ansible/list
+
+devices:
+- name: devices-without-jump-hosts
+  ignore-known-hosts: true
+
+- name: devices-with-jump-hosts
+  transport: ssh
+  jump-host: username@127.0.0.1
+  jump-host-key-file: /path/to/jump/key
+  ignore-known-hosts: true
+  port: 22
+
+- name: devices-using-rest
+  transport: https
+  devtype: eos
+
+auths:
+- name: credentials-from-file-0
+  type: cred-file
+  path: /path/to/device/credentials.yaml
+
+- name: suzieq-user-01
+  username: suzieq
+  password: plain:pass
+
+- name: suzieq-user-02
+  username: suzieq
+  password: env:PASSWORD_ENV_VAR
+
+- name: suzieq-user-03
+  username: suzieq
+  password: ask
+
+- name: suzieq-user-04
+  key-passphrase: ask
+  keyfile: path/to/key
+  
+- name: suzieq-user-05
+  username: ask
+  password: ask
+  
+- name: suzieq-user-06
+  username: env:USERNAME_ENV_VAR
+  password: ask
+  
+- name: suzieq-user-07
+  username: env:USERNAME_ENV_VAR
+  password: env:PASSWORD_ENV_VAR
+
+- name: suzieq-user-08
+  username: ask
+  password: env:PASSWORD_ENV_VAR
+
+namespaces:
+- name: testing
+  source: netbox-instance-123
+  device: devices-with-jump-hosts
+  auth: credentials-from-file-0
+```
+
 ## <a name='migrating-to-new-format'></a>Migrating SuzieQ Native Inventory to new format
 
 Starting with version 0.16.0, the SuzieQ Native inventory format is no longer supported as is. We need to do some small changes to use it with the new version. Here is an example of creating a new `inventory.yml` from an old suzieq native inventory format.
@@ -463,7 +769,7 @@ Suppose we have this inventory valid for version 0.15.x:
     - url: ssh://192.168.123.70 username=admin password=admin
     - url: ssh://vagrant@192.168.123.230  keyfile=/home/netenglabs/cloud-native-data-center-networking/topologies/dual-attach/.vagrant/machines/server101/libvirt/private_key
     - url: ssh://vagrant@192.168.123.54:2023  keyfile=/home/netenglabs/cloud-native-data-center-networking/topologies/dual-attach/.vagrant/machines/server104/libvirt/private_key
-    - url: https://vagrant@192.168.123.123 password=vagrant
+    - url: https://vagrant@192.168.123.123 devtype=eos password=vagrant
 ```
 
 The new inventory format consists of four sections (sources, auths, devices, namespaces) which are described above. We need to add the devices specified in the old inventory format in a new source inside the `sources` section and link it to a namespace.
@@ -483,7 +789,7 @@ sources:
     - url: ssh://192.168.123.70 username=admin password=admin
     - url: ssh://vagrant@192.168.123.230  keyfile=/home/netenglabs/cloud-native-data-center-networking/topologies/dual-attach/.vagrant/machines/server101/libvirt/private_key
     - url: ssh://vagrant@192.168.123.54:2023  keyfile=/home/netenglabs/cloud-native-data-center-networking/topologies/dual-attach/.vagrant/machines/server104/libvirt/private_key
-    - url: https://vagrant@192.168.123.123 password=vagrant
+    - url: https://vagrant@192.168.123.123 devtype=eos password=vagrant
 
 namespaces:
 - name: eos
