@@ -184,6 +184,22 @@ def yaml_error_location(err: Exception) -> str:
     return f' (line {mark.line + 1}, column {mark.column + 1})'
 
 
+def safe_error_reason(err: Exception) -> str:
+    """Short reason for a non-YAML error, without echoing file content.
+
+    Common OSErrors show their strerror (e.g. 'Permission denied'); any
+    other exception shows only its class name, since its text may embed the
+    content of a file holding secrets.
+
+    Args:
+        err (Exception): the exception to describe
+
+    Returns:
+        str: the reason
+    """
+    return getattr(err, 'strerror', None) or type(err).__name__
+
+
 def load_sq_config(validate=True, config_file=None):
     """Load (and validate) basic suzieq config"""
 
@@ -205,8 +221,8 @@ def load_sq_config(validate=True, config_file=None):
                   f'{yaml_error_location(e)}')
             sys.exit(1)
         except Exception as e:  # pylint: disable=broad-except
-            reason = getattr(e, 'strerror', None) or type(e).__name__
-            print(f'ERROR: Unable to open config file {cfgfile}: {reason}')
+            print(f'ERROR: Unable to open config file {cfgfile}: '
+                  f'{safe_error_reason(e)}')
             sys.exit(1)
 
         if not cfg:

@@ -17,7 +17,7 @@ from suzieq.poller.controller.utils.inventory_models import (DeviceModel,
                                                              InventoryModel,
                                                              NamespaceModel)
 from suzieq.shared.exceptions import InventorySourceError
-from suzieq.shared.utils import yaml_error_location
+from suzieq.shared.utils import safe_error_reason, yaml_error_location
 
 
 @dataclass
@@ -62,7 +62,7 @@ def read_inventory(source_file: str) -> Dict:
                 f'{yaml_error_location(e)}') from None
         except Exception as e:  # pylint: disable=broad-except
             raise InventorySourceError(
-                f'Invalid Suzieq inventory file: {type(e).__name__}'
+                f'Invalid Suzieq inventory file: {safe_error_reason(e)}'
             ) from None
 
     return validate_raw_inventory(inventory_data)

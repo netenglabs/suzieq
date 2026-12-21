@@ -9,7 +9,7 @@ import logging
 from pydantic import Field, field_validator
 import yaml
 from suzieq.poller.controller.source.base_source import Source, SourceModel
-from suzieq.shared.utils import yaml_error_location
+from suzieq.shared.utils import safe_error_reason, yaml_error_location
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ class AnsibleSourceModel(SourceModel):
             except Exception as error:
                 raise ValueError(
                     'Unable to process Ansible inventory: '
-                    f'{type(error).__name__}'
+                    f'{safe_error_reason(error)}'
                 ) from None
 
         elif isinstance(path, Dict):
