@@ -4,7 +4,9 @@ import numpy as np
 
 from suzieq.poller.worker.services.service import Service
 from suzieq.shared.utils import (
-    convert_macaddr_format_to_colon, expand_ios_ifname)
+    convert_macaddr_format_to_colon, expand_ios_ifname,
+    expand_eos_ifname
+)
 
 
 class ArpndService(Service):
@@ -37,6 +39,7 @@ class ArpndService(Service):
             # EOS has entries with OIF of type: "Vlan4094, Port-Channel1"
             # We need only the first part, we pick up the second from the
             # MAC table
+            entry['oif'] = expand_eos_ifname(entry.get('oif', ''))
             if ',' in entry['oif']:
                 ports = entry['oif'].split(',')
                 entry['oif'] = ports[0].strip()

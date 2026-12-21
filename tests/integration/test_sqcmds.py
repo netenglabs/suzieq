@@ -273,15 +273,15 @@ def test_table_describe(setup_nubia):
 
 @pytest.mark.sqcmds
 @pytest.mark.parametrize('table',
-                          [pytest.param(
-                              x,
-                              marks=getattr(pytest.mark, x))
-                           for x in TABLES
-                           if x not in ['path', 'topmem', 'topcpu',
-                                        'topmem', 'time', 'ifCounters',
-                                        'ospfIf', 'ospfNbr', 'network',
-                                        'namespace', 'inventory']
-                           ])
+                         [pytest.param(
+                             x,
+                             marks=getattr(pytest.mark, x))
+                          for x in TABLES
+                          if x not in ['path', 'topmem', 'topcpu',
+                                       'topmem', 'time', 'ifCounters',
+                                       'ospfIf', 'ospfNbr', 'network',
+                                       'namespace', 'inventory']
+                          ])
 @pytest.mark.parametrize('datadir', DATADIR)
 def test_sqcmds_regex_hostname(table, datadir):
 
@@ -312,12 +312,12 @@ def test_sqcmds_regex_hostname(table, datadir):
 
 @pytest.mark.sqcmds
 @pytest.mark.parametrize('table',
-                          [pytest.param(
-                              x,
-                              marks=getattr(pytest.mark, x))
-                           for x in TABLES
-                           if x not in ['path', 'inventory', 'network']
-                           ])
+                         [pytest.param(
+                             x,
+                             marks=getattr(pytest.mark, x))
+                          for x in TABLES
+                          if x not in ['path', 'inventory', 'network']
+                          ])
 @pytest.mark.parametrize('datadir', ['tests/data/parquet/'])
 def test_sqcmds_regex_namespace(table, datadir):
 
@@ -487,6 +487,26 @@ def test_panos_sqcmds(testvar, create_context_config):
     load_up_the_tests(os.scandir(os.path.abspath(os.curdir) +
                                  '/tests/integration/sqcmds/eos-samples')))
 def test_eos_sqcmds(testvar, create_context_config):
+    _test_sqcmds(testvar, create_context_config)
+
+
+@pytest.mark.smoke
+@pytest.mark.sqcmds
+@pytest.mark.parametrize(
+    "testvar",
+    load_up_the_tests(os.scandir(os.path.abspath(os.curdir) +
+                                 '/tests/integration/sqcmds/eos-bgp-samples')))
+def test_eos_bgp_sqcmds(testvar, create_context_config):
+    _test_sqcmds(testvar, create_context_config)
+
+
+@pytest.mark.smoke
+@pytest.mark.sqcmds
+@pytest.mark.parametrize(
+    "testvar",
+    load_up_the_tests(os.scandir(os.path.abspath(os.curdir) +
+                                 '/tests/integration/sqcmds/cls-bgp-samples')))
+def test_cls_bgp_sqcmds(testvar, create_context_config):
     _test_sqcmds(testvar, create_context_config)
 
 

@@ -944,12 +944,18 @@ def expand_eos_ifname(ifname: str) -> str:
     '''Expand shortned ifnames in EOS to their full values, if required'''
     if not ifname:
         return ''
-    if ifname.startswith('Eth') and 'Ether' not in ifname:
+    if ifname.startswith("Eth") and 'Ether' not in ifname:
         return ifname.replace('Eth', 'Ethernet')
+    if ifname.startswith("Et") and 'Ether' not in ifname:
+        return ifname.replace('Et', 'Ethernet')
     elif ifname.startswith('Po') and 'Port' not in ifname:
         return ifname.replace('Po', 'Port-Channel')
     elif ifname.startswith('Vx') and 'Vxlan' not in ifname:
         return ifname.replace('Vx', 'Vxlan')
+    elif ifname.startswith('Vl') and 'Vlan' not in ifname:
+        return ifname.replace('Vl', 'Vlan')
+    elif ifname.startswith('Ma') and 'Management' not in ifname:
+        return ifname.replace('Ma', 'Management')
     return ifname
 
 
