@@ -57,6 +57,26 @@ def test_invalid_config_files(capsys):
 
 
 @pytest.mark.sq_config
+@pytest.mark.parametrize('content', [
+    'rest:\n  API_KEY: "s3cr3t-key\n',      # unterminated quote
+    'rest:\n  API_KEY: s3cr3t: key\n',      # mapping values not allowed
+    'rest: [s3cr3t-key\n',                  # unclosed flow sequence
+])
+def test_invalid_yaml_does_not_leak_secrets(content, capsys, tmp_path):
+    """A YAML syntax error must not echo the offending line of the file"""
+    cfg_file = tmp_path / 'bad-cfg.yml'
+    cfg_file.write_text(content)
+
+    with pytest.raises(SystemExit):
+        load_sq_config(config_file=str(cfg_file))
+
+    out = capsys.readouterr().out
+    assert out.startswith('ERROR: Invalid YAML in config file'), out
+    assert 's3cr3t' not in out, 'Config file content leaked in the error'
+    assert 'line' in out, 'The error should report the line number'
+
+
+@pytest.mark.sq_config
 def test_config_validation(monkeypatch):
     """Test the sq config validation
     """

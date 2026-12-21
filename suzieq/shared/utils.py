@@ -180,8 +180,18 @@ def load_sq_config(validate=True, config_file=None):
         try:
             with open(cfgfile, "r") as f:
                 cfg = yaml.safe_load(f.read())
+        except yaml.YAMLError as e:
+            # Do not print the YAML error itself: it embeds the offending
+            # line of the file, which could contain a secret such as the
+            # REST API key.
+            mark = getattr(e, 'problem_mark', None)
+            where = (f' (line {mark.line + 1}, column {mark.column + 1})'
+                     if mark else '')
+            print(f'ERROR: Invalid YAML in config file {cfgfile}{where}')
+            sys.exit(1)
         except Exception as e:  # pylint: disable=broad-except
-            print(f'ERROR: Unable to open config file {cfgfile}: {e.args[1]}')
+            reason = getattr(e, 'strerror', None) or type(e).__name__
+            print(f'ERROR: Unable to open config file {cfgfile}: {reason}')
             sys.exit(1)
 
         if not cfg:
