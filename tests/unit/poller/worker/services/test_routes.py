@@ -55,7 +55,7 @@ def test_linux_ipv4_route_with_ipv6_nexthops(routes_service):
     assert 'viaFamily' not in cleaned[0]
     assert set(routes) == {'10.0.0.1/32', '10.0.0.3/32', '10.0.0.6/32',
                            '10.1.0.0/31', '172.16.1.0/24', '0.0.0.0/0',
-                           '2001:db8::/64'}
+                           '::0/0', '2001:db8::/64'}
 
     ecmp = routes['10.0.0.1/32']
     assert ecmp['ipvers'] == 4
@@ -77,3 +77,30 @@ def test_linux_ipv4_route_with_ipv6_nexthops(routes_service):
 
     # A real IPv6 route is unaffected
     assert routes['2001:db8::/64']['ipvers'] == 6
+
+
+@pytest.mark.poller
+@pytest.mark.poller_worker
+@pytest.mark.poller_unit_tests
+def test_linux_dual_stack_default_routes_survive_merge(routes_service):
+    """BGP unnumbered: IPv4 and IPv6 default routes both print as 'default'.
+
+    process_data() merges entries keyed on vrf+prefix before cleaning, so the
+    two defaults must not be collapsed into one record.
+    """
+    with open(TEMPLATE, encoding='utf-8') as tmpl:
+        routes_service.defn = {'cumulus': {'textfsm': textfsm.TextFSM(tmpl)}}
+    with open(V6_NEXTHOP_DATA, encoding='utf-8') as data:
+        raw = [{'namespace': 'ns', 'hostname': 'leaf01',
+                'devtype': 'cumulus', 'status': 0, 'data': data.read(),
+                'timestamp': 0}]
+
+    routes = {r['prefix']: r for r in routes_service.process_data(raw)}
+
+    assert '0.0.0.0/0' in routes
+    assert '::0/0' in routes
+    assert routes['0.0.0.0/0']['ipvers'] == 4
+    assert routes['::0/0']['ipvers'] == 6
+    for dflt in ('0.0.0.0/0', '::0/0'):
+        assert routes[dflt]['nexthopIps'] == ['fe80::5054:ff:fe1a:473d']
+        assert not any(k.endswith('-_2nd') for k in routes[dflt])
