@@ -53,6 +53,37 @@ jobs:
         restore-keys: |
           test-durations
 
+    - name: Runner diagnostics
+      # Temporary: record the runner's state and the failing path query
+      continue-on-error: true
+      run: |
+        echo "=== CPU ==="
+        lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Vendor' || true
+        echo "avx flags: $(grep -o -w 'avx[0-9a-z_]*' /proc/cpuinfo | sort -u | tr '\n' ' ')"
+        echo "=== OS ==="
+        head -2 /etc/os-release; ldd --version | head -1; nproc
+        echo "=== Python / libs ==="
+        poetry run python -VV
+        poetry run python -c "import numpy,pandas,pyarrow;print('numpy',numpy.__version__,'pandas',pandas.__version__,'pyarrow',pyarrow.__version__)"
+        poetry run python -c "from numpy.core._multiarray_umath import __cpu_features__ as f; print('numpy simd:', sorted(k for k,v in f.items() if v))"
+        echo "=== pip freeze ==="
+        poetry run pip freeze
+        printf 'data-directory: tests/data/parquet\ntemp-directory: /tmp/suzieq\nlogging-level: WARNING\nanalyzer:\n  timezone: GMT\n' > /tmp/diag.yml
+        echo "=== path show (failing test query) ==="
+        poetry run python suzieq/cli/sq_cli.py -c /tmp/diag.yml path show --src=172.16.1.101 --dest=172.16.2.104 --namespace=dual-evpn --format=json > /tmp/path.json 2>/tmp/path.err || true
+        echo "rows: $(jq 'length' /tmp/path.json)"
+        echo "hosts: $(jq -r '[.[].hostname] | unique | join(",")' /tmp/path.json)"
+        echo "max hopCount: $(jq '[.[].hopCount | tonumber] | max' /tmp/path.json)"
+        echo "--- non-empty hopError (first 10) ---"
+        jq -r '[.[] | select(.hopError != "")] | .[0:10] | .[] | [.pathid,.hopCount,.hostname,.hopError] | @tsv' /tmp/path.json
+        echo "--- pathid 1 hops ---"
+        jq -r '[.[] | select(.pathid == 1)] | .[] | [.hopCount,.hostname,.iif,.oif,.vrf,.protocol,.nexthopIp,.hopError] | @tsv' /tmp/path.json
+        echo "--- stderr ---"
+        head -20 /tmp/path.err
+        echo "=== summarize tie cases ==="
+        poetry run python suzieq/cli/sq_cli.py -c /tmp/diag.yml route summarize --namespace=ospf-single --format=json | jq -c 'to_entries[] | {(.key): .value.routingProtocolCnt}' || true
+        poetry run python suzieq/cli/sq_cli.py -c /tmp/diag.yml address summarize --namespace=vmx --format=json | jq -c 'to_entries[] | {(.key): .value.subnetTopCounts}' || true
+
     - name: pytest
       run: poetry run pytest --splits 4 --group ${{ matrix.group }} --store-durations --durations-path test_durations/.test_durations_${{ matrix.python-version }}
 
