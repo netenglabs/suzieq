@@ -17,6 +17,7 @@ from suzieq.poller.controller.utils.inventory_models import (DeviceModel,
                                                              InventoryModel,
                                                              NamespaceModel)
 from suzieq.shared.exceptions import InventorySourceError
+from suzieq.shared.utils import yaml_error_location
 
 
 @dataclass
@@ -54,8 +55,15 @@ def read_inventory(source_file: str) -> Dict:
         file_content = fp.read()
         try:
             inventory_data = yaml.safe_load(file_content)
-        except Exception as e:
-            raise InventorySourceError(f'Invalid Suzieq inventory file: {e}')
+        except yaml.YAMLError as e:
+            # the error text embeds file content, which may hold credentials
+            raise InventorySourceError(
+                'Invalid Suzieq inventory file: invalid YAML'
+                f'{yaml_error_location(e)}') from None
+        except Exception as e:  # pylint: disable=broad-except
+            raise InventorySourceError(
+                f'Invalid Suzieq inventory file: {type(e).__name__}'
+            ) from None
 
     return validate_raw_inventory(inventory_data)
 

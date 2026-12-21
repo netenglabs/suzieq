@@ -9,6 +9,7 @@ import logging
 from pydantic import Field, field_validator
 import yaml
 from suzieq.poller.controller.source.base_source import Source, SourceModel
+from suzieq.shared.utils import yaml_error_location
 
 logger = logging.getLogger(__name__)
 
@@ -32,10 +33,18 @@ class AnsibleSourceModel(SourceModel):
             try:
                 with open(path, 'r') as f:
                     inventory = yaml.safe_load(f)
+            except yaml.YAMLError as error:
+                # the error text embeds file content, which may hold
+                # credentials
+                raise ValueError(
+                    'Unable to process Ansible inventory: invalid YAML'
+                    f'{yaml_error_location(error)}'
+                ) from None
             except Exception as error:
                 raise ValueError(
-                    f'Unable to process Ansible inventory: {str(error)}'
-                )
+                    'Unable to process Ansible inventory: '
+                    f'{type(error).__name__}'
+                ) from None
 
         elif isinstance(path, Dict):
             inventory = path
