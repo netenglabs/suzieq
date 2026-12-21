@@ -20,7 +20,7 @@ To start collecting data for your network, create an inventory file to gather th
 
 
 Launch the poller with the appropriate options. For example, `sq-poller -I inventory.yml` where `inventory.yml` is the inventory file containing all the devices to poll.
-See section [Poller](./poller.md) and [Inventory file](./inventory.md) for further information about which arguments to use, supported NOS and how to build an inventory file.
+See section [Poller](./poller.md) and [Inventory file](./inventory.md) for further information about which arguments to use and supported NOS. The inventory page has [complete examples](./inventory.md#quick-start) to start from. Note that the device type (`devtype`) is needed only for REST and PAN-OS devices.
 
 
 ### As a Python Package
