@@ -1,5 +1,22 @@
 # Release Notes
 
+## 0.26.0 (Dec 21, 2026)
+
+This release updates a number of libraries which had security vulnerabilities and adds a few enhancements to existing code. We're also forcing this to only work with python 3.11 due to the requirement of one of the libraries. 
+
+We have two new contributors: igorseixashr and NerijusRazvodovskis. Thank you.
+
+* **Breaking change**: Supports python version 3.11 only at this point
+* **Support for newer EOS for BGP**: The BGP commands we ran for EOS didn't address newer versions, and did not address non-IPv4 address families
+* **Support for IPv4 routes with IPv6 nexthop**: With the use of IPv6 nexthops for IPv4 routes, specifically enabled via BGP unnumbered in EOS and Cumulus 5.x releases, IPv4 routes with IPv6 LLA (or any IPv6) were not parsed and hence did not show up in the result. That is fixed now.
+* **Path VRF determination**: In some situations, we incorrectly identified the starting VRF for a path. We now correctly identify the VRF for a given packet on input L3 hop.
+* **Fixing secret leak on YAML error**: If the YAML failed to load, OR was invalid on a line with a secret, we could expose the secret in the log. We now only print the offending line number.
+* **Cumulus 5 updates**: NCLU is no longer supported on Cumulus 5.x releases, and the commands gathered for device, bgp, lldp, and mlag needed to be updated to ensure we picked the right command for these versions. First time contribution of user NerijusRazvodovskis.
+* **NXOS config block update**: We were executing the wrong NXOS commands for certain NXOS versions because the commands were fetched before the version was identified. First time contribution of user igorseixashr.
+* **Minor parser fixes**: In some cases on Junos, NXOS and IOSXE, the parser crashed because either the JSON returned was not valid JSON, or we attempted to fetch a key that didn't exist. First time contribution of user igorseixashr.
+* **Updated poller documentation**: We had several users complain about how confusing the poller inventory setup was. We now have several specific examples instead of one giant YAML with all possible cases. 
+
+
 ## 0.25.0 (August 5, 2026)
 
 This release adds support for python versions 3.10 and higher (providing the dependent libs support it) including updates to pretty much all the dependencies. It also includes fixes due to security vulnerabilities in the dependencies. It drops support for python versions < 3.10 because those versions have already reached end-of-life. People remaining on those versions should probably not upgrade as we're no longer testing with those versions.
