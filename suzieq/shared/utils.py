@@ -164,6 +164,42 @@ def _load_rest_api_key(cfg: Dict) -> str:
     return ''
 
 
+def yaml_error_location(err: Exception) -> str:
+    """Describe where a YAML error occurred, without echoing file content.
+
+    The text of a yaml.YAMLError embeds the offending line of the file, which
+    can contain secrets (REST API key, device credentials). Never print or log
+    str(err) for errors raised while parsing files that may hold secrets;
+    use this instead.
+
+    Args:
+        err (Exception): the exception raised by the YAML parser
+
+    Returns:
+        str: ' (line N, column M)' or an empty string if unknown
+    """
+    mark = getattr(err, 'problem_mark', None)
+    if mark is None:
+        return ''
+    return f' (line {mark.line + 1}, column {mark.column + 1})'
+
+
+def safe_error_reason(err: Exception) -> str:
+    """Short reason for a non-YAML error, without echoing file content.
+
+    Common OSErrors show their strerror (e.g. 'Permission denied'); any
+    other exception shows only its class name, since its text may embed the
+    content of a file holding secrets.
+
+    Args:
+        err (Exception): the exception to describe
+
+    Returns:
+        str: the reason
+    """
+    return getattr(err, 'strerror', None) or type(err).__name__
+
+
 def load_sq_config(validate=True, config_file=None):
     """Load (and validate) basic suzieq config"""
 
@@ -180,8 +216,13 @@ def load_sq_config(validate=True, config_file=None):
         try:
             with open(cfgfile, "r") as f:
                 cfg = yaml.safe_load(f.read())
+        except yaml.YAMLError as e:
+            print(f'ERROR: Invalid YAML in config file {cfgfile}'
+                  f'{yaml_error_location(e)}')
+            sys.exit(1)
         except Exception as e:  # pylint: disable=broad-except
-            print(f'ERROR: Unable to open config file {cfgfile}: {e.args[1]}')
+            print(f'ERROR: Unable to open config file {cfgfile}: '
+                  f'{safe_error_reason(e)}')
             sys.exit(1)
 
         if not cfg:
