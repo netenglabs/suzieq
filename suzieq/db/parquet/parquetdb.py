@@ -19,6 +19,7 @@ import pyarrow.parquet as pq
 from suzieq.db.base_db import SqDB, SqCoalesceStats
 from suzieq.shared.exceptions import SqCoalescerCriticalError
 from suzieq.shared.schema import Schema, SchemaForTable
+from suzieq.shared.utils import TrustedQuery
 
 from suzieq.db.parquet.pq_coalesce import (SqCoalesceState,
                                            coalesce_resource_table)
@@ -99,7 +100,11 @@ class SqParquetDB(SqDB):
             raise ValueError('Key fields MUST be included in columns list')
 
         if addnl_filter:
-            # This is for special cases that are specific to an object
+            # This is for special cases that are specific to an object. It
+            # is evaluated by DataFrame.query(), so only a string written by
+            # Suzieq (TrustedQuery) is ever accepted.
+            if not isinstance(addnl_filter, TrustedQuery):
+                raise ValueError('add_filter must be a TrustedQuery')
             query_str = addnl_filter
         else:
             query_str = None

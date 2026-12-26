@@ -617,8 +617,6 @@ class Service(SqPlugin):
         # No data previously polled with this service from the the
         # current namespace and hostname. Check if the datastore contains some
         # information about
-        filter_df = f"hostname.str.match('{hostname}') and " \
-                    f"namespace.str.match('{namespace}')"
         if prev_res is None:
             df = self._db_access.read(
                 self.schema_table._table,
@@ -628,9 +626,13 @@ class Service(SqPlugin):
                 columns=self.schema_table.fields,
                 view='latest',
                 key_fields=self.schema_table.key_fields(),
-                add_filter=filter_df,
                 hostname=[hostname],
                 namespace=[namespace]).query('active')
+            # hostname and namespace come from the device and the inventory,
+            # so they're matched with a mask, never put in a query string
+            if not df.empty:
+                df = df[(df.hostname == hostname) &
+                        (df.namespace == namespace)]
             # Get the latest device session we have written with this service
             if not df.empty:
                 # If we are dealing with old data then the value of
