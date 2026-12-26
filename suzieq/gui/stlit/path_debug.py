@@ -5,6 +5,7 @@ import streamlit as st
 
 from suzieq.gui.stlit.guiutils import get_query_params
 from suzieq.gui.stlit.pagecls import SqGuiPage
+from suzieq.shared.utils import match_rows as _match
 
 
 class PathDebugPage(SqGuiPage):
@@ -82,8 +83,8 @@ class PathDebugPage(SqGuiPage):
                 st.info(f'Route Lookup on {hostname}')
                 rdf = getattr(engobj, '_rdf', pd.DataFrame())
                 if not rdf.empty:
-                    st.dataframe(data=rdf.query(
-                        f'hostname=="{hostname}" and vrf=="{vrf}"'))
+                    st.dataframe(data=_match(rdf, hostname=hostname,
+                                             vrf=vrf))
                 else:
                     st.info(f'No route lookup data available for {hostname}')
 
@@ -92,8 +93,8 @@ class PathDebugPage(SqGuiPage):
                 vtepdf = engobj._underlay_dfs.get(vtepLookup,
                                                   pd.DataFrame())
                 if not vtepdf.empty:
-                    st.dataframe(data=vtepdf.query(
-                        f'hostname=="{hostname}" and vrf=="default"'))
+                    st.dataframe(data=_match(vtepdf, hostname=hostname,
+                                             vrf='default'))
             if nhip:
                 st.info(
                     f'ARP/ND Table on {hostname} for nexthop {nhip}, '
@@ -101,10 +102,8 @@ class PathDebugPage(SqGuiPage):
                 arpnd_df = getattr(engobj, '_arpnd_df', pd.DataFrame())
 
                 if not arpnd_df.empty:
-                    arpdf = arpnd_df.query(
-                        f'hostname=="{hostname}" and '
-                        f'ipAddress=="{nhip}" and '
-                        f'oif=="{oif}"')
+                    arpdf = _match(arpnd_df, hostname=hostname,
+                                   ipAddress=nhip, oif=oif)
                 else:
                     arpdf = pd.DataFrame()
 
@@ -119,19 +118,18 @@ class PathDebugPage(SqGuiPage):
                 if not arpdf.empty and not if_df_all.empty:
                     nhmac = arpdf.macaddr.iloc[0]
                     if nhmac:
-                        if_df = if_df_all.query(f'macaddr=="{nhmac}" and '
-                                                f'hostname=="{ifhost}"') \
-                                         .drop(columns=dropcol)
+                        if_df = _match(if_df_all, macaddr=nhmac,
+                                       hostname=ifhost) \
+                            .drop(columns=dropcol)
                         label = (f'matching nexthop {nhip}, '
                                  f'macaddr {nhmac} on '
                                  f'host {ifhost}')
                     else:
                         label = f'matching nexthop {nhip} on host {ifhost}'
-                        if_df = if_df_all.query(
-                            f'hostname=="{ifhost}"') \
+                        if_df = _match(if_df_all, hostname=ifhost) \
                             .drop(columns=dropcol)
                 elif not if_df_all.empty:
-                    if_df = if_df_all.query(f'hostname=="{ifhost}"')\
+                    if_df = _match(if_df_all, hostname=ifhost) \
                         .drop(columns=dropcol)
                     label = f'matching host {ifhost}'
                 else:
@@ -182,8 +180,8 @@ class PathDebugPage(SqGuiPage):
         failed_dfs = getattr(self._state, '_failed_dfs', None)
         for tbl, fdf in failed_dfs.items():
             if not fdf.empty:
-                this_df = fdf.query(f'namespace=="{namespace}" and '
-                                    f'hostname=="{hostname}"')
+                this_df = _match(fdf, namespace=namespace,
+                                 hostname=hostname)
                 if this_df.empty:
                     continue
                 table_expander = st.expander(
@@ -201,8 +199,8 @@ class PathDebugPage(SqGuiPage):
             st.warning('Empty path dataframe')
             st.stop()
 
-        host_dfg = df.query(f'hostname == "{hostname}"') \
-                     .groupby(by=['hopCount'])
+        host_dfg = _match(df, hostname=hostname) \
+            .groupby(by=['hopCount'])
 
         df2 = host_dfg.agg({'vrf': ['unique'], 'ipLookup': ['unique'],
                             'nexthopIp': ['unique'], 'oif': ['unique'],
@@ -227,8 +225,8 @@ class PathDebugPage(SqGuiPage):
 
                 if (row.ipLookup != row.vtepLookup):
                     st.info(f'Route Lookup on {hostname}')
-                    st.dataframe(data=engobj._rdf.query(
-                        f'hostname=="{hostname}" and vrf=="{row.vrf}"'))
+                    st.dataframe(data=_match(engobj._rdf, hostname=hostname,
+                                             vrf=row.vrf))
 
                 if row.vtepLookup:
                     st.info(
@@ -236,8 +234,8 @@ class PathDebugPage(SqGuiPage):
                     vtepdf = engobj._underlay_dfs.get(row.vtepLookup,
                                                       pd.DataFrame())
                     if not vtepdf.empty:
-                        st.dataframe(data=vtepdf.query(
-                            f'hostname=="{hostname}" and vrf=="default"'))
+                        st.dataframe(data=_match(vtepdf, hostname=hostname,
+                                                 vrf='default'))
 
                 oifs = row.oif.tolist()
                 nhops = row.nexthopIp.tolist()
@@ -251,10 +249,8 @@ class PathDebugPage(SqGuiPage):
                         nhop = prev_nhop
                     else:
                         prev_nhop = nhop
-                    arpdf = engobj._arpnd_df.query(
-                        f'hostname=="{hostname}" '
-                        f' and ipAddress=="{nhop}" and '
-                        f'oif=="{oif}"')
+                    arpdf = _match(engobj._arpnd_df, hostname=hostname,
+                                   ipAddress=nhop, oif=oif)
                     with arpcol:
                         st.info(f'ARP/ND Lookup on {hostname} for {nhop}')
                         st.dataframe(data=arpdf, height=100)
@@ -266,8 +262,7 @@ class PathDebugPage(SqGuiPage):
                             dropcol = ['ip6AddressList']
                         if nhop == '169.254.0.1':
                             macaddr = arpdf.macaddr.iloc[0]
-                            if_df = engobj._if_df.query(
-                                f'macaddr=="{macaddr}"') \
+                            if_df = _match(engobj._if_df, macaddr=macaddr) \
                                 .drop(columns=dropcol)
                             label = f'matching nexthop {nhop}, '\
                                 f'macaddr {macaddr}'
