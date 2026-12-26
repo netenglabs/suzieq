@@ -37,6 +37,7 @@ class RoutesObj(SqObject):
 
     def lpm(self, **kwargs) -> pd.DataFrame:
         '''Get the lpm for the given address'''
+        self._reject_unsafe_args(**kwargs)
         kwargs.pop('ignore_warning', None)
         columns = kwargs.pop('columns', self.columns)
         if not kwargs.get("address", None):

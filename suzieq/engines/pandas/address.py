@@ -6,7 +6,8 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from suzieq.engines.pandas.engineobj import SqPandasEngine
-from suzieq.shared.utils import (convert_macaddr_format_to_colon,
+from suzieq.shared.utils import (TrustedQuery,
+                                 convert_macaddr_format_to_colon,
                                  build_query_str)
 
 
@@ -110,7 +111,7 @@ class AddressObj(SqPandasEngine):
 
         v4addr = []
         v6addr = []
-        filter_prefix = ''
+        subnet_filters = []
 
         # Address and prefix filtering are mutual exclusive
         if addr:
@@ -155,18 +156,14 @@ class AddressObj(SqPandasEngine):
                 elif addr_types[i] == 6:
                     v6addr.append(a)
 
+            # Built as masks (see _in_any_subnet), not as query strings, so
+            # that user-supplied prefixes are never evaluated as code.
             if v4addr:
-                for a in v4addr:
-                    query_str += (f'{filter_prefix} '
-                                  f'@self._is_in_subnet(ipAddressList,"{a}")')
-                    filter_prefix = 'or'
+                subnet_filters.append(('ipAddressList', v4addr))
             if v6addr:
-                for a in v6addr:
-                    query_str += (f'{filter_prefix} '
-                                  f'@self._is_in_subnet(ip6AddressList,"{a}")')
-                    filter_prefix = 'or'
+                subnet_filters.append(('ip6AddressList', v6addr))
 
-        if not query_str:
+        if not query_str and not subnet_filters:
             if ipvers == "v4":
                 query_str = 'ipAddressList.str.len() != 0'
             elif ipvers == "v6":
@@ -176,6 +173,12 @@ class AddressObj(SqPandasEngine):
 
         if query_str:
             df = df.query(query_str)
+
+        if subnet_filters:
+            mask = pd.Series(False, index=df.index)
+            for col, nets in subnet_filters:
+                mask |= self._in_any_subnet(df[col], nets)
+            df = df[mask]
 
         df = self._handle_user_query_str(df, user_query)
         return df.reset_index(drop=True)[fields]
@@ -192,8 +195,9 @@ class AddressObj(SqPandasEngine):
                 columns = ['ip6AddressList']
 
         if columns == ['vrf']:
-            vrf_query_str = ('(ipAddressList.str.len() != 0 or '
-                             'ip6AddressList.str.len() != 0)')
+            vrf_query_str = TrustedQuery(
+                '(ipAddressList.str.len() != 0 or '
+                'ip6AddressList.str.len() != 0)')
             kwargs['get_query_str'] = vrf_query_str
         return super().unique(ipvers=ipvers, columns=columns, **kwargs)
 

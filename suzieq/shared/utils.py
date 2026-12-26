@@ -709,6 +709,30 @@ def convert_numlist_to_ranges(numList: List[int]) -> str:
 
 
 # pylint: disable=too-many-statements
+def match_rows(df: pd.DataFrame, **eq) -> pd.DataFrame:
+    """Return the rows of df where every column equals the given value
+
+    Used in place of DataFrame.query() with interpolated f-strings: the
+    values (namespace, vrf, addresses, hostnames) can come from users or
+    from devices and must never be evaluated as code.
+    """
+    mask = pd.Series(True, index=df.index)
+    for col, val in eq.items():
+        mask &= df[col] == val
+    return df[mask]
+
+
+class TrustedQuery(str):
+    """A pandas query string written by Suzieq itself, never by a user.
+
+    DataFrame.query() evaluates its argument as Python code, so user-supplied
+    query strings are rejected (GHSA-jg82-c63p-pc59). Internal code that needs
+    to pass a constant filter through the query_str plumbing wraps it in this
+    type. REST/CLI/GUI input is always a plain str and can never be one. Only
+    ever wrap string literals, never anything derived from input.
+    """
+
+
 def build_query_str(skip_fields: List, schema: SchemaForTable,
                     ignore_regex=True, **kwargs):
     """Build a pandas query starting from the given key/val pairs.
@@ -720,6 +744,21 @@ def build_query_str(skip_fields: List, schema: SchemaForTable,
         ignore_regex (bool, optional): Ignore all the fields containing a
             regex among the filters. Defaults to True.
     """
+    def _clean_number(field: str, val: Any) -> str:
+        """Return val as a plain number string, or raise ValueError.
+
+        The result is interpolated into a string that pandas evaluates as
+        a Python expression, so nothing but a number may get through.
+        """
+        if isinstance(val, bool):
+            raise ValueError(f'invalid numeric filter for {field}: {val!r}')
+        if isinstance(val, (int, float)):
+            return str(val)
+        if isinstance(val, str) and re.fullmatch(r'-?\d+(\.\d+)?',
+                                                 val.strip()):
+            return val.strip()
+        raise ValueError(f'invalid numeric filter for {field}: {val!r}')
+
     def _build_number_filter(field: str, fval: Any):
         op = '=='
         val = fval
@@ -730,10 +769,12 @@ def build_query_str(skip_fields: List, schema: SchemaForTable,
             elif fval.startswith(('<', '>')):
                 val = fval[1:]
                 op = fval[:1]
-        return f'{field} {op} {val}'
+        return f'{field} {op} {_clean_number(field, val)}'
 
     def _escape(val: str) -> str:
-        return val.replace('"', '\\"')
+        # Backslashes must be escaped first, otherwise a value ending in a
+        # backslash escapes the closing quote of the string literal.
+        return val.replace('\\', '\\\\').replace('"', '\\"')
 
     num_types = ['long', 'float', 'int']
     str_query = '{}{}.str.fullmatch("{}")'
@@ -769,7 +810,8 @@ def build_query_str(skip_fields: List, schema: SchemaForTable,
             while i < len(filter_vals):
                 fval = filter_vals[i]
                 if isinstance(fval, str) and fval.startswith('!'):
-                    not_filters.append(f'{field} != {fval[1:]}')
+                    not_filters.append(
+                        f'{field} != {_clean_number(field, fval[1:])}')
                 elif (isinstance(fval, str) and fval.startswith('>')
                         and i+1 < len(filter_vals)
                         and isinstance(filter_vals[i+1], str)

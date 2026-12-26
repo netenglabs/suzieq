@@ -722,7 +722,7 @@ def query_route(verb: RouteVerbs, request: Request,
                 vrf: List[str] = Query(None),
                 protocol: List[str] = Query(None),
                 prefixlen: str = None, ipvers: str = None,
-                add_filter: str = None, address: str = None,
+                address: str = None,
                 query_str: str = None, what: str = None,
                 count: str = None, reverse: str = None,
                 ):
