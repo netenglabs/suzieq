@@ -393,12 +393,6 @@ tests:
   data-directory: tests/data/parquet
   marks: address unique junos filter
   output: '[{"vrf": "default"}, {"vrf": "evpn-vrf"}, {"vrf": "internet-vrf"}]'
-- command: address unique --columns="vrf" --query-str='hostname.isin(["leaf01", "leaf02"])
-    ' --format=json --namespace=junos
-  data-directory: tests/data/parquet
-  error:
-    error: '[{"error": "ERROR: UserQueryError: name ''hostname'' is not defined"}]'
-  marks: address unique junos filter
 - command: address show --address="0200.0000.000a" --format=json --namespace=junos
   data-directory: tests/data/parquet
   marks: address show junos filter

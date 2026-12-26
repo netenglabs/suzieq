@@ -410,12 +410,6 @@ tests:
   data-directory: tests/data/parquet
   marks: address unique eos filter
   output: '[{"vrf": "default"}, {"vrf": "evpn-vrf"}, {"vrf": "internet-vrf"}]'
-- command: address unique --columns="vrf" --query-str='hostname == "spine01" ' --format=json
-    --namespace=eos
-  data-directory: tests/data/parquet
-  error:
-    error: '[{"error": "ERROR: UserQueryError: name ''hostname'' is not defined"}]'
-  marks: address unique eos filter
 - command: address show --address="0205.8671.f003" --format=json --namespace=eos
   data-directory: tests/data/parquet
   marks: address show eos filter

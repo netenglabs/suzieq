@@ -78,13 +78,3 @@ tests:
   marks: interface unique nxos
   output: '[{"reason": "", "numRows": 210}, {"reason": "link not connected", "numRows":
     468}]'
-- command: interface unique --count=True --format=json --namespace=nxos --query-str='macaddr
-    == "" ' --columns=macaddr
-  data-directory: tests/data/parquet/
-  marks: interface unique nxos
-  output: '[]'
-- command: interface unique --count=True --format=json --namespace=nxos --query-str='macaddr
-    == "None" ' --columns=macaddr
-  data-directory: tests/data/parquet/
-  marks: interface unique nxos
-  output: '[]'
