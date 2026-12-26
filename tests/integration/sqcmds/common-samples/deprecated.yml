@@ -11,12 +11,12 @@ tests:
     [36m\e[1mSelect the pformat of the output\e[0m\n - hostname: \e[36m\e[1mHostname(s),\
     \ space separated\e[0m\n - model: \e[36m\e[1mDevice model(s), space separated\e\
     [0m\n - namespace: \e[36m\e[1mNamespace(s), space separated\e[0m\n - os: \e[36m\e\
-    [1mDevice NOS(es), space separated\e[0m\n - query_str: \e[36m\e[1mTrailing blank\
-    \ terminated pandas query format to further filter the output\e[0m\n - start_time:\
-    \ \e[36m\e[1mStart of time window, try natural language spec\e[0m\n - vendor:\
-    \ \e[36m\e[1mDevice vendor(s), space separated\e[0m\n - version: \e[36m\e[1mDevice\
-    \ NOS version(s), space separated\e[0m\n - view: \e[36m\e[1mView all records or\
-    \ just the latest\e[0m\n"
+    [1mDevice NOS(es), space separated\e[0m\n - query_str: \e[36m\e[1mDeprecated,\
+    \ rejected with an error. Use the table's own filters\e[0m\n - start_time: \e\
+    [36m\e[1mStart of time window, try natural language spec\e[0m\n - vendor: \e[36m\e\
+    [1mDevice vendor(s), space separated\e[0m\n - version: \e[36m\e[1mDevice NOS version(s),\
+    \ space separated\e[0m\n - view: \e[36m\e[1mView all records or just the latest\e\
+    [0m\n"
 - command: network help --command=summarize
   data-directory: tests/data/parquet/
   format: text
@@ -27,10 +27,10 @@ tests:
     \ - end_time: \e[36m\e[1mEnd of time window, try natural language spec \e[0m\n\
     \ - format: \e[36m\e[1mSelect the pformat of the output\e[0m\n - hostname: \e\
     [36m\e[1mHostname(s), space separated\e[0m\n - namespace: \e[36m\e[1mNamespace(s),\
-    \ space separated\e[0m\n - query_str: \e[36m\e[1mTrailing blank terminated pandas\
-    \ query format to further filter the output\e[0m\n - start_time: \e[36m\e[1mStart\
-    \ of time window, try natural language spec\e[0m\n - view: \e[36m\e[1mView all\
-    \ records or just the latest\e[0m\n"
+    \ space separated\e[0m\n - query_str: \e[36m\e[1mDeprecated, rejected with an\
+    \ error. Use the table's own filters\e[0m\n - start_time: \e[36m\e[1mStart of\
+    \ time window, try natural language spec\e[0m\n - view: \e[36m\e[1mView all records\
+    \ or just the latest\e[0m\n"
 - command: network help --command=unique
   data-directory: tests/data/parquet/
   format: text
@@ -42,10 +42,10 @@ tests:
     \ \e[36m\e[1mEnd of time window, try natural language spec \e[0m\n - format: \e\
     [36m\e[1mSelect the pformat of the output\e[0m\n - hostname: \e[36m\e[1mHostname(s),\
     \ space separated\e[0m\n - namespace: \e[36m\e[1mNamespace(s), space separated\e\
-    [0m\n - query_str: \e[36m\e[1mTrailing blank terminated pandas query format to\
-    \ further filter the output\e[0m\n - start_time: \e[36m\e[1mStart of time window,\
-    \ try natural language spec\e[0m\n - view: \e[36m\e[1mView all records or just\
-    \ the latest\e[0m\n"
+    [0m\n - query_str: \e[36m\e[1mDeprecated, rejected with an error. Use the table's\
+    \ own filters\e[0m\n - start_time: \e[36m\e[1mStart of time window, try natural\
+    \ language spec\e[0m\n - view: \e[36m\e[1mView all records or just the latest\e\
+    [0m\n"
 - command: network help --command=top
   data-directory: tests/data/parquet/
   format: text
@@ -57,11 +57,11 @@ tests:
     \ window, try natural language spec \e[0m\n - format: \e[36m\e[1mSelect the pformat\
     \ of the output\e[0m\n - hostname: \e[36m\e[1mHostname(s), space separated\e[0m\n\
     \ - namespace: \e[36m\e[1mNamespace(s), space separated\e[0m\n - query_str: \e\
-    [36m\e[1mTrailing blank terminated pandas query format to further filter the output\e\
-    [0m\n - reverse: \e[36m\e[1mreturn bottom n values\e[0m\n - start_time: \e[36m\e\
-    [1mStart of time window, try natural language spec\e[0m\n - view: \e[36m\e[1mView\
-    \ all records or just the latest\e[0m\n - what: \e[36m\e[1mnumeric field to get\
-    \ top values for\e[0m\n"
+    [36m\e[1mDeprecated, rejected with an error. Use the table's own filters\e[0m\n\
+    \ - reverse: \e[36m\e[1mreturn bottom n values\e[0m\n - start_time: \e[36m\e[1mStart\
+    \ of time window, try natural language spec\e[0m\n - view: \e[36m\e[1mView all\
+    \ records or just the latest\e[0m\n - what: \e[36m\e[1mnumeric field to get top\
+    \ values for\e[0m\n"
 - command: network summarize
   data-directory: tests/data/parquet/
   format: text
