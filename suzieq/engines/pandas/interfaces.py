@@ -161,6 +161,13 @@ class InterfacesObj(SqPandasEngine):
                 elif expression.startswith('!'):
                     val = expression[1:]
                     op = expression[:1]
+            # The value is interpolated into a query string below, so it
+            # must be an int, nothing else.
+            try:
+                val = int(str(val).strip())
+            except ValueError:
+                raise ValueError(f'invalid vlan filter: {expression!r}') \
+                    from None
             return op, val
 
         if not vlan_filters:
@@ -476,7 +483,7 @@ class InterfacesObj(SqPandasEngine):
             combined_df = self._filter_hostname(combined_df, hostname)
 
         if not combined_df.empty and ifname:
-            combined_df = combined_df.query(f'ifname.isin({ifname})')
+            combined_df = combined_df[combined_df.ifname.isin(ifname)]
 
         if combined_df.empty:
             if result != 'pass':

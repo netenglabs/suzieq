@@ -31,16 +31,8 @@ class ArpndObj(SqPandasEngine):
 
         df = super().get(addnl_fields=addnl_fields, columns=fields, **kwargs)
 
-        query_str = ''
-        filter_prefix = ''
-
-        for p in prefix:
-            query_str += (f'{filter_prefix} '
-                          f'@self._is_in_subnet(ipAddress,"{p}")')
-            filter_prefix = 'or'
-
-        if query_str:
-            df = df.query(query_str)
+        if prefix:
+            df = df[self._in_any_subnet(df.ipAddress, prefix)]
 
         df = self._handle_user_query_str(df, user_query)
 

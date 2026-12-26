@@ -311,9 +311,9 @@ class TopologyObj(SqPandasEngine):
 
             df['arpndBidir'] = df.apply(
                 lambda x, y:
-                not y.query(f'namespace=="{x.namespace}" and '
-                            f'hostname=="{x.peerHostname}" and '
-                            f'peerHostname=="{x.hostname}"').empty,
+                not y[(y.namespace == x.namespace) &
+                      (y.hostname == x.peerHostname) &
+                      (y.peerHostname == x.hostname)].empty,
                 args=(df,), axis=1)
 
         self._arpnd_df = df
