@@ -78,10 +78,22 @@ def test_network_find_rejects_injected_address(cfg):
 
 @pytest.fixture(scope='module')
 def known_ip(cfg):
-    """An address present in the test data, so find gets past the lookup."""
+    """An address in the test data that network find resolves.
+
+    The order of the ARP rows depends on the order the files are read in, and
+    find returns nothing for some of the addresses, so pick the first one in
+    sorted order that returns rows.
+    """
     arp = _obj(cfg, 'arpnd').get(columns=['namespace', 'hostname',
                                           'ipAddress'])
-    return arp.ipAddress.iloc[0]
+    net = _obj(cfg, 'network')
+    for addr in sorted(arp.ipAddress.unique()):
+        try:
+            if not net.find(address=[addr]).empty:
+                return addr
+        except ValueError:
+            continue
+    pytest.fail('no address in the test data resolves with network find')
 
 
 def test_network_find_vlan_not_evaluated(cfg, known_ip):
