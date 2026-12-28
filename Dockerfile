@@ -1,4 +1,4 @@
-ARG version
+ARG version=latest
 
 FROM suzieq-base:$version
 

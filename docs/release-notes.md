@@ -1,5 +1,20 @@
 # Release Notes
 
+## 0.26.1 (Dec 28, 2026)
+
+This is a security release. It fixes a code-injection vulnerability (GHSA-jg82-c63p-pc59) in the way user-supplied filters were evaluated. We strongly recommend that everyone upgrade, especially anyone who exposes the REST server to users or networks they don't fully trust.
+
+Thank you to r3vpwnx for responsibly reporting this vulnerability.
+
+* **Breaking change: `query_str` is now disabled**: `query_str` was passed to the pandas `DataFrame.query()`, which evaluates its argument as Python. This allowed arbitrary code execution via the REST API (and the CLI and Python API). Any `query_str` given by a user is now rejected with an error on every verb, including `describe`. If you used `query_str` in scripts, REST calls or saved CLI commands, you'll need to switch to the regular column filters (such as `hostname`, `namespace`, `vrf`, `address`, `vlan`, etc.) and filter the result on the client side. `query_str` is deprecated and will be removed entirely in a future release.
+* **Fixed injection in internal pandas queries**: Values from users (address, vlan, vrf, prefix, prefixlen, moveCount, namespace) and from devices (such as hostnames) were interpolated into pandas query strings in the network, path and poller service code. These are now validated and applied as boolean masks, so they are never evaluated as code. Filters that SuzieQ builds itself are checked to be simple comparisons against constants before being run.
+* **REST routes endpoint no longer accepts `add_filter`**: The routes endpoint passed this user-supplied value through to a query.
+* **GUI search and Xplore query box disabled**: The GUI search page and the Xplore free-form query box built pandas queries from user input, so they are disabled. Path-Debug has been changed to use masks. The GUI is being retired.
+* **Known issue: GUI dependency on Pillow**: The GUI depends on a version of the Pillow library with known security vulnerabilities, which this release does not address. If you run `suzieq-gui`, don't expose it to untrusted users or networks. The GUI is being retired.
+* **Network find accepts a list of VLANs**: Passing a list of VLANs to `network find` through the Python API continues to work.
+* **Faster poller previous-state read**: The poller's read of the previous state now filters on hostname when reading the Parquet dataset instead of afterwards, rather than sorting and deduplicating the whole namespace to keep a single device.
+* **Updated contribution guidelines**: Refreshed CONTRIBUTING.md and the pull request template.
+
 ## 0.26.0 (Dec 21, 2026)
 
 This release updates a number of libraries which had security vulnerabilities and adds a few enhancements to existing code. We're also forcing this to only work with python 3.11 due to the requirement of one of the libraries. 
