@@ -90,6 +90,25 @@ def test_network_find_vlan_not_evaluated(cfg, known_ip):
                                   vlan=f'1 or {SET}')
 
 
+def test_network_find_vlan_list(cfg, known_ip):
+    """A list of VLANs matches any of them, like a single VLAN does."""
+    net = _obj(cfg, 'network')
+    everything = net.find(address=[known_ip])
+    assert not everything.empty
+    vlans = sorted(everything.vlan.unique().tolist())[:2]
+    one = [net.find(address=[known_ip], vlan=v) for v in vlans]
+    both = net.find(address=[known_ip], vlan=vlans)
+    assert len(both) == sum(len(x) for x in one) > 0
+    assert set(both.vlan) == set(vlans)
+    assert len(net.find(address=[known_ip], vlan=[])) == len(everything)
+
+
+def test_network_find_vlan_list_not_evaluated(cfg, known_ip):
+    with pytest.raises(ValueError, match='invalid vlan'):
+        _obj(cfg, 'network').find(address=[known_ip],
+                                  vlan=[10, f'1 or {SET}'])
+
+
 def test_network_find_vrf_not_evaluated(cfg, known_ip):
     df = _obj(cfg, 'network').find(address=[known_ip],
                                    vrf=f'x" or {SET} or "')

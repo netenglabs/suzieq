@@ -73,6 +73,25 @@ class NetworkObj(SqPandasEngine):
             raise ValueError(f'invalid IP or MAC address: {addr!r}') from None
         return addr
 
+    @staticmethod
+    def _parse_vlans(vlan) -> List[int]:
+        """Return the VLAN filter (a value or a list of them) as ints
+
+        The values are used in dataframe lookups, so each one must be an
+        integer, nothing else.
+
+        Raises:
+            ValueError: if any value is not an integer
+        """
+        if isinstance(vlan, list):
+            vlans = vlan
+        else:
+            vlans = [] if vlan in ('', None) else [vlan]
+        try:
+            return [int(v) for v in vlans]
+        except (TypeError, ValueError):
+            raise ValueError(f'invalid vlan: {vlan!r}') from None
+
     def _find_asn(self, asn: List[str], **kwargs) -> pd.DataFrame:
         """Find the hosts with the ASN listed
 
@@ -119,11 +138,7 @@ class NetworkObj(SqPandasEngine):
         # and lowercase all letters of the alphabet
         addr = convert_macaddr_format_to_colon(addr)
         addr = self._validate_address(addr)
-        if vlan not in ('', None):
-            try:
-                vlan = int(vlan)
-            except (TypeError, ValueError):
-                raise ValueError(f'invalid vlan: {vlan!r}') from None
+        vlans = self._parse_vlans(vlan)
 
         addr_df = self._find_addr_arp(addr, **kwargs)
         if addr_df.empty:
@@ -155,8 +170,8 @@ class NetworkObj(SqPandasEngine):
             addr_df = df
 
         addr_df = self._find_first_hop_attach(addr_df)
-        if vlan not in ('', None) and not addr_df.empty:
-            addr_df = addr_df[addr_df.vlan == vlan]
+        if vlans and not addr_df.empty:
+            addr_df = addr_df[addr_df.vlan.isin(vlans)]
         if vrf and not addr_df.empty:
             addr_df = addr_df[addr_df.vrf == vrf]
 
