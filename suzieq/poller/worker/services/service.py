@@ -628,8 +628,11 @@ class Service(SqPlugin):
                 key_fields=self.schema_table.key_fields(),
                 hostname=[hostname],
                 namespace=[namespace]).query('active')
-            # hostname and namespace come from the device and the inventory,
-            # so they're matched with a mask, never put in a query string
+            # hostname and namespace come from the device and the inventory.
+            # The read already filtered on them as dataset filters. This
+            # mask is an exact match, in case the dataset filter was skipped
+            # (it ignores fields that aren't in the dataset). They're never
+            # put in a query string.
             if not df.empty:
                 df = df[(df.hostname == hostname) &
                         (df.namespace == namespace)]
