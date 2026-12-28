@@ -1,96 +1,43 @@
-# Set `develop` as target branch of this PR (delete this line before issuing the PR)
-
-## Test inclusion requirements
-
-In case the PR contains an enhancement or a new platform/service support, some tests have to be added for the new functionality:
-
-- any fix or enhancement SHOULD include relevant new tests or test updates, if any tests need updating.
-- a new platform support MUST include the relevant input files similar to what we have in tests/integration/sqcmds/-input directories, along with the relevant tests in the tests/integration/sqcmds/-samples dir. That list MUST include the all.yml file fully filled out.
-- any new service (or table) addition MUST include comments about what network OS are supported (along with version) with this command along with test samples for those platforms and input files in the *-input dir
-
-For additional information about tests, follow this [link](https://suzieq.readthedocs.io/en/latest/developer/testing/)
-
-## Related Issue
-
-<!--Add the related issue in the form of #issue-number (Example #100)-->
-Fixes #<!-- issue number -->
+<!-- Target the `develop` branch. Delete any section that doesn't apply. -->
 
 ## Description
 
-Please include a summary of the change and which issue is fixed. Please also include relevant motivation and context. List any dependencies that are required for this change.
+<!-- What does this PR change, and why? Mention any new dependencies. -->
+
+Fixes #
 
 ## Type of change
 
-Please delete options that are not relevant.
+- [ ] Bug fix
+- [ ] New feature or enhancement
+- [ ] New platform or service support
+- [ ] Breaking change
+- [ ] Dependency or security update
+- [ ] Documentation
 
-- Bug fix (non-breaking change which fixes an issue)
-- New feature (non-breaking change which adds functionality)
-- Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- Documentation update
+## Behavior change
 
-## New Behavior
+<!-- Before vs. after. Note any drawbacks or compatibility impact. -->
 
-<!--
-Please describe in a few words the intentions of your PR.
--->
-
-...
-
-## Contrast to Current Behavior
+## Testing
 
 <!--
-Please describe in a few words how the new behavior is different
-from the current behavior.
+How did you test this? Fixes and enhancements should include tests.
+- New platform: MUST add input files (tests/integration/sqcmds/*-input) and
+  tests (tests/integration/sqcmds/*-samples), including a complete all.yml.
+- New service/table: MUST list the supported NOSes and versions, with input
+  files and test samples for each.
+Guide: https://suzieq.readthedocs.io/en/latest/developer/testing/
 -->
 
-...
+## Release note
 
-## Discussion: Benefits and Drawbacks
+<!-- One or two sentences for the release notes, or "None". -->
 
-<!--
-Please make your case here:
+## Checklist
 
-- Why do you think this project and the community will benefit from your
-  proposed change?
-- What are the drawbacks of this change?
-- Is it backwards-compatible?
-- Anything else that you think is relevant to the discussion of this PR.
-
-(No need to write a huge article here. Just a few sentences that give some
-additional context about the motivations for the change.)
--->
-
-...
-
-## Changes to the Documentation
-
-<!--
-If the docs must be updated, please include the changes in the PR.
--->
-
-...
-
-## Proposed Release Note Entry
-
-<!--
-Please provide a short summary of your PR that we can copy & paste
-into the release notes.
--->
-
-...
-
-## Comments
-
-Include additional comments about the this pull request
-
-## Double Check
-
-<!--
-Please put an x into the brackets (like `[x]`) if you've completed that task.
--->
-
-- [ ] I have read the comments and followed the [CONTRIBUTING.md](https://github.com/netenglabs/suzieq/blob/master/CONTRIBUTING.md).
-- [ ] I have explained my PR according to the information in the comments or in a linked issue.
-- [ ] My PR source branch is created from the `develop` branch.
-- [ ] My PR targets the `develop` branch.
-- [ ] All my commits have `--signoff` applied
+- [ ] I followed [CONTRIBUTING.md](https://github.com/netenglabs/suzieq/blob/develop/CONTRIBUTING.md)
+- [ ] My branch is based on `develop` and targets it
+- [ ] Tests are added or updated, or not needed
+- [ ] Docs are updated, or not needed
+- [ ] All commits are signed off (`git commit --signoff`)
