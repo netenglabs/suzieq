@@ -25,8 +25,8 @@ class DevconfigObj(SqPandasEngine):
             return df
 
         if not section:
-            if query_str:
-                df = df.query(query_str).reset_index(drop=True)
+            df = self._handle_user_query_str(df, query_str) \
+                .reset_index(drop=True)
             return df
 
         devdf = self._get_table_sqobj('device') \
@@ -57,7 +57,7 @@ class DevconfigObj(SqPandasEngine):
         if drop_indices:
             df = df.drop(index=drop_indices)
 
-        if query_str:
-            df = df.query(query_str).reset_index(drop=True)
+        df = self._handle_user_query_str(df, query_str) \
+            .reset_index(drop=True)
 
         return df

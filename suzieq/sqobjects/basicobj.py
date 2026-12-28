@@ -4,10 +4,12 @@ import re
 import pandas as pd
 from pandas.core.dtypes.dtypes import DatetimeTZDtype
 
-from suzieq.shared.utils import (load_sq_config, humanize_timestamp,
+from suzieq.shared.utils import (TrustedQuery, load_sq_config,
+                                 humanize_timestamp,
                                  deprecated_table_function_warning)
 from suzieq.shared.schema import Schema, SchemaForTable
 from suzieq.engines import get_sqengine
+from suzieq.shared.exceptions import UserQueryError
 from suzieq.shared.sq_plugin import SqPlugin
 from suzieq.shared.context import SqContext
 
@@ -103,8 +105,25 @@ class SqObject(SqPlugin):
         '''Return the default unique column for this table'''
         return self._unique_def_column
 
+    @staticmethod
+    def _reject_unsafe_args(**kwargs) -> None:
+        '''Reject the args that are evaluated as code by pandas
+
+        SECURITY (GHSA-jg82-c63p-pc59): query_str and add_filter end up in
+        DataFrame.query(), which evaluates Python. A user can never supply
+        either one. Only Suzieq's own constant filters, marked as
+        TrustedQuery, are allowed through as query_str.
+        '''
+        query_str = kwargs.get('query_str')
+        if query_str and not isinstance(query_str, TrustedQuery):
+            raise UserQueryError(
+                'query_str is permanently disabled for security reasons')
+        if kwargs.get('add_filter'):
+            raise ValueError('add_filter is not a valid argument')
+
     def _check_input_for_valid_args(self, good_arg_list, **kwargs,):
         '''Check that the provided set of kwargs is valid for the table'''
+        self._reject_unsafe_args(**kwargs)
         if not good_arg_list:
             return
 
@@ -196,15 +215,19 @@ class SqObject(SqPlugin):
         if not self.ctxt.engine:
             raise AttributeError('No analysis engine specified')
 
-        if self._addnl_filter:
-            kwargs['add_filter'] = self._addnl_filter
-
         # This raises exceptions if it fails
         try:
             kwargs = self.validate_get_input(**kwargs)
         except (AttributeError, ValueError) as error:
             df = pd.DataFrame({'error': [f'{error}']})
             return df
+
+        # add_filter is evaluated by DataFrame.query() in the DB layer, so
+        # it's set here, after validation, and is not a user-settable arg.
+        # A REST engine client doesn't send it: the REST server rejects the
+        # arg, and its own SqObject sets the filter.
+        if self._addnl_filter and self.engine.name != 'rest':
+            kwargs['add_filter'] = self._addnl_filter
 
         columns = kwargs.pop('columns', self.columns or ['default'])
 
@@ -265,6 +288,7 @@ class SqObject(SqPlugin):
         if not self.ctxt.engine:
             raise AttributeError('No analysis engine specified')
 
+        self._reject_unsafe_args(**kwargs)
         columns = kwargs.pop('columns', self.columns)
         count = kwargs.pop('count', 'False')
 
@@ -344,6 +368,10 @@ class SqObject(SqPlugin):
     def describe(self, **kwargs):
         """Describes the fields for a given table"""
         kwargs.pop('ignore_warning', None)
+        if kwargs.get('query_str', ''):
+            # SECURITY (GHSA-jg82-c63p-pc59): never evaluate user input
+            raise UserQueryError(
+                'query_str is permanently disabled for security reasons')
         table = kwargs.get('table', self.table)
 
         if table in ['interface', 'route', 'mac', 'table']:
@@ -371,10 +399,6 @@ class SqObject(SqPlugin):
                     'description': x.get('description', '')}
                    for x in sch.get_raw_schema()]
         df = pd.DataFrame.from_dict(entries).sort_values('name')
-
-        query_str = kwargs.get('query_str', '')
-        if query_str:
-            return df.query(query_str).reset_index(drop=True)
 
         return df
 

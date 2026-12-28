@@ -19,6 +19,7 @@ import pyarrow.parquet as pq
 from suzieq.db.base_db import SqDB, SqCoalesceStats
 from suzieq.shared.exceptions import SqCoalescerCriticalError
 from suzieq.shared.schema import Schema, SchemaForTable
+from suzieq.shared.utils import TrustedQuery
 
 from suzieq.db.parquet.pq_coalesce import (SqCoalesceState,
                                            coalesce_resource_table)
@@ -90,8 +91,11 @@ class SqParquetDB(SqDB):
         key_fields = kwargs.pop("key_fields")
         addnl_filter = kwargs.pop("add_filter", None)
         merge_fields = kwargs.pop('merge_fields', {})
-        _ = kwargs.pop('hostname', [])  # This should never be passed
         namespace = kwargs.pop('namespace', [])
+        # hostname, if given, is an exact match and is left in kwargs so that
+        # it's pushed down to the dataset filters (see build_ds_filters). The
+        # engines never pass it: they match hostnames, regexes included,
+        # after the read.
 
         folder = self._get_table_directory(table_name, False)
 
@@ -99,7 +103,11 @@ class SqParquetDB(SqDB):
             raise ValueError('Key fields MUST be included in columns list')
 
         if addnl_filter:
-            # This is for special cases that are specific to an object
+            # This is for special cases that are specific to an object. It
+            # is evaluated by DataFrame.query(), so only a string written by
+            # Suzieq (TrustedQuery) is ever accepted.
+            if not isinstance(addnl_filter, TrustedQuery):
+                raise ValueError('add_filter must be a TrustedQuery')
             query_str = addnl_filter
         else:
             query_str = None

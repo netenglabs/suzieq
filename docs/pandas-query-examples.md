@@ -1,3 +1,8 @@
+!!! warning "Deprecated"
+    `query_str` is deprecated and always rejected with an error, because a
+    pandas query string is evaluated as code, which is unsafe. The examples
+    below no longer work. Use the table's own filters instead.
+
 ## Examples of Pandas Queries
 
 Remember to __use == to do equality check and ensure that all strings are in double quotes__. For example,

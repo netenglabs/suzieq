@@ -11,9 +11,8 @@ import pandas as pd
 
 from suzieq.shared.exceptions import EmptyDataframeError
 from suzieq.engines.pandas.engineobj import SqPandasEngine
-from suzieq.shared.utils import expand_nxos_ifname, MAX_MTU
-
-# TODO: What timestamp to use (arpND, mac, interface, route..)
+from suzieq.shared.utils import (expand_nxos_ifname, match_rows as _match,
+                                 MAX_MTU)
 
 
 class PathObj(SqPandasEngine):
@@ -141,23 +140,16 @@ class PathObj(SqPandasEngine):
 
         if self._src_df.empty:
             # See if we can find an mlag pair of devices that contains the SVI
-            # pandas has a bug that prevents us from using startswith with a
-            # tuple such as ("Vlan", "vlan", "irb.") directly instead of using
-            # the @svi_names trick
-            # pylint: disable=unused-variable
-            svi_names = tuple(["Vlan", "vlan", "irb."])  # noqa: F841
             if ':' in source:
-                self._src_df = (
-                    self._if_df.query(
-                        f'@self._in_subnet_series("{source}", ip6AddressList)'
-                        ' and ifname.str.startswith(@svi_names)')
-                ).reset_index(drop=True)
+                self._src_df = self._if_df[
+                    self._in_subnet_series(source, self._if_df.ip6AddressList)
+                    & self._is_svi(self._if_df.ifname)
+                ].reset_index(drop=True)
             else:
-                self._src_df = (
-                    self._if_df.query(
-                        f'@self._in_subnet_series("{source}", ipAddressList)'
-                        ' and ifname.str.startswith(@svi_names)')
-                ).reset_index(drop=True)
+                self._src_df = self._if_df[
+                    self._in_subnet_series(source, self._if_df.ipAddressList)
+                    & self._is_svi(self._if_df.ifname)
+                ].reset_index(drop=True)
             if not self._src_df.empty:
                 # We have multiple cases to consider here, for solutions such
                 # as Cumulus. There can be vlan and macvlan interface types
@@ -219,9 +211,14 @@ class PathObj(SqPandasEngine):
 
         if self._srcnode_via_arp:
             # If the dest is in the source host's ARP table, its L2
-            if not self._arpnd_df.query(f'namespace=="{namespace}" and '
-                                        f'hostname=="{src_hostname}" and '
-                                        f'ipAddress=="{self.dest}"').empty:
+            # NOTE: namespace is a list here, and the original query
+            # interpolated its str() ("['ns']"), which never equals a
+            # namespace, so this has always evaluated to is_l2 = False.
+            # That is preserved as is (stored test output depends on it);
+            # comparing against str(namespace) keeps it that way.
+            if not _match(self._arpnd_df, namespace=str(namespace),
+                          hostname=src_hostname,
+                          ipAddress=self.dest).empty:
                 self.is_l2 = True
             else:
                 self.is_l2 = False
@@ -257,8 +254,21 @@ class PathObj(SqPandasEngine):
         self.src_device = self._src_df["hostname"].unique()
 
         # Start with the source host and find its route to the destination
-        if self._rdf.query(f"hostname.isin({self.src_device.tolist()})").empty:
+        if self._rdf[self._rdf.hostname.isin(self.src_device.tolist())].empty:
             raise EmptyDataframeError(f"No routes found for {self.src_device}")
+
+    @staticmethod
+    def _is_svi(ifnames: pd.Series) -> pd.Series:
+        """Mask of the interface names that look like SVIs"""
+        return (ifnames.str.startswith('Vlan') |
+                ifnames.str.startswith('vlan') |
+                ifnames.str.startswith('irb.'))
+
+    def _host_if_startswith(self, hostname: str, col: str,
+                            addr: str) -> pd.DataFrame:
+        """Interfaces of hostname whose address list col starts with addr"""
+        return self._if_df[(self._if_df.hostname == hostname) &
+                           self._if_df[col].str.startswith(addr, na=False)]
 
     def _get_vrf(self, hostname: str, ifname: str, addr: str) -> str:
         """Determine the VRF given either the ifname or ipaddr"""
@@ -274,23 +284,19 @@ class PathObj(SqPandasEngine):
             # TODO: Add support for IPv6 here
             addr = addr + '/'
             if ipvers == 6:
-                iifdf = self._if_df.query(
-                    f'hostname=="{hostname}" and '
-                    f'ip6AddressList.str.startswith("{addr}")')
+                iifdf = self._host_if_startswith(
+                    hostname, 'ip6AddressList', addr)
             else:
-                iifdf = self._if_df.query(
-                    f'hostname=="{hostname}" and '
-                    f'ipAddressList.str.startswith("{addr}")')
+                iifdf = self._host_if_startswith(
+                    hostname, 'ipAddressList', addr)
         if not iifdf.empty and iifdf.iloc[0].master == "bridge":
             # OK, find the SVI associated with this interface
             if addr and ipvers == 6:
-                iifdf = self._if_df.query(
-                    f'hostname=="{hostname}" and '
-                    f'ip6AddressList.str.startswith("{addr}")')
+                iifdf = self._host_if_startswith(
+                    hostname, 'ip6AddressList', addr)
             elif addr and ipvers == 4:
-                iifdf = self._if_df.query(
-                    f'hostname=="{hostname}" and '
-                    f'ipAddressList.str.startswith("{addr}")')
+                iifdf = self._host_if_startswith(
+                    hostname, 'ipAddressList', addr)
             else:
                 # No address, but a bridge interface as the master
                 if (iifdf.iloc[0]['vlan'] and
@@ -298,9 +304,10 @@ class PathObj(SqPandasEngine):
                     # Check if there's an SVI, assuming format is vlan*
                     # TODO: Handle trunk
                     vlan = iifdf.iloc[0]['vlan']
-                    vdf = self._if_df.query(f'hostname=="{hostname}" and '
-                                            f'(ifname=="vlan{vlan}" or '
-                                            f'ifname=="Vlan{vlan}")')
+                    vdf = self._if_df[
+                        (self._if_df.hostname == hostname) &
+                        self._if_df.ifname.isin([f'vlan{vlan}',
+                                                 f'Vlan{vlan}'])]
                     if not vdf.empty:
                         vrf = vdf.iloc[0].master.strip()
 
@@ -327,8 +334,8 @@ class PathObj(SqPandasEngine):
         if not ip or self._arpnd_df.empty:
             return fhr_df
 
-        rslt_df = self._arpnd_df.query(
-            f'ipAddress=="{ip}" and not remote')
+        rslt_df = self._arpnd_df[(self._arpnd_df.ipAddress == ip) &
+                                 ~self._arpnd_df.remote.astype(bool)]
 
         if rslt_df.empty:
             return fhr_df
@@ -343,19 +350,18 @@ class PathObj(SqPandasEngine):
         if not macdf.empty:
             ign_ifs = ["bridge", "Vxlan1"]
             if device:
-                macdf = macdf.query(
-                    f'vlan != 0 and not oif.isin({ign_ifs}) and '
-                    f' hostname != "{self._mlag_peers[device]}"')
+                macdf = macdf[(macdf.vlan != 0) &
+                              ~macdf.oif.isin(ign_ifs) &
+                              (macdf.hostname != self._mlag_peers[device])]
             else:
-                macdf = macdf.query(f'vlan != 0 and not oif.isin({ign_ifs})')
+                macdf = macdf[(macdf.vlan != 0) & ~macdf.oif.isin(ign_ifs)]
 
         for row in rslt_df.itertuples():
-            mac_entry = macdf.query(f'hostname == "{row.hostname}"')
+            mac_entry = _match(macdf, hostname=row.hostname)
             if not mac_entry.empty:
                 # for row in macdf.iterrows():
-                idf = self._if_df.query(
-                    f'hostname=="{row.hostname}" and '
-                    f'ifname=="{mac_entry.oif.iloc[0]}"').copy()
+                idf = _match(self._if_df, hostname=row.hostname,
+                             ifname=mac_entry.oif.iloc[0]).copy()
 
                 # We need to replace the VLAN in the if_df with what
                 # is obtained from the MAC because of trunk ports.
@@ -369,9 +375,8 @@ class PathObj(SqPandasEngine):
                     # Assuming the VRF is identical across multiple entries
                     idf.at[idfidx, 'master'] = rslt_df.iloc[0].vrf
             else:
-                idf = self._if_df.query(f'hostname=="{row.hostname}" and '
-                                        f'ifname=="{row.oif}" and '
-                                        f'type=="vlan"').copy()
+                idf = _match(self._if_df, hostname=row.hostname,
+                             ifname=row.oif, type='vlan').copy()
                 if idf.empty:
                     continue
             idf['master'] = row.vrf
@@ -406,8 +411,7 @@ class PathObj(SqPandasEngine):
         # the end of knowledge
         if rslt.empty:
             # Check if we have an EVPN entry as a route (symmetric routing)
-            rslt = self._rdf.query(
-                f'hostname == "{device}" and vrf == "{vrf}"')
+            rslt = _match(self._rdf, hostname=device, vrf=vrf)
             if not rslt.empty:
                 # Check that we have a host route at this point
                 ipvers = 6 if ':' in dest else 4
@@ -476,8 +480,7 @@ class PathObj(SqPandasEngine):
                     .lpm(namespace=[self.namespace],
                          address=[vtep], vrf=[vrf])
             vtep_df = self._underlay_dfs[vtep]
-            rslt = vtep_df.query(
-                f'hostname == "{hostname}" and vrf == "{vrf}"')
+            rslt = _match(vtep_df, hostname=hostname, vrf=vrf)
             if not rslt.empty:
                 if is_overlay:
                     intres = zip(rslt.nexthopIps.iloc[0].tolist(),
@@ -567,7 +570,7 @@ class PathObj(SqPandasEngine):
             else:
                 return self._get_l2_nexthop(device, vrf, dest, macaddr, 'l2')
 
-        rslt = self._rdf.query(f'hostname == "{device}" and vrf == "{vrf}"')
+        rslt = _match(self._rdf, hostname=device, vrf=vrf)
         # The following condition is checking that we have a pure L3 nexthop or
         # the start of an underlay route. if its a pure L3 route, the nexthopIp
         # is not empty OR the protocol is not hmm--NXOS' host mobility
@@ -656,9 +659,8 @@ class PathObj(SqPandasEngine):
                 # Replace Cumulus' VRR entry with actual SVI
                 iface = iface.split('-v0')[0]
             # This first pass is to handle Cumulus symmetric EVPN routes
-            arpdf = self._arpnd_df.query(f'hostname=="{device}" and '
-                                         f'ipAddress=="{addr}" and '
-                                         f'oif=="{iface}"')
+            arpdf = _match(self._arpnd_df, hostname=device,
+                           ipAddress=addr, oif=iface)
             if not arpdf.empty and arpdf.remote.all():
                 macdf = self._macsobj.get(namespace=[self.namespace],
                                           hostname=[device],
@@ -688,41 +690,44 @@ class PathObj(SqPandasEngine):
                     addr = dest + '/'
                 else:
                     addr = nhip + '/'
-                df = self._if_df.query(
-                    f'macaddr=="{macaddr}" '
-                    f'and type != "bond_slave" '
-                    f'and state != "down" '
-                    f'and ipAddressList.str.startswith("{addr}")')
+                df = self._if_df[
+                    (self._if_df.macaddr == macaddr) &
+                    (self._if_df.type != "bond_slave") &
+                    (self._if_df.state != "down") &
+                    self._if_df.ipAddressList.str.startswith(addr, na=False)]
                 if df.empty:
-                    df = self._if_df.query(
-                        f'ipAddressList.str.startswith("{addr}") and '
-                        f'type !="bond_slave"')
+                    df = self._if_df[
+                        self._if_df.ipAddressList.str.startswith(
+                            addr, na=False) &
+                        (self._if_df.type != "bond_slave")]
                     if df.empty:
                         continue
             else:
                 if not nhip:
                     nhip = dest
-                arpdf = self._arpnd_df.query(f'hostname=="{device}" and '
-                                             f'ipAddress=="{nhip}" and '
-                                             f'oif=="{iface}"')
+                arpdf = _match(self._arpnd_df, hostname=device,
+                               ipAddress=nhip, oif=iface)
                 if not arpdf.empty:
                     addr = nhip + '/'
-                    df = self._if_df.query(
-                        f'macaddr=="{arpdf.iloc[0].macaddr}" '
-                        f'and type != "bond_slave" '
-                        f'and state != "down" '
-                        f'and ipAddressList.str.startswith("{addr}")')
+                    df = self._if_df[
+                        (self._if_df.macaddr == arpdf.iloc[0].macaddr) &
+                        (self._if_df.type != "bond_slave") &
+                        (self._if_df.state != "down") &
+                        self._if_df.ipAddressList.str.startswith(
+                            addr, na=False)]
                     if df.empty:
                         # In case of L2 interfaces as the nexthop, there'll be
                         # no IP address on the interface with matching NHIP.
-                        df = self._if_df.query(
-                            f'macaddr=="{arpdf.iloc[0].macaddr}" '
-                            f'and type != "bond_slave"')
+                        df = self._if_df[
+                            (self._if_df.macaddr == arpdf.iloc[0].macaddr) &
+                            (self._if_df.type != "bond_slave")]
                 elif protocol == 'direct':
                     continue
-                nhip_df = self._if_df.query(
-                    f'ipAddressList.str.startswith("{nhip}/") and '
-                    f'type != "bond_slave" and hostname != "{device}"')
+                nhip_df = self._if_df[
+                    self._if_df.ipAddressList.str.startswith(
+                        f'{nhip}/', na=False) &
+                    (self._if_df.type != "bond_slave") &
+                    (self._if_df.hostname != device)]
                 if df.empty and not nhip_df.empty:
                     df = nhip_df
                 elif on_src_node and not df.empty and not nhip_df.empty:
@@ -754,7 +759,7 @@ class PathObj(SqPandasEngine):
                     if check_fhr != self.dest and device not in fhr_hosts:
                         # Avoid looping everytime we hit the dest device
                         # We only need to do it once
-                        df = df.query(f'hostname.isin({list(fhr_hosts)})')
+                        df = df[df.hostname.isin(list(fhr_hosts))]
                         if df.empty:
                             # The L3 nexthop is not the next L2 hop
                             df = fhr_df
@@ -780,17 +785,16 @@ class PathObj(SqPandasEngine):
             # matching the IP/MAC of this device's OIF with the ARP/ND table
             # on the nexthop device
             if (df.hostname.nunique() == 1) and (df.ifname.nunique() > 1):
-                oif_df = self._if_df.query(f'hostname=="{device}" and '
-                                           f' ifname=="{iface}"')
+                oif_df = _match(self._if_df, hostname=device, ifname=iface)
                 if not oif_df.empty and oif_df.ipAddressList.iloc[0]:
                     revip = oif_df.ipAddressList.iloc[0].split('/')[0]
                     revvrf = "default" if overlay else vrf
-                    revarp_df = self._arpnd_df.query(
-                        f'hostname=="{df.hostname.unique()[0]}" and '
-                        f'ipAddress=="{revip}" and vrf=="{revvrf}" and '
-                        'state!="failed"')
+                    revarp_df = _match(
+                        self._arpnd_df, hostname=df.hostname.unique()[0],
+                        ipAddress=revip, vrf=revvrf)
+                    revarp_df = revarp_df[revarp_df.state != "failed"]
                     if not revarp_df.empty:
-                        df = df.query(f'ifname == "{revarp_df.oif.iloc[0]}"')
+                        df = _match(df, ifname=revarp_df.oif.iloc[0])
             df.apply(lambda x, nexthops:   # type: ignore
                      nexthops.append((iface, x['hostname'],
                                       x['ifname'],  overlay,
@@ -926,13 +930,12 @@ class PathObj(SqPandasEngine):
                 if destdevkey in dest_device_iifs:
                     if revdf_check:
                         vrfchk = dest_device_iifs[destdevkey]["vrf"]
-                        rev_df = self._rpf_df.query(
-                            f'hostname == "{device}" and vrf == "{vrfchk}"')
+                        rev_df = _match(self._rpf_df, hostname=device,
+                                        vrf=vrfchk)
                         if rev_df.empty and is_l2:
                             # for the case if this node is the ingress VTEP
-                            rev_df = self._arpnd_df.query(
-                                f'hostname == "{device}" and '
-                                f'ipAddress == "{dest}"')
+                            rev_df = _match(self._arpnd_df, hostname=device,
+                                            ipAddress=dest)
                             if rev_df.empty:
                                 dest_device_iifs[destdevkey]['hopError'] \
                                     .append('no reverse path, possible flood')
@@ -1009,14 +1012,14 @@ class PathObj(SqPandasEngine):
                     else:
                         ndst = devices_iifs[devkey].get('nhip', None)
                     # Check if this is the end of the L2 path or overlay
-                    nhdf = self._if_df.query(f'hostname=="{device}"')
+                    nhdf = _match(self._if_df, hostname=device)
                     if not nhdf.empty:
                         if srcvers == 4:
-                            nhdf = nhdf.query(
-                                f'ipAddressList.str.startswith("{ndst}/")')
+                            nhdf = nhdf[nhdf.ipAddressList.str.startswith(
+                                f'{ndst}/', na=False)]
                         else:
-                            nhdf = nhdf.query(
-                                f'ip6AddressList.str.startswith("{ndst}/")')
+                            nhdf = nhdf[nhdf.ip6AddressList.str.startswith(
+                                f'{ndst}/', na=False)]
                     if not nhdf.empty:
                         ifmac = nhdf.macaddr.unique().tolist()
                         if (not macaddr) or (macaddr in ifmac):
@@ -1083,8 +1086,7 @@ class PathObj(SqPandasEngine):
                 devices_iifs[devkey]['vrf'] = ivrf
                 rt_ts = None
                 if not (is_l2 or ioverlay):
-                    rslt = self._rdf.query('hostname == "{}" and vrf == "{}"'
-                                           .format(device, ivrf))
+                    rslt = _match(self._rdf, hostname=device, vrf=ivrf)
                     if not rslt.empty:
                         devices_iifs[devkey]['timestamp'] = \
                             rslt.timestamp.iloc[0]
@@ -1092,8 +1094,8 @@ class PathObj(SqPandasEngine):
                             rslt.protocol.iloc[0]
                         devices_iifs[devkey]['lookup'] = rslt.prefix.iloc[0]
 
-                        rev_df = self._rpf_df.query(
-                            f'hostname == "{device}" and vrf == "{ivrf}"')
+                        rev_df = _match(self._rpf_df, hostname=device,
+                                        vrf=ivrf)
                         if rev_df.empty and not on_src_node:
                             devices_iifs[devkey]['hopError'] \
                                 .append('no reverse path')

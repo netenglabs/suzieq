@@ -73,13 +73,3 @@ tests:
   data-directory: tests/data/parquet/
   marks: interface unique eos
   output: '[{"reason": "", "numRows": 186}]'
-- command: interface unique --count=True --format=json --query-str='macaddr == ""'
-    --columns=macaddr --namespace=eos
-  data-directory: tests/data/parquet/
-  marks: interface unique eos
-  output: '[]'
-- command: interface unique --count=True --format=json --query-str='macaddr == "None"'
-    --columns=macaddr --namespace=eos
-  data-directory: tests/data/parquet/
-  marks: interface unique eos
-  output: '[]'

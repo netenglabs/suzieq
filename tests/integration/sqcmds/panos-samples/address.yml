@@ -1139,9 +1139,3 @@ tests:
   marks: address unique panos filter
   output: '[{"vrf": "default"}, {"vrf": "evpn-vrf"}, {"vrf": "internet-vrf"}, {"vrf":
     "mgmt"}]'
-- command: address unique --columns="vrf" --query-str='hostname == "leaf01" ' --format=json
-    --namespace=panos
-  data-directory: tests/data/parquet/
-  error:
-    error: '[{"error": "ERROR: UserQueryError: name ''hostname'' is not defined"}]'
-  marks: address unique panos filter

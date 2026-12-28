@@ -6,7 +6,7 @@ Augmented columns MUST be:
 
 * Visible as a valid field when the user looks at a table’s schema
 * Selectable as a column in show and unique
-* Filterable (via a pandas query string for example)
+* Filterable (via the table's filter options for example)
 * Definable as a default display field.
 
 Augmented columns MUST NOT be:

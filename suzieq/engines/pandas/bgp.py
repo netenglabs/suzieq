@@ -208,9 +208,9 @@ class BgpObj(SqPandasEngine):
         def _check_if_state(row, if_df):
 
             if not if_df.empty:
-                thisif = if_df.query(f'namespace=="{row.namespace}" and '
-                                     f'hostname=="{row.hostname}" and '
-                                     f'ifname=="{row.ifname}"')
+                thisif = if_df[(if_df.namespace == row.namespace) &
+                               (if_df.hostname == row.hostname) &
+                               (if_df.ifname == row.ifname)]
                 if not thisif.empty:
                     if thisif.adminState.unique()[0] != 'up':
                         return ['interface admin down']

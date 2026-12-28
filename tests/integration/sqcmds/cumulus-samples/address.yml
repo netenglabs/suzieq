@@ -1947,9 +1947,3 @@ tests:
   marks: address unique cumulus filter
   output: '[{"vrf": "default"}, {"vrf": "evpn-vrf"}, {"vrf": "internet-vrf"}, {"vrf":
     "mgmt"}]'
-- command: address unique --columns="vrf" --namespace="ospf-ibgp" --query-str='hostname
-    == "leaf01" ' --format=json
-  data-directory: tests/data/parquet
-  error:
-    error: '[{"error": "ERROR: UserQueryError: name ''hostname'' is not defined"}]'
-  marks: address unique cumulus filter

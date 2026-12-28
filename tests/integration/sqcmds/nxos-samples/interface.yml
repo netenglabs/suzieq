@@ -2657,11 +2657,6 @@ tests:
       "dcedge01", "peerIfname": "xe-0/0/1", "result": "fail", "assertReason": ["Speed
       mismatch"], "timestamp": 1619275260177}]'
   marks: interface assert nxos
-- command: interface show --query-str='adminState == "down" and state == "up" ' --format=json
-    --namespace=nxos
-  data-directory: tests/data/parquet/
-  marks: interface show nxos
-  output: '[]'
 - command: interface unique --columns=hostname --vlan=10 --namespace=nxos --format=json
   data-directory: tests/data/parquet/
   marks: interface unique nxos

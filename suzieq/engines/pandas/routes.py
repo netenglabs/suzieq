@@ -1,3 +1,5 @@
+import operator
+import re
 from typing import List
 from ipaddress import ip_address, ip_network
 from collections import defaultdict
@@ -89,14 +91,18 @@ class RoutesObj(SqPandasEngine):
                 df['prefixlen'] = df['prefixlen'].str[1].astype('int')
 
             if prefixlen:
-                if any(map(prefixlen.startswith, ['<', '>'])):
-                    query_str = f'prefixlen {prefixlen}'
-                elif prefixlen.startswith('!'):
-                    query_str = f'prefixlen != {prefixlen[1:]}'
-                else:
-                    query_str = f'prefixlen == {prefixlen}'
+                # Parsed and applied as a mask, never as a query string
+                match = re.fullmatch(r'([<>]=?|!)?\s*(\d+)',
+                                     str(prefixlen).strip())
+                if not match:
+                    raise ValueError(f'invalid prefixlen: {prefixlen!r}')
+                plen_ops = {None: operator.eq, '!': operator.ne,
+                            '<': operator.lt, '<=': operator.le,
+                            '>': operator.gt, '>=': operator.ge}
+                plen_op = plen_ops[match.group(1)]
                 # drop in reset_index to not add an additional index col
-                df = df.query(query_str).reset_index(drop=True)
+                df = df[plen_op(df['prefixlen'], int(match.group(2)))] \
+                    .reset_index(drop=True)
         if 'protocol' in df:
             df['protocol'] = df.protocol.replace('direct', 'connected')
         if 'action' in df:

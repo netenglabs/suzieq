@@ -1,3 +1,6 @@
+import operator
+import re
+
 from suzieq.engines.pandas.engineobj import SqPandasEngine
 
 
@@ -74,13 +77,20 @@ class MacsObj(SqPandasEngine):
                     .reset_index(drop=True)
 
             if moveCount:
-                try:
-                    moveCount = int(moveCount)
-                    df = df.query(
-                        f'moveCount == {moveCount}').reset_index(drop=True)
-                except ValueError:
-                    df = df.query(
-                        f'moveCount {moveCount}').reset_index(drop=True)
+                # Parsed and applied as a mask, never as a query string:
+                # moveCount comes straight from the user
+                match = re.fullmatch(r'([<>]=?|!=?|==?)?\s*(\d+)',
+                                     str(moveCount).strip())
+                if not match:
+                    raise ValueError(f'invalid moveCount: {moveCount!r}')
+                mv_ops = {None: operator.eq, '=': operator.eq,
+                          '==': operator.eq, '!': operator.ne,
+                          '!=': operator.ne, '<': operator.lt,
+                          '<=': operator.le, '>': operator.gt,
+                          '>=': operator.ge}
+                mv_op = mv_ops[match.group(1)]
+                df = df[mv_op(df['moveCount'], int(match.group(2)))] \
+                    .reset_index(drop=True)
         elif df.empty and compute_moves:
             df['moveCount'] = []
 
