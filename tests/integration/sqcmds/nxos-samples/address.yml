@@ -363,12 +363,6 @@ tests:
   marks: address unique nxos filter
   output: '[{"vrf": "default"}, {"vrf": "evpn-vrf"}, {"vrf": "internet-vrf"}, {"vrf":
     "management"}]'
-- command: address unique --columns="vrf" --query-str='hostname.isin(["exit01", "exit02"])
-    ' --format=json --namespace=nxos
-  data-directory: tests/data/parquet
-  error:
-    error: '[{"error": "ERROR: UserQueryError: name ''hostname'' is not defined"}]'
-  marks: address unique nxos filter
 - command: address show --address=10.0.0.11 --format=json --namespace=nxos
   data-directory: tests/data/parquet/
   marks: address show filter nxos

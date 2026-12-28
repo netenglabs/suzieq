@@ -54,7 +54,7 @@ The common filters are the following:
 - `hostname`: filter a subset of hostnames. Multiple hostnames can be specified separating them with a blank.
   It's also possible to filter using a regex adding a `~` at the beginning of the filter (f.e. `bgp show hostname='~spine.*'`)
 - `namespace`: filter a subset of the namespaces. As hostname, it's possible to specify multiple space separated namespaces and `~` for regex.
-- `query_str`: use a pandas query to create a complex query on data. Check [Pandas Query Examples](../pandas-query-examples.md) section for more details about pandas queries.
+- `query_str`: deprecated. It is rejected with an error because a pandas query string is evaluated as code, which is unsafe. Use the table's own filters instead. It will be removed in a future release.
 - `start_time`: similarly to `end_time`, also this command is used to get the status of the network starting from `start_time` timestamp.
 - `view`: this filter is used to decide whether showing the state of the network (`view=latest`(default)) or the changes happened (`view=all`)
 

@@ -45,7 +45,7 @@ The common verb parameters are:
 
 Besides these, the get and unique methods take an additional parameter:
 
-* query_str: Which is the Pandas query string to filter out the data returned
+* query_str: Deprecated. It is rejected with a `UserQueryError`, because a pandas query string is evaluated as code. Use the table's own filter keywords instead. It will be removed in a future release.
 
 Besides these, every table takes an additional set of keywords specific to the table. For example, you can use ifname keyword to the interfaces table or LLDP table to request the operation only on the list of interfaces specified; you can use protocol as a keyword to the routing table to select only those routing table entries populated by the specified protocol, and so on.
 * 

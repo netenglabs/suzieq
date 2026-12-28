@@ -1,6 +1,7 @@
 import re
 import pandas as pd
 
+from suzieq.shared.utils import TrustedQuery
 from suzieq.sqobjects.basicobj import SqObject
 
 
@@ -9,10 +10,10 @@ class RoutesObj(SqObject):
 
     def __init__(self, **kwargs):
         super().__init__(table='routes', **kwargs)
-        self._addnl_filter = 'metric != 4278198272'
+        self._addnl_filter = TrustedQuery('metric != 4278198272')
         self._valid_get_args = ['namespace', 'hostname', 'columns', 'prefix',
                                 'vrf', 'protocol', 'prefixlen', 'ipvers',
-                                'add_filter', 'address', 'query_str']
+                                'address', 'query_str']
         self._unique_def_column = ['prefix']
         self._valid_summarize_args += ['vrf']
 
@@ -37,6 +38,7 @@ class RoutesObj(SqObject):
 
     def lpm(self, **kwargs) -> pd.DataFrame:
         '''Get the lpm for the given address'''
+        self._reject_unsafe_args(**kwargs)
         kwargs.pop('ignore_warning', None)
         columns = kwargs.pop('columns', self.columns)
         if not kwargs.get("address", None):

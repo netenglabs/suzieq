@@ -192,13 +192,11 @@ class XplorePage(SqGuiPage):
         else:
             state.assert_clicked = False
 
-        state.query = st.sidebar.text_input(
-            'Filter results with pandas query', value=state.query,
-            key='xplore_query', on_change=self._sync_state)
-
-        st.sidebar.markdown(
-            "[query syntax help]"
-            "(https://suzieq.readthedocs.io/en/latest/pandas-query-examples/)")
+        # SECURITY (GHSA-jg82-c63p-pc59): free-form pandas query strings
+        # are permanently disabled, they allowed code execution.
+        state.query = ''
+        st.sidebar.caption('Filtering results with a pandas query is '
+                           'disabled (deprecated for security reasons).')
 
         if state.get_clicked:
             state.get_clicked = False
@@ -297,8 +295,6 @@ class XplorePage(SqGuiPage):
             state.view = wsstate.xplore_view
         if change_view:
             state.view = 'latest'
-        if wsstate.xplore_query != state.query:
-            state.query = wsstate.xplore_query
         assert_clicked = wsstate.get('xplore_assert', '')
         if assert_clicked and (assert_clicked != state.assert_clicked):
             state.assert_clicked = wsstate.xplore_assert

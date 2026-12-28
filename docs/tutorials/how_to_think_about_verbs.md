@@ -116,7 +116,7 @@ Arguments:
  - hostname: Hostname(s), space separated
  - namespace: Namespace(s), space separated
  - peer: IP address(es), in quotes, or the interface name(s), space separated
- - query_str: Trailing blank terminated pandas query format to further filter the output
+ - query_str: Deprecated, rejected with an error. Use the table's own filters
  - start_time: Start of time window, try natural language spec
  - state: State of VLAN to query
  - view: View all records or just the latest
@@ -705,8 +705,8 @@ The CLI in general catches exceptions and displays them in a nice format. For ex
 
 ```bash
 suzieq> bgp show query-str='foobar=="user"'
-                                                 error
-0  ERROR: UserQueryError: name 'foobar' is not defined
+                                                              error
+0  ERROR: UserQueryError: query_str is permanently disabled for security reasons
 suzieq>
 
 When reporting such errors, its useful for the developer to know where the error occurred. Use the CLI option `set debug=True` to display the traceback which you can then use to report the issue.

@@ -58,8 +58,8 @@ def colorize(x, color):
 )
 @argument(
     "query_str",
-    description="Trailing blank terminated pandas query format to "
-    "further filter the output"
+    description="Deprecated, rejected with an error. "
+    "Use the table's own filters"
 )
 class SqCommand(SqPlugin):
     """Base Command Class for SuzieQ commands"""

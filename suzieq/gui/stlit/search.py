@@ -109,6 +109,15 @@ When specifying a table, you can specify multiple addresses to look for by
 
     def _render(self, layout) -> None:
 
+        # SECURITY (GHSA-jg82-c63p-pc59): the search page builds pandas
+        # query strings from user input and evaluates them. It is disabled.
+        # Before re-enabling it, every query_str/df.query() below must be
+        # replaced with boolean masks, query_str is rejected by the engine.
+        # The code below is kept for re-enabling, hence unreachable.
+        # pylint: disable=unreachable
+        st.warning('Search is disabled.')
+        return
+
         state = self._state
         search_text = st.session_state.search or state.search_text
         query_str, uniq_dict, columns = '', {}, []

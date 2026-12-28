@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 
 from suzieq.engines.pandas.engineobj import SqPandasEngine
-from suzieq.shared.utils import build_query_str, humanize_timestamp
+from suzieq.shared.utils import (TrustedQuery, build_query_str,
+                                 humanize_timestamp)
 from suzieq.shared.schema import SchemaForTable
 
 
@@ -310,7 +311,8 @@ class OspfObj(SqPandasEngine):
             hostname=kwargs.get('hostname', []),
             columns=['namespace', 'hostname', 'ifname', 'mtu',
                      'ipAddressList'],
-            query_str='ipAddressList.str.len() != 0')
+            query_str=TrustedQuery(
+                'ipAddressList.str.len() != 0'))
 
         if not ifdf.empty:
             ifdf = ifdf.explode('ipAddressList')
@@ -512,7 +514,8 @@ class OspfObj(SqPandasEngine):
                 type='!loopback',
                 columns=['namespace', 'hostname', 'vrf', 'ifname', 'state',
                          'ipAddressList'],
-                query_str='ipAddressList.str.len() != 0')
+                query_str=TrustedQuery(
+                    'ipAddressList.str.len() != 0'))
             if not addr_df.empty:
                 addr_df = addr_df.explode('ipAddressList')
                 addr_df['ipAddressList'] = addr_df.ipAddressList \
@@ -556,6 +559,6 @@ class OspfObj(SqPandasEngine):
             lambda x: 'fail' if x else 'pass')
         # Weed out the loopback, SVI interfaces as they have no LLDP peers
         if result and result != "all":
-            ospf_df = ospf_df.query(f'result == "{result}"')
+            ospf_df = ospf_df[ospf_df.result == result]
 
         return ospf_df[self._assert_result_cols].reset_index(drop=True)

@@ -69,13 +69,3 @@ tests:
   data-directory: tests/data/parquet/
   marks: interface unique junos
   output: '[{"reason": "", "numRows": 342}]'
-- command: interface unique --count=True --format=json --namespace=junos --query-str='macaddr
-    == "" ' --columns=macaddr
-  data-directory: tests/data/parquet/
-  marks: interface unique junos
-  output: '[]'
-- command: interface unique --count=True --format=json --namespace=junos --query-str='macaddr
-    == "None" ' --columns=macaddr
-  data-directory: tests/data/parquet/
-  marks: interface unique junos
-  output: '[]'

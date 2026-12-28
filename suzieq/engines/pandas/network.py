@@ -1,3 +1,4 @@
+import re
 from typing import List
 from ipaddress import ip_address, ip_network
 
@@ -45,9 +46,51 @@ class NetworkObj(SqPandasEngine):
             return df
 
         if not df.empty and query_str:
-            return df.query(query_str)
+            return self._handle_user_query_str(df, query_str)
 
         return df[fields]
+
+    @staticmethod
+    def _validate_address(addr: str) -> str:
+        """Return addr if it is a valid IP or (colon format) MAC address
+
+        The address is used in dataframe lookups, so reject anything else
+        up front.
+
+        Raises:
+            ValueError: if addr is neither an IP nor a MAC address
+        """
+        if not isinstance(addr, str):
+            raise ValueError(f'invalid address: {addr!r}')
+        if re.fullmatch(r'([0-9a-f]{2}:){5}[0-9a-f]{2}', addr):
+            return addr
+        if '%' in addr:
+            # IPv6 scope ids are not supported, and accept any character
+            raise ValueError(f'invalid IP or MAC address: {addr!r}')
+        try:
+            ip_address(addr)
+        except ValueError:
+            raise ValueError(f'invalid IP or MAC address: {addr!r}') from None
+        return addr
+
+    @staticmethod
+    def _parse_vlans(vlan) -> List[int]:
+        """Return the VLAN filter (a value or a list of them) as ints
+
+        The values are used in dataframe lookups, so each one must be an
+        integer, nothing else.
+
+        Raises:
+            ValueError: if any value is not an integer
+        """
+        if isinstance(vlan, list):
+            vlans = vlan
+        else:
+            vlans = [] if vlan in ('', None) else [vlan]
+        try:
+            return [int(v) for v in vlans]
+        except (TypeError, ValueError):
+            raise ValueError(f'invalid vlan: {vlan!r}') from None
 
     def _find_asn(self, asn: List[str], **kwargs) -> pd.DataFrame:
         """Find the hosts with the ASN listed
@@ -94,6 +137,8 @@ class NetworkObj(SqPandasEngine):
         # Convert Cisco-style MAC address to standard MAC addr format,
         # and lowercase all letters of the alphabet
         addr = convert_macaddr_format_to_colon(addr)
+        addr = self._validate_address(addr)
+        vlans = self._parse_vlans(vlan)
 
         addr_df = self._find_addr_arp(addr, **kwargs)
         if addr_df.empty:
@@ -110,27 +155,25 @@ class NetworkObj(SqPandasEngine):
             df = df.explode('ipAddress')
             df['ipAddress'] = df.ipAddress.str.split('/').str[0]
             if any(x in addr for x in ['::', '.']):
-                df = df.query(f'ipAddress == "{addr}"').reset_index(drop=True)
+                df = df[df.ipAddress == addr].reset_index(drop=True)
             else:
                 # If we're querying by MAC Addr and an interface has no IP,
                 # without fillna, the entries are dropped due to dropna below
                 # Arista's interfaces return a 0.0.0.0 if the primary address
                 # isn't set. Weed out these entries
 
-                df = df.query(f'macaddr == "{addr}"') \
-                       .fillna('') \
-                       .query('ipAddress != "0.0.0.0"') \
-                       .reset_index(drop=True)
+                df = df[df.macaddr == addr].fillna('')
+                df = df[df.ipAddress != "0.0.0.0"].reset_index(drop=True)
 
             df['type'] = 'interface'
             df['l2miss'] = False
             addr_df = df
 
         addr_df = self._find_first_hop_attach(addr_df)
-        if vlan and not addr_df.empty:
-            addr_df = addr_df.query(f'vlan == {vlan}')
+        if vlans and not addr_df.empty:
+            addr_df = addr_df[addr_df.vlan.isin(vlans)]
         if vrf and not addr_df.empty:
-            addr_df = addr_df.query(f'vrf == "{vrf}"')
+            addr_df = addr_df[addr_df.vrf == vrf]
 
         if addr_df.empty:
             return addr_df
@@ -266,9 +309,9 @@ class NetworkObj(SqPandasEngine):
             if active and not arp_row.remote:
                 active_local_hosts.add(arp_row.hostname)
 
-            row_ifdf = ifdf.query(f'namespace=="{arp_row.namespace}" and '
-                                  f'hostname=="{arp_row.hostname}" and '
-                                  f'ifname=="{arp_row.oif}"')
+            row_ifdf = ifdf[(ifdf.namespace == arp_row.namespace) &
+                            (ifdf.hostname == arp_row.hostname) &
+                            (ifdf.ifname == arp_row.oif)]
             # We need to select the entries that are closest to this
             # arpdf entry's timestamp
             if (not row_ifdf.empty and
@@ -337,11 +380,11 @@ class NetworkObj(SqPandasEngine):
                     active_local_hosts.remove(arp_row.hostname)
                     continue
 
-                row_macdf = macdf.query(
-                    f'namespace=="{arp_row.namespace}" and '
-                    f'hostname=="{arp_row.hostname}" and '
-                    f'macaddr=="{arp_row.macaddr}" and '
-                    f'vlan=={ifdf.vlan.unique().tolist()}')
+                row_macdf = macdf[
+                    (macdf.namespace == arp_row.namespace) &
+                    (macdf.hostname == arp_row.hostname) &
+                    (macdf.macaddr == arp_row.macaddr) &
+                    macdf.vlan.isin(ifdf.vlan.unique().tolist())]
                 # We need to select the entries that are closest to this
                 # arpdf entry's timestamp. We can get duplicate entries
                 # due to the various possibilities of mac table updates
@@ -403,8 +446,9 @@ class NetworkObj(SqPandasEngine):
                             'vlan': ele_vlan,
                             'macaddr': arp_row.macaddr,
                             'ifname':
-                            ' '.join(row_ifdf.query(f'vlan == {ele_vlan}')
-                                     .ifname.unique().tolist()),
+                            ' '.join(
+                                row_ifdf[row_ifdf.vlan == ele_vlan]
+                                .ifname.unique().tolist()),
                             'type': 'bridged',
                             'l2miss': True,
                             'timestamp': arp_row.timestamp
@@ -579,9 +623,9 @@ class NetworkObj(SqPandasEngine):
                           hostname=[addr_df.hostname[0]],
                           vrf=vrf, ifname=ifnames)
 
-        df = df.explode('ipAddressList').explode('ip6AddressList') \
-            .query(f'ipAddressList.str.startswith("{addr}/") or '
-                   f'ip6AddressList.str.startswith("{addr}/")') \
+        df = df.explode('ipAddressList').explode('ip6AddressList')
+        df = df[df.ipAddressList.str.startswith(f'{addr}/', na=False) |
+                df.ip6AddressList.str.startswith(f'{addr}/', na=False)] \
             .fillna('') \
             .reset_index(drop=True)
 

@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 from pandas.core.groupby import DataFrameGroupBy
 
-from suzieq.shared.utils import build_query_str, humanize_timestamp
+from suzieq.shared.utils import (TrustedQuery, build_query_str,
+                                 humanize_timestamp)
 from suzieq.shared.schema import Schema, SchemaForTable
 from suzieq.engines.base_engine import SqEngineObj
 from suzieq.sqobjects import get_sqobject
@@ -73,25 +74,43 @@ class SqPandasEngine(SqEngineObj):
 
     def _handle_user_query_str(self, df: pd.DataFrame,
                                query_str: str) -> pd.DataFrame:
-        """Handle user query, trapping errors and returning exception
+        """Reject user-supplied pandas query strings.
+
+        SECURITY (GHSA-jg82-c63p-pc59): DataFrame.query() evaluates its
+        argument as a Python expression (e.g. '@pd.io.common.os.system(..)'),
+        so passing a user-controlled string to it allows arbitrary code
+        execution. User-supplied query_str is therefore permanently
+        disabled: a plain str raises UserQueryError.
+
+        query_str is deprecated. This whole scaffolding (the query_str
+        parameter in the CLI, REST API and sqobjects, this function and
+        TrustedQuery) will be removed in a future release. Until then, the
+        only query strings that are evaluated are those written by Suzieq
+        itself and marked with TrustedQuery.
 
         Args:
-            df (pd.DataFrame): The dataframe to run the query on
-            query_str (str): pandas query string
+            df (pd.DataFrame): The dataframe the query would run on
+            query_str (str): query string; evaluated only if it is a
+                TrustedQuery
 
         Raises:
-            UserQueryError: Exception if pandas query aborts with errmsg
+            UserQueryError: if a non-empty, non-trusted query_str is given
 
         Returns:
-            pd.DataFrame: dataframe post query
+            pd.DataFrame: the dataframe, filtered if query_str is trusted
         """
-        if query_str:
-            try:
-                df = df.query(query_str)
-            except Exception as ex:
-                raise UserQueryError(ex) from Exception
+        if not query_str:
+            return df
 
-        return df
+        if isinstance(query_str, TrustedQuery):
+            # Written by Suzieq, not by a user
+            try:
+                return df.query(query_str)
+            except Exception as ex:
+                raise UserQueryError(ex) from ex
+
+        raise UserQueryError(
+            'query_str is permanently disabled for security reasons')
 
     def _is_any_in_list(self, column: pd.Series, values: List) -> pd.Series:
         """Given a column of arrays, check if any of the values is present in
@@ -126,6 +145,29 @@ class SqPandasEngine(SqEngineObj):
             return addr.apply(lambda a: (
                 False if not a else ip_address(a.split("/")[0]) in network)
             )
+
+    def _in_any_subnet(self, addr: pd.Series, nets: List[str]) -> pd.Series:
+        """Boolean mask of the addresses that belong to any of the subnets
+
+        This is built from masks, not from a query string, so that
+        user-supplied prefixes never get evaluated as code. An invalid
+        prefix raises ValueError.
+
+        Args:
+            addr (pd.Series): the pandas series of ip addresses to check
+            nets (List[str]): the IP networks to check the addresses against
+
+        Returns:
+            pd.Series: A collection of bool reporting the result
+        """
+        mask = pd.Series(False, index=addr.index)
+        if addr.empty:
+            for net in nets:
+                ip_network(net)
+            return mask
+        for net in nets:
+            mask |= self._is_in_subnet(addr, net).astype(bool)
+        return mask
 
     def _in_subnet_series(self, addr: str, net: pd.Series) -> pd.Series:
         """Check if an addr is in any of series' subnets

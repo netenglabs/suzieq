@@ -34,6 +34,9 @@ pytest
 
 Implement your change and run tests again.
 
+Create your branch from `develop` and target `develop` in your pull request. Sign off every commit
+with `git commit --signoff`.
+
 [make a pull request](https://help.github.com/articles/creating-a-pull-request)
 
 ## Filing Bugs
