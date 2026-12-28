@@ -1,3 +1,4 @@
+import ast
 import errno
 import fcntl
 import getpass
@@ -14,7 +15,7 @@ from itertools import groupby
 from logging.handlers import RotatingFileHandler
 from os import getenv
 from time import time
-from typing import Any, Dict, List, Literal, Optional, Union, Tuple
+from typing import Any, Dict, List, Literal, Optional, Set, Union, Tuple
 
 import pandas as pd
 import psutil
@@ -729,13 +730,93 @@ class TrustedQuery(str):
     query strings are rejected (GHSA-jg82-c63p-pc59). Internal code that needs
     to pass a constant filter through the query_str plumbing wraps it in this
     type. REST/CLI/GUI input is always a plain str and can never be one. Only
-    ever wrap string literals, never anything derived from input.
+    ever wrap string literals, or the output of build_query_str(), which
+    checks the structure of what it builds (see _validate_query_str). Never
+    wrap anything else derived from input.
     """
 
 
+_QUERY_CMP_OPS = (ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE)
+
+
+def _validate_query_str(query_str: str, names: Set[str]) -> None:
+    """Check that a query built by build_query_str() has only the shapes it
+    is meant to build, so that nothing a user typed can run as code.
+
+    The query is parsed and only these are accepted, joined by and/or:
+        <name> <op> <string or number>     (op is == != < <= > >=)
+        [~]<name>.str.fullmatch(<string>)
+    where <name> is one of the field names being filtered. Anything else
+    (calls, attributes, @, backticks, subscripts, lambdas, other names) is
+    refused, even if pandas would accept it.
+
+    Args:
+        query_str (str): the query to check
+        names (Set[str]): the field names the query may refer to
+
+    Raises:
+        ValueError: if the query is not made only of the allowed shapes
+    """
+    def _bad() -> ValueError:
+        return ValueError(f'unexpected query built from filters: '
+                          f'{query_str!r}')
+
+    def _is_const(node) -> bool:
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            node = node.operand
+            return (isinstance(node, ast.Constant) and
+                    type(node.value) in (int, float))
+        return (isinstance(node, ast.Constant) and
+                type(node.value) in (str, int, float))
+
+    def _is_name(node) -> bool:
+        return isinstance(node, ast.Name) and node.id in names
+
+    def _check(node) -> None:
+        if isinstance(node, ast.BoolOp):
+            if not isinstance(node.op, (ast.And, ast.Or)):
+                raise _bad()
+            for val in node.values:
+                _check(val)
+        elif isinstance(node, ast.Compare):
+            if not (_is_name(node.left) and len(node.ops) == 1 and
+                    isinstance(node.ops[0], _QUERY_CMP_OPS) and
+                    len(node.comparators) == 1 and
+                    _is_const(node.comparators[0])):
+                raise _bad()
+        elif (isinstance(node, ast.UnaryOp) and
+              isinstance(node.op, ast.Invert)):
+            if not isinstance(node.operand, ast.Call):
+                raise _bad()
+            _check(node.operand)
+        elif isinstance(node, ast.Call):
+            func = node.func
+            if not (isinstance(func, ast.Attribute) and
+                    func.attr == 'fullmatch' and
+                    isinstance(func.value, ast.Attribute) and
+                    func.value.attr == 'str' and
+                    _is_name(func.value.value) and
+                    len(node.args) == 1 and not node.keywords and
+                    isinstance(node.args[0], ast.Constant) and
+                    isinstance(node.args[0].value, str)):
+                raise _bad()
+        else:
+            raise _bad()
+
+    try:
+        tree = ast.parse(query_str, mode='eval')
+    except (SyntaxError, ValueError):
+        raise _bad() from None
+    _check(tree.body)
+
+
 def build_query_str(skip_fields: List, schema: SchemaForTable,
-                    ignore_regex=True, **kwargs):
+                    ignore_regex=True, **kwargs) -> TrustedQuery:
     """Build a pandas query starting from the given key/val pairs.
+
+    The query is checked before it's returned (see _validate_query_str), so
+    the result is a TrustedQuery: it can only compare the given fields with
+    constants.
 
     Args:
         skip_fields (List): the fields we don't want to include in the query
@@ -781,7 +862,7 @@ def build_query_str(skip_fields: List, schema: SchemaForTable,
     all_filters = []
 
     if not kwargs:
-        return ''
+        return TrustedQuery('')
 
     for field, filter_vals in kwargs.items():
         match_filters = []
@@ -882,7 +963,12 @@ def build_query_str(skip_fields: List, schema: SchemaForTable,
         if field_filter:
             all_filters.append(f'({field_filter})')
 
-    return ' and '.join(all_filters)
+    query = ' and '.join(all_filters)
+    if query:
+        names = {f for f in kwargs if f not in skip_fields and
+                 schema.field(f)}
+        _validate_query_str(query, names)
+    return TrustedQuery(query)
 
 
 def poller_log_params(cfg: dict, is_controller=False, worker_id=0) -> tuple:

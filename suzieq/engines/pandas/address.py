@@ -165,14 +165,14 @@ class AddressObj(SqPandasEngine):
 
         if not query_str and not subnet_filters:
             if ipvers == "v4":
-                query_str = 'ipAddressList.str.len() != 0'
+                query_str = TrustedQuery('ipAddressList.str.len() != 0')
             elif ipvers == "v6":
-                query_str = 'ip6AddressList.str.len() != 0'
+                query_str = TrustedQuery('ip6AddressList.str.len() != 0')
             elif ipvers == "l2":
-                query_str = 'macaddr.str.len() != 0'
+                query_str = TrustedQuery('macaddr.str.len() != 0')
 
         if query_str:
-            df = df.query(query_str)
+            df = self._handle_user_query_str(df, query_str)
 
         if subnet_filters:
             mask = pd.Series(False, index=df.index)

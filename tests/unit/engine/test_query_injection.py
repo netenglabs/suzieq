@@ -14,7 +14,8 @@ from suzieq.engines.pandas.interfaces import InterfacesObj
 from suzieq.engines.pandas.network import NetworkObj
 from suzieq.shared.exceptions import UserQueryError
 from suzieq.shared.schema import Schema, SchemaForTable
-from suzieq.shared.utils import build_query_str, match_rows as _match
+from suzieq.shared.utils import (TrustedQuery, _validate_query_str,
+                                 build_query_str, match_rows as _match)
 from suzieq.sqobjects.basicobj import SqObject
 
 MARKER = 'SQ_QUERY_INJECTION_MARKER'
@@ -104,3 +105,69 @@ def test_describe_query_str_disabled():
     obj._table = 'vlan'
     with pytest.raises(UserQueryError):
         obj.describe(query_str=SET)
+
+
+NAMES = {'vrf', 'hostname', 'vlan'}
+
+
+@pytest.mark.parametrize('qstr', [
+    '(vrf == "default")',
+    '((vrf == "a") and (vrf != "b"))',
+    '(vrf == "a") or (hostname == "x")',
+    '(hostname.str.fullmatch("spine.*"))',
+    '(~hostname.str.fullmatch("spine\\\\d+"))',
+    '((vlan >= 10) and (vlan < 20))',
+    '(vlan == -5)',
+    '(vlan != 5.5)',
+    '(vrf == "x\\" or 1 or \\"")',
+])
+def test_validate_query_str_accepts_built_shapes(qstr):
+    _validate_query_str(qstr, NAMES)
+
+
+@pytest.mark.parametrize('qstr', [
+    'vrf == "a" or __import__("os").system("x")',
+    'vrf == "a" or @pd.io.common.os.system("x")',
+    'vrf == "a" or `x`',
+    'vrf == other',
+    'vrf == hostname',
+    'other == "a"',
+    'vrf.str.contains("a")',
+    'vrf.str.fullmatch(hostname)',
+    'vrf.str.fullmatch("a", flags=1)',
+    'vrf.str.fullmatch("a").any()',
+    'vrf.str.upper().str.fullmatch("A")',
+    '~vrf',
+    '~(vrf == "a")',
+    'vrf == "a" if 1 else vrf == "b"',
+    'vrf in ["a"]',
+    'vrf == ["a"]',
+    '1 < vlan < 3',
+    'vlan == 1 + 1',
+    '(lambda: 1)()',
+    'vrf == "a" or 1',
+    'vrf == "a"; 1',
+    'vrf == "a" or "b"',
+    'vrf == True',
+    'vrf[0] == "a"',
+    'vrf == "a" or (vrf == "b"',
+    '',
+])
+def test_validate_query_str_rejects_other_shapes(qstr):
+    with pytest.raises(ValueError):
+        _validate_query_str(qstr, NAMES)
+
+
+def test_build_query_str_returns_trusted_query(schema):
+    qstr = build_query_str([], schema, vlan='>= 10')
+    assert isinstance(qstr, TrustedQuery)
+    empty = build_query_str([], schema)
+    assert isinstance(empty, TrustedQuery) and not empty
+
+
+def test_build_query_str_checks_what_it_built(schema):
+    """A value that isn't escaped by _escape can't change the shape."""
+    # Not a str, so it's formatted as is and used to be put in the query
+    hostile = ['x" or ' + SET + ' or "']
+    with pytest.raises(ValueError):
+        build_query_str([], schema, hostname=[hostile])
